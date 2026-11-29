@@ -51,6 +51,8 @@ NEVER_BY_FILE = {"constants.json": {"from"}, "reserved.json": {"from"}}
 REASON_KEY = {"refusals.json"}
 # A topic's fields boundaries/operations.json holds for the operation on it.
 TOPIC_FIELDS_IN_BOUNDARIES = ("kind", "message")
+# Which side of its topic's grant an operation's roles, by verb, lie within.
+ROLE_SIDES = {"publishes": "publisher", "reads": "publisher", "hears": "subscriber"}
 # Each table's row key, as the manifest's provisional names a row.
 KEYS = {
     "topics.json": ("topic",), "components.json": ("component",),
@@ -187,6 +189,19 @@ def problems(files: dict[str, bytes], boundaries: dict[str, bytes], protos: set[
             if entry.get("topic") in listed and field in entry:
                 found.append(f"contract/topics.json: {entry['topic']} carries {field!r}, which "
                              f"boundaries/{OPERATIONS} holds for its operation")
+    topic_rows = {entry.get("topic"): entry for entry in documents.get("topics.json", {}).get("rows", [])}
+    for op in operations:
+        topic = topic_rows.get(op.get("topic")) or {}
+        for verb, names in sorted((op.get("roles") or {}).items()):
+            side = ROLE_SIDES.get(verb)
+            if side is None:
+                found.append(f"boundaries/{OPERATIONS}: {op.get('name')} has the role verb {verb!r}, "
+                             f"not one of {sorted(ROLE_SIDES)}")
+                continue
+            if set(names) - set(topic.get(side) or []):
+                found.append(f"boundaries/{OPERATIONS}: {op.get('name')}'s {verb} names "
+                             f"{sorted(set(names) - set(topic.get(side) or []))}, not in its topic's {side} "
+                             "in contract/topics.json")
     want_provisional = {}
     for name, document in sorted(documents.items()):
         rows = [entry for entry in document.get("rows", []) if entry.get("settled_by_measurement") is not None]
@@ -234,11 +249,11 @@ def _descriptor(name: str, body: bytes = b"") -> bytes:
 def _clean() -> tuple[dict[str, bytes], dict[str, bytes], set[str]]:
     generated = MARK + " tools"
     boundaries = {OPERATIONS: _json({"_generated": generated, "operations": [
-        {"name": "RecordTrade", "kind": "command", "topic": "t"},
+        {"name": "RecordTrade", "kind": "command", "topic": "t", "roles": {"publishes": ["oms"]}},
         {"name": "TradeRecorded", "kind": "event", "topic": "u"}]})}
     files = {
         "topics.json": _json({"_generated": generated, "rows": [
-            {"topic": "t", "queue_group": "bor"},
+            {"topic": "t", "queue_group": "bor", "publisher": ["oms"], "subscriber": ["bor"]},
             {"topic": "w", "kind": "event", "message": ["Change"], "queue_group": None}]}),
         "constants.json": _json({"_generated": generated, "rows": [
             {"name": "CONTRACT_CURRENT", "value": 30, "settled_by_measurement": None}]}),
@@ -266,6 +281,16 @@ def _rows(name: str, rows: list[dict], provisional: dict | None = None):
     def plant(files, boundaries, protos):
         files[name] = _json({"_generated": MARK + " tools", "rows": rows})
         _seal(files, boundaries, provisional)
+    return plant
+
+
+def _operations(roles: dict):
+    """RecordTrade's roles replaced, and the bundle sealed over boundaries/ as it now is."""
+    def plant(files, boundaries, protos):
+        document = json.loads(boundaries[OPERATIONS])
+        document["operations"][0]["roles"] = roles
+        boundaries[OPERATIONS] = _json(document)
+        _seal(files, boundaries)
     return plant
 
 
@@ -302,6 +327,10 @@ PLANTED = [
     ("a manifest listing a row that is not provisional",
      _rows("constants.json", [{**MEASURED, "settled_by_measurement": None}], {"constants.json": ["MAX_SLOTS"]})),
     ("provisional as a flat list", _rows("constants.json", [MEASURED], ["MAX_SLOTS"])),
+    ("a publishes role outside its topic's publisher",
+     _rows("topics.json", [{"topic": "t", "queue_group": "bor", "publisher": ["ems"], "subscriber": ["bor"]}])),
+    ("a hears role outside its topic's subscriber", _operations({"publishes": ["oms"], "hears": ["connectivity"]})),
+    ("a role verb that is not publishes, reads or hears", _operations({"sends": ["oms"]})),
     ("a manifest that is JSON but not an object", lambda f, b, p: f.__setitem__(MANIFEST, b"[]\n")),
 ]
 
