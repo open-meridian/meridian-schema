@@ -9,7 +9,7 @@ RUST_VERSION  := 1.90
 DOCKER    := DOCKER_BUILDKIT=1 docker
 
 .PHONY: help ci-local ci-local-deep install-hooks ci-mirror-check codegen check-codegen \
-        check-pb-compiles check-pb-imports clean contract-diff check-boundaries
+        check-pb-compiles check-pb-imports clean contract-diff check-boundaries check-contract
 
 help:
 	@echo "  make ci-local       run every gate (the pre-push gate, and what CI mirrors)"
@@ -18,9 +18,10 @@ help:
 	@echo "  make install-hooks  point git at hooks/ so push fires ci-local"
 	@echo "  make check-pb-compiles / check-pb-imports   generated output actually works"
 	@echo "  make check-boundaries  boundaries/ is what meridian-design generated, unedited"
+	@echo "  make check-contract    contract/ is what meridian-design built, unedited, and agrees with boundaries/"
 
 # Local green is the completion signal; CI is confirmation.
-ci-local: contract-diff ci-mirror-check check-codegen check-pb-compiles check-pb-imports check-boundaries
+ci-local: contract-diff ci-mirror-check check-codegen check-pb-compiles check-pb-imports check-boundaries check-contract
 	@echo
 	@echo "ci-local: GREEN"
 
@@ -87,6 +88,16 @@ check-pb-imports:
 check-boundaries:
 	@$(PY) tools/check_boundaries.py --self-test
 	@$(PY) tools/check_boundaries.py --dir boundaries
+
+# contract/, the contract bundle, is built in meridian-design from its contract
+# registry, which is private, so it cannot be rebuilt here either. Its
+# manifest, contract.json, holds every file's digest, boundaries/ files' and
+# each proto's as built into descriptors.binpb; this holds contract/ to it,
+# and holds requests.json to boundaries/operations.json. That the bundle is
+# what the registry builds is design's check.
+check-contract:
+	@$(PY) tools/check_contract.py --self-test
+	@$(PY) tools/check_contract.py --dir contract --boundaries boundaries --proto proto
 
 install-hooks:
 	@git config core.hooksPath hooks
