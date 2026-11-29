@@ -8,14 +8,19 @@ other file in contract/, of every file in boundaries/ and of each proto file
 as built into descriptors.binpb. This fails when:
 
   - a file differs from its digest, is missing, or is not listed;
-  - a JSON file does not say it was generated, or the manifest's contract or
-    bundle number is not a whole number;
+  - the manifest is not a JSON object, a JSON file does not say it was
+    generated, or the manifest's contract or bundle number is not a whole
+    number;
   - a file in boundaries/ differs from the digest the bundle was built with;
   - a proto's descriptor in descriptors.binpb differs from its digest, or
     proto/ holds a file the bundle was not built with, or the reverse;
   - a fact is in two files: contract/ holds an operations.json or roles.json,
     requests.json's operations are not boundaries/operations.json's requests,
     or a request carries a field boundaries/operations.json holds;
+  - a topic boundaries/operations.json gives an operation carries a kind or
+    message, which boundaries/ holds;
+  - the manifest's provisional is not the rows whose settled_by_measurement
+    is not null, by file, each by its key ({} when none);
   - a row publishes a column that never travels.
 
 That the bundle is what the registry builds is meridian-design's check.
@@ -44,6 +49,16 @@ NEVER = {"note", "why", "fate", "built", "rule"}
 NEVER_BY_FILE = {"constants.json": {"from"}, "reserved.json": {"from"}}
 # reason is refusals.json's key, the enum value; anywhere else it is a note.
 REASON_KEY = {"refusals.json"}
+# A topic's fields boundaries/operations.json holds for the operation on it.
+TOPIC_FIELDS_IN_BOUNDARIES = ("kind", "message")
+# Each table's row key, as the manifest's provisional names a row.
+KEYS = {
+    "topics.json": ("topic",), "components.json": ("component",),
+    "credential-classes.json": ("credential", "direction", "grant"), "refusals.json": ("reason",),
+    "tools.json": ("tool",), "constants.json": ("name",), "reserved.json": ("name",),
+    "stamped.json": ("message", "field"), "scoped.json": ("message",), "directed.json": ("message", "role"),
+    "requests.json": ("name",),
+}
 
 
 def sha(data: bytes) -> str:
@@ -97,6 +112,8 @@ def problems(files: dict[str, bytes], boundaries: dict[str, bytes], protos: set[
         manifest = json.loads(files[MANIFEST])
     except ValueError as error:
         return [f"contract/{MANIFEST} is not JSON: {error}"]
+    if not isinstance(manifest, dict):
+        return [f"contract/{MANIFEST} is not a JSON object"]
     found = []
     for number in ("contract", "bundle"):
         value = manifest.get(number)
@@ -164,6 +181,26 @@ def problems(files: dict[str, bytes], boundaries: dict[str, bytes], protos: set[
     if want != have:
         found.append(f"contract/{REQUESTS}'s operations are not boundaries/{OPERATIONS}'s requests: "
                      f"only here {sorted(have - want)}, only there {sorted(want - have)}")
+    listed = {op.get("topic") for op in operations if op.get("topic")}
+    for entry in documents.get("topics.json", {}).get("rows", []):
+        for field in TOPIC_FIELDS_IN_BOUNDARIES:
+            if entry.get("topic") in listed and field in entry:
+                found.append(f"contract/topics.json: {entry['topic']} carries {field!r}, which "
+                             f"boundaries/{OPERATIONS} holds for its operation")
+    want_provisional = {}
+    for name, document in sorted(documents.items()):
+        rows = [entry for entry in document.get("rows", []) if entry.get("settled_by_measurement") is not None]
+        if not rows:
+            continue
+        if name not in KEYS:
+            found.append(f"contract/{name} has provisional rows and no known key")
+            continue
+        key = KEYS[name]
+        want_provisional[name] = sorted(entry.get(key[0]) if len(key) == 1 else [entry.get(k) for k in key]
+                                        for entry in rows)
+    if manifest.get("provisional") != want_provisional:
+        found.append(f"contract/{MANIFEST}: provisional is {manifest.get('provisional')!r}, not the rows whose "
+                     f"settled_by_measurement is not null, by file: {want_provisional!r}")
     for name, document in sorted(documents.items()):
         never = NEVER | NEVER_BY_FILE.get(name, set()) | (set() if name in REASON_KEY else {"reason"})
         for entry in document.get("rows", []):
@@ -200,7 +237,11 @@ def _clean() -> tuple[dict[str, bytes], dict[str, bytes], set[str]]:
         {"name": "RecordTrade", "kind": "command", "topic": "t"},
         {"name": "TradeRecorded", "kind": "event", "topic": "u"}]})}
     files = {
-        "topics.json": _json({"_generated": generated, "rows": [{"topic": "t", "queue_group": "bor"}]}),
+        "topics.json": _json({"_generated": generated, "rows": [
+            {"topic": "t", "queue_group": "bor"},
+            {"topic": "w", "kind": "event", "message": ["Change"], "queue_group": None}]}),
+        "constants.json": _json({"_generated": generated, "rows": [
+            {"name": "CONTRACT_CURRENT", "value": 30, "settled_by_measurement": None}]}),
         "refusals.json": _json({"_generated": generated, "rows": [{"reason": "R", "status": ["ABORTED"]}]}),
         REQUESTS: _json({"_generated": generated, "rows": [{"name": "RecordTrade"}]}),
         DESCRIPTORS: _descriptor("meridian/v1/sidecar.proto") + _descriptor("meridian/v1/book.proto"),
@@ -209,10 +250,11 @@ def _clean() -> tuple[dict[str, bytes], dict[str, bytes], set[str]]:
     return files, boundaries, {"meridian/v1/sidecar.proto"}
 
 
-def _seal(files: dict[str, bytes], boundaries: dict[str, bytes]) -> None:
+def _seal(files: dict[str, bytes], boundaries: dict[str, bytes], provisional: dict | None = None) -> None:
     described = file_descriptors(files[DESCRIPTORS])
     files[MANIFEST] = _json({
         "_generated": MARK + " tools", "contract": 30, "bundle": 0,
+        "provisional": {} if provisional is None else provisional,
         "files": {name: sha(data) for name, data in sorted(files.items()) if name != MANIFEST},
         "boundaries": {name: sha(data) for name, data in sorted(boundaries.items())},
         "protos": {"schema": {"meridian/v1/sidecar.proto": sha(described["meridian/v1/sidecar.proto"])},
@@ -220,11 +262,14 @@ def _seal(files: dict[str, bytes], boundaries: dict[str, bytes]) -> None:
     })
 
 
-def _rows(name: str, rows: list[dict]):
+def _rows(name: str, rows: list[dict], provisional: dict | None = None):
     def plant(files, boundaries, protos):
         files[name] = _json({"_generated": MARK + " tools", "rows": rows})
-        _seal(files, boundaries)
+        _seal(files, boundaries, provisional)
     return plant
+
+
+MEASURED = {"name": "MAX_SLOTS", "value": 64, "settled_by_measurement": "0-m-slots"}
 
 
 PLANTED = [
@@ -250,6 +295,20 @@ PLANTED = [
     ("a request carrying its operation's topic", _rows(REQUESTS, [{"name": "RecordTrade", "topic": "t"}])),
     ("a column that never travels", _rows("topics.json", [{"topic": "t", "fate": "kept"}])),
     ("a reason outside refusals.json", _rows("topics.json", [{"topic": "t", "reason": "x"}])),
+    ("a listed topic carrying its operation's kind", _rows("topics.json", [{"topic": "t", "kind": "command"}])),
+    ("a listed topic carrying its operation's message",
+     _rows("topics.json", [{"topic": "t", "message": ["RecordTradeRequest"]}])),
+    ("a provisional row the manifest does not list", _rows("constants.json", [MEASURED])),
+    ("a manifest listing a row that is not provisional",
+     _rows("constants.json", [{**MEASURED, "settled_by_measurement": None}], {"constants.json": ["MAX_SLOTS"]})),
+    ("provisional as a flat list", _rows("constants.json", [MEASURED], ["MAX_SLOTS"])),
+    ("a manifest that is JSON but not an object", lambda f, b, p: f.__setitem__(MANIFEST, b"[]\n")),
+]
+
+# Cases that must be accepted beside the clean bundle.
+ACCEPTED = [
+    ("a provisional row the manifest lists by file",
+     _rows("constants.json", [MEASURED], {"constants.json": ["MAX_SLOTS"]})),
 ]
 
 
@@ -261,8 +320,16 @@ def self_test() -> int:
     for what, plant in PLANTED:
         case = copy.deepcopy((files, boundaries, protos))
         plant(*case)
-        if not problems(*case):
-            failures.append(f"{what} is not refused")
+        try:
+            if not problems(*case):
+                failures.append(f"{what} is not refused")
+        except Exception as error:  # a refusal is a message, never a crash
+            failures.append(f"{what} crashes the check: {error!r}")
+    for what, plant in ACCEPTED:
+        case = copy.deepcopy((files, boundaries, protos))
+        plant(*case)
+        if problems(*case):
+            failures.append(f"{what} is refused: {problems(*case)}")
     with tempfile.TemporaryDirectory() as scratch:
         root = pathlib.Path(scratch)
         for name, data in files.items():
@@ -274,7 +341,7 @@ def self_test() -> int:
         for failure in failures:
             print(f"  {failure}")
         return 1
-    print(f"check-contract self-test OK: {len(PLANTED)} refusals, 1 acceptance")
+    print(f"check-contract self-test OK: {len(PLANTED)} refusals, {1 + len(ACCEPTED)} acceptances")
     return 0
 
 

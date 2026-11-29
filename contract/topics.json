@@ -3,11 +3,6 @@
   "rows": [
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "PriceBatchReply",
-        "AnswerPriceBatchReply"
-      ],
       "publisher": [
         "pricing"
       ],
@@ -57,10 +52,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "DerivedSeriesUpdatedEvent"
-      ],
       "publisher": [
         "analytics"
       ],
@@ -77,10 +68,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "JobFinishedEvent"
-      ],
       "publisher": [
         "analytics"
       ],
@@ -97,10 +84,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "PriceBatchRequest"
-      ],
       "publisher": [
         "analytics"
       ],
@@ -142,11 +125,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListFinishedJobsRequest",
-        "ListFinishedJobsReply"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -163,11 +141,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListMeasureDefinitionsRequest",
-        "ListMeasureDefinitionsReply"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -204,11 +177,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListPriceBatchesRequest",
-        "ListPriceBatchesReply"
-      ],
       "publisher": [
         "pricing"
       ],
@@ -222,11 +190,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ReadJobAnswerRequest",
-        "JobAnswer"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -243,11 +206,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "RunJobRequest",
-        "RunJobReply"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -264,11 +222,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "AcceptExecutionRequest",
-        "AcceptExecutionReply"
-      ],
       "publisher": [
         "ems"
       ],
@@ -282,11 +235,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "AcknowledgeAlertRequest",
-        "AlertReply"
-      ],
       "publisher": [
         "compliance"
       ],
@@ -300,11 +248,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "AcknowledgeFlagRequest",
-        "OrderReply"
-      ],
       "publisher": [
         "oms",
         "operations"
@@ -319,11 +262,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "BookOrderRequest",
-        "BookingReply"
-      ],
       "publisher": [
         "oms"
       ],
@@ -337,11 +275,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "CloseBreaksAsClearedRequest",
-        "BookEntryReply"
-      ],
       "publisher": [
         "operations"
       ],
@@ -355,11 +288,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "CorrectBookingRequest",
-        "BookingReply"
-      ],
       "publisher": [
         "oms",
         "operations"
@@ -374,11 +302,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "CreatePlacementRequest",
-        "PlacementReply"
-      ],
       "publisher": [
         "ems"
       ],
@@ -392,11 +315,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "DecideApprovalRequest",
-        "OrderReply"
-      ],
       "publisher": [
         "compliance",
         "oms"
@@ -411,11 +329,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "DontKnowExecutionRequest",
-        "DontKnowExecutionReply"
-      ],
       "publisher": [
         "ems"
       ],
@@ -429,11 +342,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "HandOffBookingRequest",
-        "BookingReply"
-      ],
       "publisher": [
         "oms"
       ],
@@ -447,11 +355,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "HandleBreakRequest",
-        "BookEntryReply"
-      ],
       "publisher": [
         "operations"
       ],
@@ -501,11 +404,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "PickPlacementQuoteRequest",
-        "PlacementReply"
-      ],
       "publisher": [
         "ems"
       ],
@@ -519,11 +417,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ProposeLifecycleEventsRequest",
-        "ProposeLifecycleEventsReply"
-      ],
       "publisher": [
         "servicing"
       ],
@@ -537,11 +430,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ProposeOrderRequest",
-        "OrderReply"
-      ],
       "publisher": [
         "portfolio",
         "oms",
@@ -557,11 +445,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RaiseAlertRequest",
-        "AlertReply"
-      ],
       "publisher": [
         "compliance"
       ],
@@ -575,11 +458,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordAccountFiguresRequest",
-        "BookEntryReply"
-      ],
       "publisher": [
         "operations"
       ],
@@ -593,11 +471,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordBreakRequest",
-        "BookEntryReply"
-      ],
       "publisher": [
         "operations"
       ],
@@ -611,7 +484,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
       "publisher": [
         "compliance"
       ],
@@ -625,11 +497,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordEncumbrancesRequest",
-        "BookEntryReply"
-      ],
       "publisher": [
         "operations"
       ],
@@ -643,11 +510,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordLifecycleEventRequest",
-        "RecordLifecycleEventReply"
-      ],
       "publisher": [
         "custody",
         "connectivity"
@@ -662,11 +524,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordLocateRequest",
-        "LocateReply"
-      ],
       "publisher": [
         "connectivity"
       ],
@@ -680,11 +537,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordLocateUseRequest",
-        "LocateReply"
-      ],
       "publisher": [
         "compliance",
         "oms"
@@ -699,11 +551,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordOpeningBalanceRequest",
-        "BookEntryReply"
-      ],
       "publisher": [
         "operations"
       ],
@@ -717,11 +564,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordOrderRequest",
-        "OrderReply"
-      ],
       "publisher": [
         "oms"
       ],
@@ -735,11 +577,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordSleeveCrossRequest",
-        "SleeveCrossReply"
-      ],
       "publisher": [
         "oms"
       ],
@@ -753,11 +590,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ReleaseLifecycleEventRequest",
-        "ReleaseLifecycleEventReply"
-      ],
       "publisher": [
         "operations"
       ],
@@ -771,11 +603,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ReleaseOrderRequest",
-        "OrderReply"
-      ],
       "publisher": [
         "oms"
       ],
@@ -789,11 +616,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ReportChargeRequest",
-        "FactReply"
-      ],
       "publisher": [
         "connectivity"
       ],
@@ -807,11 +629,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ReportExecutionRequest",
-        "FactReply"
-      ],
       "publisher": [
         "connectivity",
         "ems",
@@ -827,11 +644,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ReportGiveUpRequest",
-        "FactReply"
-      ],
       "publisher": [
         "connectivity",
         "confirmation"
@@ -846,11 +658,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ReportPlacementRequest",
-        "FactReply"
-      ],
       "publisher": [
         "connectivity"
       ],
@@ -864,11 +671,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ReportPlacementQuoteRequest",
-        "PlacementReply"
-      ],
       "publisher": [
         "connectivity"
       ],
@@ -882,11 +684,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ReportValueDateRollRequest",
-        "FactReply"
-      ],
       "publisher": [
         "connectivity"
       ],
@@ -900,11 +697,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RequestOrderChangeRequest",
-        "OrderReply"
-      ],
       "publisher": [
         "portfolio",
         "oms",
@@ -920,11 +712,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RequestPlacementChangeRequest",
-        "PlacementReply"
-      ],
       "publisher": [
         "ems",
         "oms",
@@ -940,11 +727,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ResolveBreakRequest",
-        "BookEntryReply"
-      ],
       "publisher": [
         "operations"
       ],
@@ -994,11 +776,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "SetAllocationInstructionRequest",
-        "OrderReply"
-      ],
       "publisher": [
         "portfolio",
         "operations",
@@ -1050,11 +827,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "SetWorkingConditionRequest",
-        "OrderReply"
-      ],
       "publisher": [
         "ems",
         "oms"
@@ -1069,10 +841,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "AccountAttributeChangedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1093,10 +861,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "AccountFiguresRecordedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1113,10 +877,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "AlertChangedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1133,10 +893,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "BookingUpdatedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1154,10 +910,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "BreakChangedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1175,10 +927,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "ExecutionRecordedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1198,10 +946,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "LifecycleEventRecordedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1218,10 +962,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "LocateUpdatedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1237,10 +977,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "OrderUpdatedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1259,10 +995,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "PlacementUpdatedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1279,10 +1011,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "PositionChangedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1301,10 +1029,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "TradingInstructionChangedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1323,10 +1047,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "UnplacedFactRecordedEvent"
-      ],
       "publisher": [
         "bor"
       ],
@@ -1407,11 +1127,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListAccountAttributesRequest",
-        "ListAccountAttributesReply"
-      ],
       "publisher": [
         "portfolio",
         "reporting",
@@ -1433,11 +1148,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListAccountFiguresRequest",
-        "ListAccountFiguresReply"
-      ],
       "publisher": [
         "operations",
         "portfolio",
@@ -1454,11 +1164,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListAlertsRequest",
-        "ListAlertsReply"
-      ],
       "publisher": [
         "compliance",
         "reporting",
@@ -1475,11 +1180,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListBookingsRequest",
-        "ListBookingsReply"
-      ],
       "publisher": [
         "oms",
         "operations",
@@ -1497,11 +1197,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListBreaksRequest",
-        "ListBreaksReply"
-      ],
       "publisher": [
         "operations",
         "oms",
@@ -1519,11 +1214,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListLifecycleEventsRequest",
-        "ListLifecycleEventsReply"
-      ],
       "publisher": [
         "operations",
         "portfolio",
@@ -1541,11 +1231,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListLocatesRequest",
-        "ListLocatesReply"
-      ],
       "publisher": [
         "compliance",
         "oms",
@@ -1561,11 +1246,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListOrdersRequest",
-        "ListOrdersReply"
-      ],
       "publisher": [
         "oms",
         "ems",
@@ -1586,11 +1266,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListPositionsRequest",
-        "ListPositionsReply"
-      ],
       "publisher": [
         "portfolio",
         "reporting",
@@ -1609,11 +1284,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListTradingInstructionsRequest",
-        "ListTradingInstructionsReply"
-      ],
       "publisher": [
         "oms",
         "ems",
@@ -1632,11 +1302,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "OrderHistoryRequest",
-        "OrderHistoryReply"
-      ],
       "publisher": [
         "compliance",
         "reporting",
@@ -1654,11 +1319,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ReadAgentOrdersDemoOnlyRequest",
-        "AgentOrdersDemoOnlySetting"
-      ],
       "publisher": [
         "oms",
         "ems",
@@ -1694,11 +1354,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ReadLocalRecordOrdersRequest",
-        "LocalRecordOrdersSetting"
-      ],
       "publisher": [
         "oms",
         "ems",
@@ -2004,11 +1659,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "LinkExternalAccountRequest",
-        "ExternalAccountLink"
-      ],
       "publisher": [
         "custody"
       ],
@@ -2022,11 +1672,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "MapVenueAccountRequest",
-        "VenueAccountMap"
-      ],
       "publisher": [
         "ems"
       ],
@@ -2560,10 +2205,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "VenueCatalogueEvent"
-      ],
       "publisher": [
         "connectivity"
       ],
@@ -2632,11 +2273,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "AccountsRequest",
-        "Accounts"
-      ],
       "publisher": [
         "custody",
         "bor"
@@ -2962,11 +2598,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ReadStaleReferenceActionsPermittedRequest",
-        "StaleReferenceActionsPermittedSetting"
-      ],
       "publisher": [
         "ems",
         "dashboard"
@@ -3017,11 +2648,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ReadVenueCatalogueRequest",
-        "ReadVenueCatalogueReply"
-      ],
       "publisher": [
         "ems",
         "oms",
@@ -3037,10 +2663,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "ExternalAccountsEvent"
-      ],
       "publisher": [
         "custody"
       ],
@@ -3055,10 +2677,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "SyncStatusEvent"
-      ],
       "publisher": [
         "custody"
       ],
@@ -3109,11 +2727,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ReportLatencyRequest",
-        "ReportLatencyReply"
-      ],
       "publisher": [
         "data",
         "connectivity",
@@ -3210,11 +2823,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "DeclineWantRequest",
-        "DeclineWantReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3246,11 +2854,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordBarsRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3264,11 +2867,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordCorporateActionsRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3282,11 +2880,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordDerivedSeriesRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "signal",
         "data"
@@ -3319,11 +2912,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordFactorsRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3337,11 +2925,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordFilingsRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3355,11 +2938,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordHoldingsRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3373,11 +2951,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordHoldingsReportsRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3391,11 +2964,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordLivenessRequest",
-        "RecordLivenessReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3409,11 +2977,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordOutcomesRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3427,11 +2990,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordPricesRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3445,11 +3003,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordQualityAssessmentsRequest",
-        "RecordQualityAssessmentsReply"
-      ],
       "publisher": [
         "signal"
       ],
@@ -3463,11 +3016,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordQuotesRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3481,11 +3029,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordRatesRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3499,11 +3042,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordRatingActionsRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3517,11 +3055,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordReportedFactsRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3535,11 +3068,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordScenariosRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "signal"
       ],
@@ -3553,11 +3081,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordSeriesRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3571,11 +3094,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordStatisticsRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3589,11 +3107,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordTradesRequest",
-        "RecordObservationsReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -3679,10 +3192,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "ObservationsWantedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -3696,10 +3205,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "WantWithdrawnEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -3808,11 +3313,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListBarsRequest",
-        "ListBarsReply"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -3829,11 +3329,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListCorporateActionsRequest",
-        "ListCorporateActionsReply"
-      ],
       "publisher": [
         "signal",
         "portfolio",
@@ -3869,11 +3364,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListDatasetsRequest",
-        "ListDatasetsReply"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -3894,11 +3384,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListDerivedSeriesRequest",
-        "ListDerivedSeriesReply"
-      ],
       "publisher": [
         "signal",
         "portfolio",
@@ -3916,11 +3401,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListExecutionCostsRequest",
-        "ListExecutionCostsReply"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -3941,11 +3421,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListExpirationsRequest",
-        "ListExpirationsReply"
-      ],
       "publisher": [
         "signal",
         "portfolio",
@@ -3962,11 +3437,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListFactorsRequest",
-        "ListFactorsReply"
-      ],
       "publisher": [
         "servicing",
         "portfolio",
@@ -3987,11 +3457,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListFilingsRequest",
-        "ListFilingsReply"
-      ],
       "publisher": [
         "signal",
         "portfolio",
@@ -4009,11 +3474,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListHoldingsRequest",
-        "ListHoldingsReply"
-      ],
       "publisher": [
         "signal",
         "portfolio",
@@ -4030,11 +3490,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListOutcomesRequest",
-        "ListOutcomesReply"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -4053,11 +3508,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListPricesRequest",
-        "ListPricesReply"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -4076,11 +3526,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListQuotesRequest",
-        "ListQuotesReply"
-      ],
       "publisher": [
         "signal",
         "ems",
@@ -4096,11 +3541,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListRatesRequest",
-        "ListRatesReply"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -4118,11 +3558,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListRatingActionsRequest",
-        "ListRatingActionsReply"
-      ],
       "publisher": [
         "signal",
         "portfolio",
@@ -4139,11 +3574,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListReportedFactsRequest",
-        "ListReportedFactsReply"
-      ],
       "publisher": [
         "signal",
         "portfolio",
@@ -4160,11 +3590,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListScenariosRequest",
-        "ListScenariosReply"
-      ],
       "publisher": [
         "signal",
         "portfolio",
@@ -4183,11 +3608,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListSeriesRequest",
-        "ListSeriesReply"
-      ],
       "publisher": [
         "signal",
         "portfolio",
@@ -4207,11 +3627,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListSourcePrioritiesRequest",
-        "ListSourcePrioritiesReply"
-      ],
       "publisher": [
         "dashboard",
         "reporting",
@@ -4251,11 +3666,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListStatisticsRequest",
-        "ListStatisticsReply"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -4273,11 +3683,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListTradesRequest",
-        "ListTradesReply"
-      ],
       "publisher": [
         "signal",
         "ems",
@@ -4293,11 +3698,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "QueryLakeRequest",
-        "QueryLakeReply"
-      ],
       "publisher": [
         "reporting",
         "portfolio",
@@ -4318,10 +3718,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "BarsRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4338,10 +3734,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "CorporateActionsRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4356,10 +3748,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "FactorsRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4377,10 +3765,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "FilingsRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4395,10 +3779,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "LivenessRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4416,10 +3796,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "OutcomesRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4437,10 +3813,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "PricesRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4458,10 +3830,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "QuotesRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4477,10 +3845,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "RatesRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4498,10 +3862,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "SeriesRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4518,10 +3878,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "StatisticsRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4537,10 +3893,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "TradesRecordedEvent"
-      ],
       "publisher": [
         "lake"
       ],
@@ -4609,11 +3961,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "OfferTemplateFieldsRequest",
-        "OfferTemplateFieldsReply"
-      ],
       "publisher": [
         "reference"
       ],
@@ -4627,11 +3974,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ReportEventGroupRequest",
-        "ReportEventGroupReply"
-      ],
       "publisher": [
         "data"
       ],
@@ -4645,11 +3987,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RequestSeriesRecordsRequest",
-        "RequestSeriesRecordsReply"
-      ],
       "publisher": [
         "portfolio",
         "signal",
@@ -4719,10 +4056,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "EventGroup"
-      ],
       "publisher": [
         "instrument"
       ],
@@ -4767,10 +4100,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "MissingInstrumentDetectedEvent"
-      ],
       "publisher": [
         "custody",
         "data",
@@ -4804,10 +4133,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "InstrumentReplacedEvent"
-      ],
       "publisher": [
         "instrument"
       ],
@@ -4888,10 +4213,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "MissingVenueDetectedEvent"
-      ],
       "publisher": [
         "data",
         "connectivity"
@@ -5016,11 +4337,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ComputeDateRequest",
-        "ComputeDateReply"
-      ],
       "publisher": [
         "compliance",
         "confirmation",
@@ -5065,11 +4381,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListEventGroupsRequest",
-        "ListEventGroupsReply"
-      ],
       "publisher": [
         "compliance",
         "confirmation",
@@ -5134,11 +4445,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListReplacementsRequest",
-        "ListReplacementsReply"
-      ],
       "publisher": [
         "compliance",
         "confirmation",
@@ -5165,11 +4471,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListTemplatesRequest",
-        "ListTemplatesReply"
-      ],
       "publisher": [
         "compliance",
         "confirmation",
@@ -5197,11 +4498,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ReadCalendarRequest",
-        "ReadCalendarReply"
-      ],
       "publisher": [
         "compliance",
         "confirmation",
@@ -5249,11 +4545,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ReadTemplateRequest",
-        "ReadTemplateReply"
-      ],
       "publisher": [
         "compliance",
         "confirmation",
@@ -5282,11 +4573,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ResolveCompanyRequest",
-        "CompanyRecord"
-      ],
       "publisher": [
         "data",
         "lake",
@@ -5302,11 +4588,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ResolveIdentifierRequest",
-        "ResolveIdentifierReply"
-      ],
       "publisher": [
         "custody",
         "data",
@@ -5329,11 +4610,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ResolveInstrumentRequest",
-        "ResolveInstrumentReply"
-      ],
       "publisher": [
         "street",
         "bor",
@@ -5360,11 +4636,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ResolveVenueRequest",
-        "ResolveVenueReply"
-      ],
       "publisher": [
         "data",
         "connectivity",
@@ -5381,11 +4652,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "ReResolveActivityRequest",
-        "ReResolveActivityReply"
-      ],
       "publisher": [
         "custody"
       ],
@@ -5399,11 +4665,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordActivityRequest",
-        "RecordActivityReply"
-      ],
       "publisher": [
         "custody"
       ],
@@ -5417,11 +4678,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordHoldingRequest",
-        "RecordHoldingReply"
-      ],
       "publisher": [
         "custody"
       ],
@@ -5435,11 +4691,6 @@
     },
     {
       "also_granted": null,
-      "kind": "command",
-      "message": [
-        "RecordHoldingsStatementRequest",
-        "RecordHoldingsStatementReply"
-      ],
       "publisher": [
         "custody"
       ],
@@ -5453,10 +4704,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "ActivityReResolvedEvent"
-      ],
       "publisher": [
         "street"
       ],
@@ -5470,10 +4717,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "ActivityRecordedEvent"
-      ],
       "publisher": [
         "street"
       ],
@@ -5487,10 +4730,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "CustodialPositionUpdatedEvent"
-      ],
       "publisher": [
         "street"
       ],
@@ -5504,10 +4743,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "StatementRecordedEvent"
-      ],
       "publisher": [
         "street"
       ],
@@ -5521,10 +4756,6 @@
     },
     {
       "also_granted": null,
-      "kind": "event",
-      "message": [
-        "SyncStatusRecordedEvent"
-      ],
       "publisher": [
         "street"
       ],
@@ -5573,11 +4804,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListActivitiesRequest",
-        "ListActivitiesReply"
-      ],
       "publisher": [
         "operations",
         "dashboard"
@@ -5592,11 +4818,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListCustodialPositionsRequest",
-        "ListCustodialPositionsReply"
-      ],
       "publisher": [
         "operations"
       ],
@@ -5610,11 +4831,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListStatementsRequest",
-        "ListStatementsReply"
-      ],
       "publisher": [
         "operations"
       ],
@@ -5628,11 +4844,6 @@
     },
     {
       "also_granted": null,
-      "kind": "query",
-      "message": [
-        "ListSyncStatusesRequest",
-        "ListSyncStatusesReply"
-      ],
       "publisher": [
         "operations",
         "dashboard"

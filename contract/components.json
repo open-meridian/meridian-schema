@@ -7,6 +7,7 @@
       "domain": [
         "analytics"
       ],
+      "interim": null,
       "jetstream": [
         "$JS.API.STREAM.INFO.ANALYTICS_UNITS",
         "$JS.API.STREAM.CREATE.ANALYTICS_UNITS",
@@ -21,10 +22,11 @@
     },
     {
       "component": "bor",
-      "credential": "runtime;INTERIM(v32)",
+      "credential": "runtime",
       "domain": [
         "book"
       ],
+      "interim": "INTERIM(v32)",
       "jetstream": [],
       "kubernetes_service_account": [
         "{fullname}-member",
@@ -33,13 +35,14 @@
     },
     {
       "component": "conductor",
-      "credential": "runtime;INTERIM(v32)",
+      "credential": "runtime",
       "domain": [
         "analytics",
         "config",
         "deployment",
         "reference"
       ],
+      "interim": "INTERIM(v32)",
       "jetstream": [],
       "kubernetes_service_account": [
         "{fullname}-conductor"
@@ -52,6 +55,7 @@
         "config",
         "deployment"
       ],
+      "interim": null,
       "jetstream": [],
       "kubernetes_service_account": [
         "default"
@@ -63,6 +67,7 @@
       "domain": [
         "config"
       ],
+      "interim": null,
       "jetstream": [],
       "kubernetes_service_account": [
         "{fullname}-first-run"
@@ -74,6 +79,7 @@
       "domain": [
         "reference"
       ],
+      "interim": null,
       "jetstream": [],
       "kubernetes_service_account": [
         "{fullname}-member",
@@ -82,10 +88,11 @@
     },
     {
       "component": "lake",
-      "credential": "runtime;INTERIM(v32)",
+      "credential": "runtime",
       "domain": [
         "lake"
       ],
+      "interim": "INTERIM(v32)",
       "jetstream": [
         "$JS.API.STREAM.INFO.LAKE_WRITE_AHEAD",
         "$JS.API.STREAM.CREATE.LAKE_WRITE_AHEAD",
@@ -107,6 +114,7 @@
       "domain": [
         "deployment"
       ],
+      "interim": null,
       "jetstream": [],
       "kubernetes_service_account": [
         "{fullname}-launcher"
@@ -116,6 +124,7 @@
       "component": "sidecar",
       "credential": "plugin-instance",
       "domain": [],
+      "interim": null,
       "jetstream": [],
       "kubernetes_service_account": [
         "default",
@@ -124,10 +133,11 @@
     },
     {
       "component": "street",
-      "credential": "runtime;INTERIM(v32)",
+      "credential": "runtime",
       "domain": [
         "street"
       ],
+      "interim": "INTERIM(v32)",
       "jetstream": [],
       "kubernetes_service_account": [
         "{fullname}-member",
