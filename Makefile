@@ -97,7 +97,7 @@ check-boundaries:
 # what the registry builds is design's check.
 check-contract:
 	@$(PY) tools/check_contract.py --self-test
-	@$(PY) tools/check_contract.py --dir contract --boundaries boundaries --proto proto
+	@$(PY) tools/check_contract.py --contract contract --boundaries boundaries --proto proto
 
 install-hooks:
 	@git config core.hooksPath hooks

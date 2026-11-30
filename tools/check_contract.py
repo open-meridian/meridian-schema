@@ -32,7 +32,7 @@ as built into descriptors.binpb. This fails when:
 
 That the bundle is what the registry builds is meridian-design's check.
 
-Usage:  python3 tools/check_contract.py [--dir contract] [--boundaries boundaries] [--proto proto] [--self-test]
+Usage:  python3 tools/check_contract.py [--contract contract] [--boundaries boundaries] [--proto proto] [--self-test]
 Exit:   0 unedited, 1 edited, missing or malformed
 """
 
@@ -478,22 +478,22 @@ def self_test() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dir", default="contract")
+    parser.add_argument("--contract", default="contract")
     parser.add_argument("--boundaries", default="boundaries")
     parser.add_argument("--proto", default="proto")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    found = problems(read(pathlib.Path(args.dir)), read(pathlib.Path(args.boundaries)),
+    found = problems(read(pathlib.Path(args.contract)), read(pathlib.Path(args.boundaries)),
                      proto_files(pathlib.Path(args.proto)))
     if found:
         print(f"check-contract FAILED: {len(found)}")
         for problem in found:
             print(f"  {problem}")
         return 1
-    manifest = json.loads((pathlib.Path(args.dir) / MANIFEST).read_bytes())
-    print(f"check-contract OK: {args.dir}/ is bundle {manifest['contract']}.{manifest['bundle']}, "
+    manifest = json.loads((pathlib.Path(args.contract) / MANIFEST).read_bytes())
+    print(f"check-contract OK: {args.contract}/ is bundle {manifest['contract']}.{manifest['bundle']}, "
           "as meridian-design built it")
     return 0
 
