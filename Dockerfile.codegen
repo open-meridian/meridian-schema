@@ -162,7 +162,7 @@ FROM python-gen AS broker-tables
 WORKDIR /w
 COPY contract/ contract/
 COPY boundaries/ boundaries/
-COPY codegen/broker_tables.py codegen/broker_tables.py
+COPY codegen/broker_tables.py codegen/test_broker_tables.py codegen/
 
 FROM python-gen AS refusals
 WORKDIR /w
