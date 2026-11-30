@@ -139,6 +139,20 @@ COPY tools/check_pb_imports.py tools/
 RUN python3 tools/check_pb_imports.py --gen gen/python
 
 # ─────────────────────────────────────────────────────────────────────────────
+# The typed operations' generator, with its inputs
+#
+# Built on python-gen for the same reason as pb-imports: one protobuf runtime,
+# the one grpcio-tools pinned, which also gives the self-test its protoc.
+# `make typed-operations` and `make check-typed-operations` run it.
+# ─────────────────────────────────────────────────────────────────────────────
+FROM python-gen AS typed-operations
+WORKDIR /w
+COPY contract/ contract/
+COPY boundaries/ boundaries/
+COPY proto/ proto/
+COPY codegen/typed_operations.py codegen/typed_operations.py
+
+# ─────────────────────────────────────────────────────────────────────────────
 # What `make codegen` extracts
 # ─────────────────────────────────────────────────────────────────────────────
 FROM scratch AS export

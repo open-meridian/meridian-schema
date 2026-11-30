@@ -50,8 +50,9 @@ jobs:
 
       - name: make ci-local
         run: make ci-local
-        # Codegen, the staleness check and the compile check all run in the pinned
-        # container from Dockerfile.codegen. The runner supplies Docker; nothing
-        # is installed on it, which is the same contract a contributor gets.
+        # Codegen, the staleness check, the compile check and the typed
+        # operations all run in the pinned container from Dockerfile.codegen.
+        # The runner supplies Docker; nothing is installed on it, which is the
+        # same contract a contributor gets.
         env:
           DOCKER_BUILDKIT: "1"
