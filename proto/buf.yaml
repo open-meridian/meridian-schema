@@ -1,0 +1,11 @@
+# The rules make check-breaking runs between proto/ and the base's: the wire
+# and JSON rules, and no message, enum, service or RPC deleted.
+# tools/check_breaking.py holds this file to them.
+version: v2
+breaking:
+  use:
+    - WIRE_JSON
+    - RPC_NO_DELETE
+    - PACKAGE_MESSAGE_NO_DELETE
+    - PACKAGE_ENUM_NO_DELETE
+    - PACKAGE_SERVICE_NO_DELETE

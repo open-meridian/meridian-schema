@@ -10,7 +10,7 @@ DOCKER    := DOCKER_BUILDKIT=1 docker
 
 .PHONY: help ci-local ci-local-deep install-hooks ci-mirror-check codegen check-codegen \
         check-pb-compiles check-pb-imports clean contract-diff check-boundaries check-contract \
-        typed-operations check-typed-operations check-broker-tables check-refusals
+        typed-operations check-typed-operations check-broker-tables check-refusals check-breaking
 
 help:
 	@echo "  make ci-local       run every gate (the pre-push gate, and what CI mirrors)"
@@ -24,9 +24,10 @@ help:
 	@echo "  make check-typed-operations  fail if operations.proto is stale against them"
 	@echo "  make check-broker-tables     the broker's tables' generator: its refusals and rules"
 	@echo "  make check-refusals          the refusals' generator: its refusals and rules"
+	@echo "  make check-breaking          proto/ breaks the wire only as proto/expected-breaks.txt lists"
 
 # Local green is the completion signal; CI is confirmation.
-ci-local: contract-diff ci-mirror-check check-codegen check-pb-compiles check-pb-imports check-boundaries check-contract check-typed-operations check-broker-tables check-refusals
+ci-local: contract-diff ci-mirror-check check-codegen check-pb-compiles check-pb-imports check-boundaries check-contract check-typed-operations check-broker-tables check-refusals check-breaking
 	@echo
 	@echo "ci-local: GREEN"
 
@@ -146,6 +147,31 @@ check-refusals:
 	@image=$$($(DOCKER) build -q -f Dockerfile.codegen --target refusals .) \
 		|| { echo "check-refusals: the pinned image did not build" >&2; exit 1; }; \
 	docker run --rm "$$image" python codegen/refusals.py --self-test
+
+# buf breaking over proto/, against the base: the merge base of HEAD and
+# BREAKING_MAIN, which must be one commit. The base's proto/ is extracted on
+# the host by git archive and copied into the image as a build context, never
+# bind-mounted, and the steps' output comes back as a tar on stdout.
+# tools/check_breaking.py compares it with proto/expected-breaks.txt, and
+# tools/check_contract.py holds each proto's descriptor, as that buf built it,
+# to its digest in contract/contract.json. A stale origin/main can miss a
+# break here; CI fetches it fresh.
+BREAKING_MAIN ?= origin/main
+
+check-breaking:
+	@$(PY) tools/check_breaking.py --self-test
+	@set -o pipefail; \
+	base=$$($(PY) tools/check_breaking.py --resolve --main $(BREAKING_MAIN)) || exit 1; \
+	rm -rf .scratch/breaking && mkdir -p .scratch/breaking/base .scratch/breaking/out \
+	&& git archive "$$base" proto | tar -x -C .scratch/breaking/base \
+	&& image=$$($(DOCKER) build -q -f Dockerfile.codegen --target breaking \
+		--build-context breaking-base=.scratch/breaking/base/proto .) \
+	&& docker run --rm --entrypoint tar "$$image" -c -C /out . | tar -x -C .scratch/breaking/out \
+	|| { echo "check-breaking: the pinned buf's image did not build or run" >&2; rm -rf .scratch/breaking; exit 1; }; \
+	$(PY) tools/check_breaking.py --base "$$base" --results .scratch/breaking/out \
+	&& $(PY) tools/check_contract.py --contract contract --boundaries boundaries --proto proto \
+		--descriptors .scratch/breaking/out/head.binpb; \
+	status=$$?; rm -rf .scratch/breaking; exit $$status
 
 install-hooks:
 	@git config core.hooksPath hooks

@@ -170,6 +170,35 @@ COPY contract/ contract/
 COPY codegen/refusals.py codegen/refusals.py
 
 # ─────────────────────────────────────────────────────────────────────────────
+# buf breaking: proto/ against the base's, by the buf contract/contract.json
+# names (tools/check_contract.py holds this line to it)
+#
+# The base's proto/ is the breaking-base build context, extracted on the host
+# by git archive. A copy of proto/ with its first file's first field
+# renumbered must be reported against proto/, so a buf that stops catching a
+# renumbered field is caught. Built without source info, as the bundle is, so
+# a comment-only edit changes nothing. Each step's exit code is written beside
+# its output; `make check-breaking` takes /out back and tools/check_breaking.py
+# reads it, so a step that failed is never read as a clean one.
+# ─────────────────────────────────────────────────────────────────────────────
+FROM bufbuild/buf:1.75.0@sha256:adf82c7170be6629ec81dc907921ac1699407cd11c4f7fd7521b13c74152f849 AS breaking
+WORKDIR /w
+COPY proto/ head/
+COPY --from=breaking-base . base/
+RUN mkdir /out && cp -r head planted \
+ && first=$(find planted -name '*.proto' | sort | head -n 1) \
+ && awk '!done && /^[ \t]+((optional|repeated)[ \t]+)?[A-Za-z_][A-Za-z0-9_.]*[ \t]+[a-z_][A-Za-z0-9_]*[ \t]*=[ \t]*[0-9]+[ \t]*[;[]/ \
+      { sub(/=[ \t]*[0-9]+/, "= 536870911"); done = 1 } { print }' "$first" > /tmp/planted.proto \
+ && mv /tmp/planted.proto "$first" \
+ && for step in head base planted; do \
+      buf build "$step" --exclude-source-info -o "/out/$step.binpb" 2>"/out/$step.err"; echo $? > "/out/$step.exit"; \
+    done \
+ && { buf breaking /out/head.binpb --against /out/base.binpb --config head/buf.yaml --error-format json \
+        > /out/breaking.json 2>/out/breaking.err; echo $? > /out/breaking.exit; } \
+ && { buf breaking /out/planted.binpb --against /out/head.binpb --config head/buf.yaml --error-format json \
+        > /out/control.json 2>/out/control.err; echo $? > /out/control.exit; }
+
+# ─────────────────────────────────────────────────────────────────────────────
 # What `make codegen` extracts
 # ─────────────────────────────────────────────────────────────────────────────
 FROM scratch AS export
