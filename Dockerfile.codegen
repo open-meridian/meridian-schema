@@ -153,6 +153,23 @@ COPY proto/ proto/
 COPY codegen/typed_operations.py codegen/typed_operations.py
 
 # ─────────────────────────────────────────────────────────────────────────────
+# The broker's tables' and the refusals' generators, each with its inputs
+#
+# On python-gen too: refusals.py reads the descriptor set with its protobuf.
+# `make check-broker-tables` and `make check-refusals` run their self-tests.
+# ─────────────────────────────────────────────────────────────────────────────
+FROM python-gen AS broker-tables
+WORKDIR /w
+COPY contract/ contract/
+COPY boundaries/ boundaries/
+COPY codegen/broker_tables.py codegen/broker_tables.py
+
+FROM python-gen AS refusals
+WORKDIR /w
+COPY contract/ contract/
+COPY codegen/refusals.py codegen/refusals.py
+
+# ─────────────────────────────────────────────────────────────────────────────
 # What `make codegen` extracts
 # ─────────────────────────────────────────────────────────────────────────────
 FROM scratch AS export

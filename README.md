@@ -20,10 +20,11 @@ rules for changing one.
 
     proto/meridian/v1/         the sidecar's service, and every message's metadata
     proto/meridian/plugin/v1/  the typed operations (PluginOperations)
-    codegen/                   the Rust generator
+    codegen/                   the generators: Rust bindings, bounds, typed operations, broker tables, refusals
     gen/rust/                  generated crate, vendored
     gen/python/                generated package, vendored
     boundaries/                the boundaries a plugin builds within, generated
+    contract/                  the contract bundle, generated
 
 ## Generating
 
@@ -59,6 +60,24 @@ They are generated from the project's design repository, never edited here:
 `make check-boundaries` fails on a file that differs from its digest, is
 missing, or is not listed.
 
+## The contract bundle
+
+`contract/` holds, as JSON, the tables the platform's components and SDKs are
+generated from, beside the protos they describe: the bus topics and who
+publishes and subscribes to each, the core components and what each kind of
+broker credential is granted, the status each refusal reason reaches a plugin
+with, the core MCP tools, the constants, the reserved names, the fields the
+sidecar stamps, scopes and directs, and the request operations.
+`descriptors.binpb` is the schema's and meridian-core's protos, built without
+source info. `contract.json` names the contract and bundle numbers and holds
+the digest of every file here, of every file in `boundaries/` and of each
+proto as built.
+
+It is generated from the project's design repository, never edited here:
+`make check-contract` fails on a file that differs from its digest, is missing
+or is not listed, and on a `boundaries/` file or a proto that changed after the
+bundle was built.
+
 ## Verification
 
     make ci-local
@@ -70,6 +89,10 @@ missing, or is not listed.
 | `check-pb-compiles` | the generated Rust crate builds |
 | `check-pb-imports` | the generated Python package imports and round-trips |
 | `check-boundaries` | `boundaries/` is what was generated, unedited |
+| `check-contract` | `contract/` is what was built, unedited, and agrees with `boundaries/` |
+| `check-typed-operations` | `operations.proto` is what the contract bundle and `boundaries/` generate |
+| `check-broker-tables` | the broker-tables generator refuses each planted error |
+| `check-refusals` | the refusals generator refuses each planted error |
 | `ci-mirror-check` | every CI job is reproducible by `ci-local` |
 
 `make install-hooks` makes `git push` run it first.
