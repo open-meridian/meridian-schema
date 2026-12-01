@@ -29,7 +29,8 @@ as built into descriptors.binpb. This fails when:
     colon), its sends is not a list of requests.json's names, or its records
     is not null on a read and a list on an act;
   - a constants.json row's wire_compared is not true or false;
-  - a refusals.json row's retry_after is neither null nor set-by-store;
+  - a refusals.json row's retry_after is neither null nor per-refusal;
+  - a database-rights.json row's default_privileges is not true or false;
   - a topic boundaries/operations.json gives an operation carries a kind or
     message, which boundaries/ holds;
   - the manifest's provisional is not the rows whose settled_by_measurement
@@ -101,7 +102,7 @@ INTERIM_FILES = {"topics.json": "topic", "components.json": "component"}
 # A tool's area: a kebab-case name, and where the area has one, its gate.
 AREA = re.compile(r"\A[a-z]+(?:-[a-z]+)*(?::[a-z]+(?:-[a-z]+)*)?\Z")
 # What a refusal's retry-after may be; null where the refusal carries none.
-RETRY_AFTER = ("set-by-store",)
+RETRY_AFTER = ("per-refusal",)
 REQUEST_FORM = "request"
 
 
@@ -360,7 +361,8 @@ def key_problems(documents: dict) -> list[str]:
 
 def column_problems(documents: dict) -> list[str]:
     """The shapes of the columns the generators read: interim, a tool's area,
-    sends and records, a constant's wire_compared and a refusal's retry_after."""
+    sends and records, a constant's wire_compared, a refusal's retry_after and
+    a database right's default_privileges."""
     found = []
 
     def rows(name: str) -> list:
@@ -403,6 +405,10 @@ def column_problems(documents: dict) -> list[str]:
         elif entry["retry_after"] is not None and entry["retry_after"] not in RETRY_AFTER:
             found.append(f"contract/refusals.json: {entry.get('reason')}'s retry_after "
                          f"{entry['retry_after']!r} is neither null nor one of {list(RETRY_AFTER)}")
+    for entry in rows("database-rights.json"):
+        if not isinstance(entry.get("default_privileges"), bool):
+            found.append(f"contract/database-rights.json: {entry.get('login')}'s {entry.get('object')} "
+                         f"default_privileges {entry.get('default_privileges', 'missing')!r} is not true or false")
     return found
 
 
@@ -553,11 +559,15 @@ TOPICS = [{"topic": "t", "subject_form": "request", "queue_group": "bor", "publi
            "interim": None}]
 REQUESTED = [{"name": "RecordTrade", "routing_key": "none"}, {"name": "Reconcile", "topic": "x"}]
 REFUSALS = [{"reason": "R", "status": ["ABORTED"], "retry_after": None},
-            {"reason": "S", "status": ["RESOURCE_EXHAUSTED"], "retry_after": "set-by-store"}]
+            {"reason": "S", "status": ["RESOURCE_EXHAUSTED"], "retry_after": "per-refusal"}]
 TOOLS = [{"tool": "read_trades", "area": "trading", "read_only": True, "sends": [], "records": None},
          {"tool": "record_trade", "area": "plugins:deployment-admin", "read_only": False,
           "sends": ["RecordTrade", "Reconcile"], "records": ["trade_id"]},
          {"tool": "reconcile", "area": "trading", "read_only": False, "sends": ["Reconcile"], "records": []}]
+RIGHTS = [{"login": "meridian_bor", "database": "meridian", "object": "tables:*",
+           "rights": ["select"], "default_privileges": True},
+          {"login": "meridian_bor", "database": "meridian", "object": "database", "rights": ["connect"],
+           "default_privileges": False}]
 CONNECTIONS = [{"component": "bor", "database": "meridian", "writer": 8, "reader": 0},
                {"component": "lake", "database": "meridian", "writer": 8, "reader": 0}]
 COMMENTED = [{"name": "meridian.v1.A", "comment": " A.\n"}, {"name": "meridian.v1.B", "comment": " B.\n"}]
@@ -692,9 +702,20 @@ SHAPED = [
      "MAX_SLOTS's wire_compared 'yes'"),
     ("a refusal with no retry_after", _changed("refusals.json", REFUSALS, 0, retry_after=None),
      "R has no retry_after"),
-    ("a retry_after that is neither null nor set-by-store", _changed("refusals.json", REFUSALS, 1,
-                                                                     retry_after="30s"),
+    ("a retry_after that is neither null nor per-refusal", _changed("refusals.json", REFUSALS, 1,
+                                                                    retry_after="30s"),
      "S's retry_after '30s'"),
+    ("a retry_after under its old name", _changed("refusals.json", REFUSALS, 1, retry_after="set-by-store"),
+     "S's retry_after 'set-by-store'"),
+    ("a database right with no default_privileges",
+     _changed("database-rights.json", RIGHTS, 1, default_privileges=None),
+     "meridian_bor's database default_privileges 'missing' is not true or false"),
+    ("a database right's default_privileges written yes",
+     _changed("database-rights.json", RIGHTS, 0, default_privileges="yes"),
+     "meridian_bor's tables:* default_privileges 'yes' is not true or false"),
+    ("a database right's default_privileges that is null",
+     _set("database-rights.json", RIGHTS, 0, "default_privileges", None),
+     "meridian_bor's tables:* default_privileges None is not true or false"),
 ]
 
 # Cases that must be accepted beside the clean bundle.
@@ -703,6 +724,7 @@ ACCEPTED = [
      _rows("constants.json", [MEASURED], {"constants.json": ["MAX_SLOTS"]})),
     ("an event a role hears, conflated", _delivery("u", "conflated")),
     ("a command naming no delivery", _delivery("t", None)),
+    ("database rights each with default_privileges true or false", _rows("database-rights.json", RIGHTS)),
 ]
 
 
