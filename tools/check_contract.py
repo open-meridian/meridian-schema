@@ -15,8 +15,21 @@ as built into descriptors.binpb. This fails when:
   - a proto's descriptor in descriptors.binpb differs from its digest, or
     proto/ holds a file the bundle was not built with, or the reverse;
   - a fact is in two files: contract/ holds an operations.json or roles.json,
-    requests.json's operations are not boundaries/operations.json's requests,
     or a request carries a field boundaries/operations.json holds;
+  - requests.json's key set: its entries without a topic are not exactly
+    boundaries/operations.json's requests; an entry with a topic is
+    boundaries/' or is not on a topics.json request row no boundaries/
+    operation is on; a topics.json request row is not reached by exactly
+    one entry;
+  - a table has no known key, a row lacks a key column, or two rows share
+    a key;
+  - a topics.json or components.json row's interim is missing, or neither
+    null nor INTERIM(vNN);
+  - a tools.json row's area is not a kebab-case name (with its gate after a
+    colon), its sends is not a list of requests.json's names, or its records
+    is not null on a read and a list on an act;
+  - a constants.json row's wire_compared is not true or false;
+  - a refusals.json row's retry_after is neither null nor set-by-store;
   - a topic boundaries/operations.json gives an operation carries a kind or
     message, which boundaries/ holds;
   - the manifest's provisional is not the rows whose settled_by_measurement
@@ -78,8 +91,18 @@ KEYS = {
     "credential-classes.json": ("credential", "direction", "grant"), "refusals.json": ("reason",),
     "tools.json": ("tool",), "constants.json": ("name",), "reserved.json": ("name",),
     "stamped.json": ("message", "field"), "scoped.json": ("message",), "directed.json": ("message", "role"),
-    "requests.json": ("name",),
+    "requests.json": ("name",), "connections.json": ("component", "database"),
+    "database-rights.json": ("login", "database", "object"),
+    "kubernetes-rights.json": ("service_account", "api_group", "resource", "resource_names"),
 }
+# An S4 marker, as public core carries it.
+INTERIM = re.compile(r"\AINTERIM\(v\d+[a-z]?\)\Z")
+INTERIM_FILES = {"topics.json": "topic", "components.json": "component"}
+# A tool's area: a kebab-case name, and where the area has one, its gate.
+AREA = re.compile(r"\A[a-z]+(?:-[a-z]+)*(?::[a-z]+(?:-[a-z]+)*)?\Z")
+# What a refusal's retry-after may be; null where the refusal carries none.
+RETRY_AFTER = ("set-by-store",)
+REQUEST_FORM = "request"
 
 
 def sha(data: bytes) -> str:
@@ -192,16 +215,12 @@ def problems(files: dict[str, bytes], boundaries: dict[str, bytes], protos: set[
     except ValueError:
         found.append(f"boundaries/{OPERATIONS} is not JSON")
     requests = documents.get(REQUESTS, {}).get("rows", [])
-    held = set().union(*(set(op) for op in operations)) - {"name"} if operations else set()
+    held = set().union(*(set(op) for op in operations)) - {"name", "topic"} if operations else set()
     for entry in requests:
         for column in sorted(held & set(entry)):
             found.append(f"contract/{REQUESTS}: {entry.get('name')} carries {column!r}, "
                          f"which boundaries/{OPERATIONS} holds")
-    want = {op.get("name") for op in operations if op.get("kind") in ("command", "query")}
-    have = {entry.get("name") for entry in requests}
-    if want != have:
-        found.append(f"contract/{REQUESTS}'s operations are not boundaries/{OPERATIONS}'s requests: "
-                     f"only here {sorted(have - want)}, only there {sorted(want - have)}")
+    found += key_set_problems(requests, operations, documents.get("topics.json", {}).get("rows", []))
     listed = {op.get("topic") for op in operations if op.get("topic")}
     for entry in documents.get("topics.json", {}).get("rows", []):
         for field in TOPIC_FIELDS_IN_BOUNDARIES:
@@ -236,6 +255,8 @@ def problems(files: dict[str, bytes], boundaries: dict[str, bytes], protos: set[
         found.append(f"contract/{MANIFEST}: provisional is {manifest.get('provisional')!r}, not the rows whose "
                      f"settled_by_measurement is not null, by file: {want_provisional!r}")
     found += comment_problems(documents.get(COMMENTS))
+    found += key_problems(documents)
+    found += column_problems(documents)
     found += delivery_problems(documents.get("topics.json", {}).get("rows", []), operations)
     for name, document in sorted(documents.items()):
         never = NEVER | NEVER_BY_FILE.get(name, set()) | (set() if name in REASON_KEY else {"reason"})
@@ -282,6 +303,106 @@ def comment_problems(document) -> list[str]:
         names.append(entry["name"])
     if names != sorted(set(names)):
         found.append(f"contract/{COMMENTS}: rows are not sorted by name, each name once")
+    return found
+
+
+def key_set_problems(requests: list, operations: list, topics: list) -> list[str]:
+    """requests.json's key set against boundaries/operations.json and topics.json."""
+    found = []
+    published = {op.get("name"): op for op in operations if op.get("kind") in ("command", "query")}
+    have = {entry.get("name") for entry in requests if "topic" not in entry}
+    if set(published) != have:
+        found.append(f"contract/{REQUESTS}'s entries without a topic are not boundaries/{OPERATIONS}'s "
+                     f"requests: only here {sorted(have - set(published))}, "
+                     f"only there {sorted(set(published) - have)}")
+    request_topics = {entry.get("topic") for entry in topics if entry.get("subject_form") == REQUEST_FORM}
+    on_operations = {op.get("topic") for op in operations if op.get("topic")}
+    reached: dict = {}
+    for entry in requests:
+        name, topic = entry.get("name"), entry.get("topic")
+        if topic is None:
+            topic = (published.get(name) or {}).get("topic")
+        elif name in published:
+            found.append(f"contract/{REQUESTS}: {name} is boundaries/{OPERATIONS}' and carries a topic")
+        elif topic not in request_topics or topic in on_operations:
+            found.append(f"contract/{REQUESTS}: {name}'s topic {topic} is not a topics.json request row "
+                         f"no boundaries/{OPERATIONS} operation is on")
+        if topic is not None:
+            reached[topic] = reached.get(topic, 0) + 1
+    for topic in sorted(request_topics):
+        if reached.get(topic, 0) != 1:
+            found.append(f"contract/topics.json: the request row {topic} is reached by "
+                         f"{reached.get(topic, 0)} entries of contract/{REQUESTS}, not one")
+    return found
+
+
+def key_problems(documents: dict) -> list[str]:
+    """Every table has a known key, every row carries it, and no two rows share it."""
+    found = []
+    for name, document in sorted(documents.items()):
+        if name in (MANIFEST, COMMENTS) or not isinstance(document.get("rows"), list):
+            continue
+        if name not in KEYS:
+            found.append(f"contract/{name} is a table with no known key")
+            continue
+        seen = set()
+        for entry in document["rows"]:
+            missing = [column for column in KEYS[name] if column not in entry]
+            if missing:
+                found.append(f"contract/{name}: a row has no {', '.join(missing)}: {entry!r}")
+                continue
+            key = json.dumps([entry[column] for column in KEYS[name]])
+            if key in seen:
+                found.append(f"contract/{name}: two rows are keyed {key}")
+            seen.add(key)
+    return found
+
+
+def column_problems(documents: dict) -> list[str]:
+    """The shapes of the columns the generators read: interim, a tool's area,
+    sends and records, a constant's wire_compared and a refusal's retry_after."""
+    found = []
+
+    def rows(name: str) -> list:
+        return [entry for entry in documents.get(name, {}).get("rows", []) if isinstance(entry, dict)]
+
+    for name, key in sorted(INTERIM_FILES.items()):
+        for entry in rows(name):
+            if "interim" not in entry:
+                found.append(f"contract/{name}: {entry.get(key)} has no interim")
+            elif entry["interim"] is not None and not INTERIM.match(str(entry["interim"])):
+                found.append(f"contract/{name}: {entry.get(key)}'s interim {entry['interim']!r} is "
+                             f"neither null nor INTERIM(vNN)")
+    requests = {entry.get("name") for entry in rows(REQUESTS)}
+    for entry in rows("tools.json"):
+        tool = entry.get("tool")
+        if not isinstance(entry.get("area"), str) or not AREA.match(entry["area"]):
+            found.append(f"contract/tools.json: {tool}'s area {entry.get('area')!r} is not a kebab-case "
+                         f"name, with its gate after a colon")
+        sends = entry.get("sends")
+        if not isinstance(sends, list) or not all(isinstance(name, str) for name in sends):
+            found.append(f"contract/tools.json: {tool}'s sends {sends!r} is not a list of names")
+        elif set(sends) - requests or len(set(sends)) != len(sends):
+            found.append(f"contract/tools.json: {tool}'s sends names {sorted(set(sends) - requests)} "
+                         f"not in contract/{REQUESTS}, or a request twice")
+        records = entry.get("records", ...)
+        if entry.get("read_only") is True:
+            if records is not None:
+                found.append(f"contract/tools.json: {tool} is a read, and its records {records!r} "
+                             f"is not null")
+        elif not isinstance(records, list) or not all(isinstance(path, str) and path for path in records):
+            found.append(f"contract/tools.json: {tool} is an act, and its records "
+                         f"{None if records is ... else records!r} is not a list of paths")
+    for entry in rows("constants.json"):
+        if not isinstance(entry.get("wire_compared"), bool):
+            found.append(f"contract/constants.json: {entry.get('name')}'s wire_compared "
+                         f"{entry.get('wire_compared', 'missing')!r} is not true or false")
+    for entry in rows("refusals.json"):
+        if "retry_after" not in entry:
+            found.append(f"contract/refusals.json: {entry.get('reason')} has no retry_after")
+        elif entry["retry_after"] is not None and entry["retry_after"] not in RETRY_AFTER:
+            found.append(f"contract/refusals.json: {entry.get('reason')}'s retry_after "
+                         f"{entry['retry_after']!r} is neither null nor one of {list(RETRY_AFTER)}")
     return found
 
 
@@ -343,17 +464,16 @@ def _clean() -> tuple[dict[str, bytes], dict[str, bytes], set[str]]:
         {"name": "RecordTrade", "kind": "command", "topic": "t", "roles": {"publishes": ["oms"]}},
         {"name": "TradeRecorded", "kind": "event", "topic": "u", "roles": {"hears": ["oms"]}}]})}
     files = {
-        "topics.json": _json({"_generated": generated, "rows": [
-            {"topic": "t", "queue_group": "bor", "publisher": ["oms"], "subscriber": ["bor"], "delivery": "batched"},
-            {"topic": "u", "queue_group": None, "publisher": ["bor"], "subscriber": ["oms"], "delivery": "record"},
-            {"topic": "w", "kind": "event", "message": ["Change"], "queue_group": None, "delivery": None}]}),
+        "topics.json": _json({"_generated": generated, "rows": TOPICS}),
         COMMENTS: _json({"_generated": generated, "rows": [
             {"name": "meridian.v1.RecordTradeRequest", "comment": " A trade to record.\n"},
             {"name": "meridian.v1.RecordTradeRequest.account_id", "comment": " The account.\n"}]}),
         "constants.json": _json({"_generated": generated, "rows": [
-            {"name": "CONTRACT_CURRENT", "value": 30, "settled_by_measurement": None}]}),
-        "refusals.json": _json({"_generated": generated, "rows": [{"reason": "R", "status": ["ABORTED"]}]}),
-        REQUESTS: _json({"_generated": generated, "rows": [{"name": "RecordTrade"}]}),
+            {"name": "CONTRACT_CURRENT", "value": 30, "settled_by_measurement": None, "wire_compared": True}]}),
+        "refusals.json": _json({"_generated": generated, "rows": REFUSALS}),
+        REQUESTS: _json({"_generated": generated, "rows": REQUESTED}),
+        "tools.json": _json({"_generated": generated, "rows": TOOLS}),
+        "connections.json": _json({"_generated": generated, "rows": CONNECTIONS}),
         DESCRIPTORS: _descriptor("meridian/v1/sidecar.proto") + _descriptor("meridian/v1/book.proto"),
     }
     _seal(files, boundaries)
@@ -420,10 +540,26 @@ BUF_ACCEPTED = [
      _buf(descriptors=lambda files: files[DESCRIPTORS] + _descriptor("google/protobuf/timestamp.proto"))),
 ]
 
-MEASURED = {"name": "MAX_SLOTS", "value": 64, "settled_by_measurement": "0-m-slots"}
-TOPICS = [{"topic": "t", "queue_group": "bor", "publisher": ["oms"], "subscriber": ["bor"], "delivery": "batched"},
-          {"topic": "u", "queue_group": None, "publisher": ["bor"], "subscriber": ["oms"], "delivery": "record"},
-          {"topic": "w", "kind": "event", "message": ["Change"], "queue_group": None, "delivery": None}]
+MEASURED = {"name": "MAX_SLOTS", "value": 64, "settled_by_measurement": "0-m-slots", "wire_compared": False}
+# t is RecordTrade's request row; x a request only components send.
+TOPICS = [{"topic": "t", "subject_form": "request", "queue_group": "bor", "publisher": ["oms"],
+           "subscriber": ["bor"], "delivery": "batched", "interim": None},
+          {"topic": "u", "queue_group": None, "publisher": ["bor"], "subscriber": ["oms"], "delivery": "record",
+           "interim": None},
+          {"topic": "w", "kind": "event", "message": ["Change"], "queue_group": None, "delivery": None,
+           "interim": "INTERIM(v32)"},
+          {"topic": "x", "subject_form": "request", "kind": "command", "message": ["ReconcileRequest"],
+           "queue_group": "bor", "publisher": ["dashboard"], "subscriber": ["bor"], "delivery": None,
+           "interim": None}]
+REQUESTED = [{"name": "RecordTrade", "routing_key": "none"}, {"name": "Reconcile", "topic": "x"}]
+REFUSALS = [{"reason": "R", "status": ["ABORTED"], "retry_after": None},
+            {"reason": "S", "status": ["RESOURCE_EXHAUSTED"], "retry_after": "set-by-store"}]
+TOOLS = [{"tool": "read_trades", "area": "trading", "read_only": True, "sends": [], "records": None},
+         {"tool": "record_trade", "area": "plugins:deployment-admin", "read_only": False,
+          "sends": ["RecordTrade", "Reconcile"], "records": ["trade_id"]},
+         {"tool": "reconcile", "area": "trading", "read_only": False, "sends": ["Reconcile"], "records": []}]
+CONNECTIONS = [{"component": "bor", "database": "meridian", "writer": 8, "reader": 0},
+               {"component": "lake", "database": "meridian", "writer": 8, "reader": 0}]
 COMMENTED = [{"name": "meridian.v1.A", "comment": " A.\n"}, {"name": "meridian.v1.B", "comment": " B.\n"}]
 
 
@@ -434,6 +570,21 @@ def _delivery(topic: str, delivery, drop: bool = False):
         if row["topic"] == topic:
             row.pop("delivery") if drop else row.__setitem__("delivery", delivery)
     return _rows("topics.json", rows)
+
+
+def _changed(name: str, rows: list, index: int, **columns):
+    """One row of a table changed, a column given None dropped."""
+    rows = copy.deepcopy(rows)
+    for column, value in columns.items():
+        rows[index].pop(column, None) if value is None else rows[index].__setitem__(column, value)
+    return _rows(name, rows)
+
+
+def _set(name: str, rows: list, index: int, column: str, value):
+    """One row's column set, to null too."""
+    rows = copy.deepcopy(rows)
+    rows[index][column] = value
+    return _rows(name, rows)
 
 
 def _kind(name: str, kind: str):
@@ -494,6 +645,58 @@ PLANTED = [
     ("a command delivered as a record", _delivery("t", "record")),
 ]
 
+# What the bundle's later columns may hold, each case refused for its own
+# reason: the words its refusal must say.
+SHAPED = [
+    ("a component-only request no topic row is", _changed(REQUESTS, REQUESTED, 1, topic="y"),
+     "is not a topics.json request row"),
+    ("a component-only request on an operation's topic", _changed(REQUESTS, REQUESTED, 1, topic="t"),
+     "is not a topics.json request row"),
+    ("a boundaries/ request carrying its topic", _changed(REQUESTS, REQUESTED, 0, topic="t"),
+     "carries a topic"),
+    ("a request row no entry reaches", _rows(REQUESTS, REQUESTED[:1]), "is reached by 0 entries"),
+    ("a request row two entries reach", _rows(REQUESTS, REQUESTED + [{"name": "Settle", "topic": "x"}]),
+     "is reached by 2 entries"),
+    ("a table with no known key", lambda f, b, p: (
+        f.__setitem__("pools.json", _json({"_generated": MARK + " tools", "rows": [{"pool": 1}]})), _seal(f, b)),
+     "pools.json is a table with no known key"),
+    ("a connections row with no database", _changed("connections.json", CONNECTIONS, 1, database=None),
+     "a row has no database"),
+    ("two connections rows on one key", _changed("connections.json", CONNECTIONS, 1, component="bor"),
+     "two rows are keyed"),
+    ("a topic with no interim", _changed("topics.json", TOPICS, 1, interim=None), "u has no interim"),
+    ("an interim that is not the marker", _changed("topics.json", TOPICS, 2, interim="v32"),
+     "neither null nor INTERIM(vNN)"),
+    ("a component's interim that is not the marker",
+     _rows("components.json", [{"component": "bor", "interim": "INTERIM(soon)"}]),
+     "neither null nor INTERIM(vNN)"),
+    ("a tool with no area", _changed("tools.json", TOOLS, 0, area=None), "read_trades's area None"),
+    ("a tool's area not kebab case", _changed("tools.json", TOOLS, 0, area="Trading"), "area 'Trading'"),
+    ("a tool's sends that is not a list", _set("tools.json", TOOLS, 0, "sends", None),
+     "read_trades's sends None is not a list"),
+    ("a tool's sends naming no request", _changed("tools.json", TOOLS, 2, sends=["Settle"]),
+     "names ['Settle'] not in"),
+    ("a tool's sends naming a request twice", _changed("tools.json", TOOLS, 2, sends=["Reconcile", "Reconcile"]),
+     "or a request twice"),
+    ("a read's records that is a list", _changed("tools.json", TOOLS, 0, records=[]),
+     "read_trades is a read, and its records [] is not null"),
+    ("an act's records that is null", _set("tools.json", TOOLS, 2, "records", None),
+     "reconcile is an act, and its records None"),
+    ("an act with no records", _changed("tools.json", TOOLS, 2, records=None),
+     "reconcile is an act, and its records None"),
+    ("a constant with no wire_compared", lambda f, b, p: _rows("constants.json", [
+        {"name": "CONTRACT_CURRENT", "value": 30, "settled_by_measurement": None}])(f, b, p),
+     "CONTRACT_CURRENT's wire_compared 'missing'"),
+    ("a constant's wire_compared written yes", _rows("constants.json", [{**MEASURED, "wire_compared": "yes"}],
+                                                     {"constants.json": ["MAX_SLOTS"]}),
+     "MAX_SLOTS's wire_compared 'yes'"),
+    ("a refusal with no retry_after", _changed("refusals.json", REFUSALS, 0, retry_after=None),
+     "R has no retry_after"),
+    ("a retry_after that is neither null nor set-by-store", _changed("refusals.json", REFUSALS, 1,
+                                                                     retry_after="30s"),
+     "S's retry_after '30s'"),
+]
+
 # Cases that must be accepted beside the clean bundle.
 ACCEPTED = [
     ("a provisional row the manifest lists by file",
@@ -516,6 +719,16 @@ def self_test() -> int:
                 failures.append(f"{what} is not refused")
         except Exception as error:  # a refusal is a message, never a crash
             failures.append(f"{what} crashes the check: {error!r}")
+    for what, plant, words in SHAPED:
+        case = copy.deepcopy((files, boundaries, protos))
+        plant(*case)
+        try:
+            found = problems(*case)
+        except Exception as error:  # a refusal is a message, never a crash
+            failures.append(f"{what} crashes the check: {error!r}")
+            continue
+        if not any(words in problem for problem in found):
+            failures.append(f"{what} is not refused for its own reason ({words!r}): {found}")
     for what, plant in ACCEPTED:
         case = copy.deepcopy((files, boundaries, protos))
         plant(*case)
@@ -541,7 +754,7 @@ def self_test() -> int:
         for failure in failures:
             print(f"  {failure}")
         return 1
-    print(f"check-contract self-test OK: {len(PLANTED) + len(BUF_PLANTED)} refusals, "
+    print(f"check-contract self-test OK: {len(PLANTED) + len(SHAPED) + len(BUF_PLANTED)} refusals, "
           f"{1 + len(ACCEPTED) + len(BUF_ACCEPTED)} acceptances")
     return 0
 
