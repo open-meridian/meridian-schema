@@ -3,9 +3,9 @@
   "rows": [
     {
       "api_group": "apps",
+      "kubernetes_service_account": "{fullname}-broker",
       "resource": "deployments",
       "resource_names": [],
-      "service_account": "{fullname}-broker",
       "verbs": [
         "get",
         "list",
@@ -14,11 +14,11 @@
     },
     {
       "api_group": null,
+      "kubernetes_service_account": "{fullname}-broker",
       "resource": "secrets",
       "resource_names": [
         "{fullname}-broker-launched"
       ],
-      "service_account": "{fullname}-broker",
       "verbs": [
         "get",
         "patch"
@@ -26,9 +26,9 @@
     },
     {
       "api_group": "coordination.k8s.io",
+      "kubernetes_service_account": "{fullname}-conductor",
       "resource": "leases",
       "resource_names": [],
-      "service_account": "{fullname}-conductor",
       "verbs": [
         "get",
         "list"
@@ -36,9 +36,9 @@
     },
     {
       "api_group": null,
+      "kubernetes_service_account": "{fullname}-conductor",
       "resource": "pods",
       "resource_names": [],
-      "service_account": "{fullname}-conductor",
       "verbs": [
         "get",
         "list"
@@ -46,11 +46,11 @@
     },
     {
       "api_group": null,
+      "kubernetes_service_account": "{fullname}-dashboard-key",
       "resource": "configmaps",
       "resource_names": [
         "{fullname}-dashboard-keys"
       ],
-      "service_account": "{fullname}-dashboard-key",
       "verbs": [
         "get",
         "patch"
@@ -58,11 +58,11 @@
     },
     {
       "api_group": null,
+      "kubernetes_service_account": "{fullname}-dashboard-key",
       "resource": "secrets",
       "resource_names": [
         "{fullname}-dashboard-signing"
       ],
-      "service_account": "{fullname}-dashboard-key",
       "verbs": [
         "get",
         "patch"
@@ -70,23 +70,23 @@
     },
     {
       "api_group": "rbac.authorization.k8s.io",
+      "kubernetes_service_account": "{fullname}-dashboard-key",
       "resource": "rolebindings",
       "resource_names": [
         "{fullname}-dashboard-key-grant"
       ],
-      "service_account": "{fullname}-dashboard-key",
       "verbs": [
         "delete"
       ]
     },
     {
       "api_group": "apps",
+      "kubernetes_service_account": "{fullname}-first-run",
       "resource": "deployments",
       "resource_names": [
         "{fullname}-conductor",
         "{fullname}-dashboard"
       ],
-      "service_account": "{fullname}-first-run",
       "verbs": [
         "get",
         "patch"
@@ -94,11 +94,11 @@
     },
     {
       "api_group": "apps",
+      "kubernetes_service_account": "{fullname}-first-run",
       "resource": "statefulsets/scale",
       "resource_names": [
         "{fullname}-database"
       ],
-      "service_account": "{fullname}-first-run",
       "verbs": [
         "get",
         "patch"
@@ -106,6 +106,7 @@
     },
     {
       "api_group": null,
+      "kubernetes_service_account": "{fullname}-first-run",
       "resource": "secrets",
       "resource_names": [
         "{fullname}-database",
@@ -113,7 +114,6 @@
         "{fullname}-ldap-bind",
         "meridian-addresses"
       ],
-      "service_account": "{fullname}-first-run",
       "verbs": [
         "get",
         "update",
@@ -122,20 +122,20 @@
     },
     {
       "api_group": "rbac.authorization.k8s.io",
+      "kubernetes_service_account": "{fullname}-first-run",
       "resource": "rolebindings",
       "resource_names": [
         "{fullname}-first-run-grant"
       ],
-      "service_account": "{fullname}-first-run",
       "verbs": [
         "delete"
       ]
     },
     {
       "api_group": "apps",
+      "kubernetes_service_account": "{fullname}-launcher",
       "resource": "deployments",
       "resource_names": [],
-      "service_account": "{fullname}-launcher",
       "verbs": [
         "create",
         "get",
@@ -146,9 +146,9 @@
     },
     {
       "api_group": null,
+      "kubernetes_service_account": "{fullname}-launcher",
       "resource": "persistentvolumeclaims",
       "resource_names": [],
-      "service_account": "{fullname}-launcher",
       "verbs": [
         "create",
         "get",
@@ -157,11 +157,11 @@
     },
     {
       "api_group": null,
+      "kubernetes_service_account": "{fullname}-settings-key",
       "resource": "secrets",
       "resource_names": [
         "{fullname}-settings-key"
       ],
-      "service_account": "{fullname}-settings-key",
       "verbs": [
         "get",
         "patch"
@@ -169,11 +169,11 @@
     },
     {
       "api_group": "rbac.authorization.k8s.io",
+      "kubernetes_service_account": "{fullname}-settings-key",
       "resource": "rolebindings",
       "resource_names": [
         "{fullname}-settings-key-grant"
       ],
-      "service_account": "{fullname}-settings-key",
       "verbs": [
         "delete"
       ]

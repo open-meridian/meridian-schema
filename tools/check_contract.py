@@ -93,7 +93,7 @@ KEYS = {
     "stamped.json": ("message", "field"), "scoped.json": ("message",), "directed.json": ("message", "role"),
     "requests.json": ("name",), "connections.json": ("component", "database"),
     "database-rights.json": ("login", "database", "object"),
-    "kubernetes-rights.json": ("service_account", "api_group", "resource", "resource_names"),
+    "kubernetes-rights.json": ("kubernetes_service_account", "api_group", "resource", "resource_names"),
 }
 # An S4 marker, as public core carries it.
 INTERIM = re.compile(r"\AINTERIM\(v\d+[a-z]?\)\Z")
