@@ -201,6 +201,16 @@ COPY contract/ contract/
 COPY codegen/database_rights.py codegen/test_database_rights.py codegen/
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Core's tools' generator, with its inputs
+#
+# `make check-core-tools` runs its self-test.
+# ─────────────────────────────────────────────────────────────────────────────
+FROM python-gen AS core-tools
+WORKDIR /w
+COPY contract/ contract/
+COPY codegen/core_tools.py codegen/test_core_tools.py codegen/
+
+# ─────────────────────────────────────────────────────────────────────────────
 # buf breaking: proto/ against the base's, by the buf contract/contract.json
 # names (tools/check_contract.py holds this line to it)
 #
