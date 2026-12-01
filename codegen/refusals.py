@@ -7,6 +7,9 @@ each reason answers with is the contract's (refusals.json), and this emits
 it as one Rust function, `status_of`, an exhaustive match over the
 RefusalReason enum as the bundle's descriptor set declares it, so a reason
 added to the enum without a row, or a row naming no reason, fails here.
+Beside it, `retry_after_set_by_store`, a match over the same enum: whether
+a refusal for the reason carries a retry-after its store sets (the row's
+retry_after `set-by-store`), or none (null).
 
 The enum's zero value is the unspecified reason: a refusal with a status
 and no reason carries it, and its status is its own, so its row may list
@@ -19,7 +22,8 @@ bundle's order, sorted by reason.
 
 It refuses rather than guessing: a reason other than the zero value with no
 status or several, a status that is not a gRPC code, OK as a refusal's
-status, a reason with no row or a row with no reason, and an enum it cannot
+status, a reason with no row or a row with no reason, a row with no
+retry_after or one neither null nor set-by-store, and an enum it cannot
 find exactly once in meridian-schema's protos.
 
 Usage:  python3 codegen/refusals.py --out <file> [--check] [--contract <dir>]
@@ -51,6 +55,8 @@ CODES = ("OK", "CANCELLED", "UNKNOWN", "INVALID_ARGUMENT", "DEADLINE_EXCEEDED", 
          "ABORTED", "OUT_OF_RANGE", "UNIMPLEMENTED", "INTERNAL", "UNAVAILABLE", "DATA_LOSS",
          "UNAUTHENTICATED")
 NOT_A_REFUSAL = "OK"
+# A refusal's retry-after: set by the store refusing it, or none (null).
+SET_BY_STORE = "set-by-store"
 
 
 class Refused(Exception):
@@ -130,10 +136,25 @@ def statuses(bundle: Bundle) -> list[tuple[str, str | None]]:
     return out
 
 
-def render(found: list[tuple[str, str | None]]) -> str:
+def retry_after(bundle: Bundle) -> list[tuple[str, bool]]:
+    """Each reason, in the bundle's order, and whether its store sets a
+    retry-after on a refusal for it."""
+    out = []
+    for row in sorted(bundle.rows, key=lambda row: row["reason"]):
+        if "retry_after" not in row:
+            raise Refused(f"refusals.json: {row['reason']} has no retry_after")
+        if row["retry_after"] not in (None, SET_BY_STORE):
+            raise Refused(f"refusals.json: {row['reason']}'s retry_after {row['retry_after']!r} is "
+                          f"neither null nor {SET_BY_STORE}")
+        out.append((row["reason"], row["retry_after"] == SET_BY_STORE))
+    return out
+
+
+def render(found: list[tuple[str, str | None]], retry: list[tuple[str, bool]]) -> str:
     out = [*[f"//! {line}" for line in HEADER.splitlines()],
            "//!",
-           "//! The status a component's refusal answers a plugin with, by its reason.",
+           "//! The status a component's refusal answers a plugin with, by its reason,",
+           "//! and whether it carries a retry-after its store sets.",
            "",
            f"use {RUST_ENUM};",
            f"use {RUST_CODE};",
@@ -146,12 +167,21 @@ def render(found: list[tuple[str, str | None]]) -> str:
     for reason, status in found:
         answer = "None" if status is None else f"Some(Code::{upper_camel(status)})"
         out.append(f"        {ENUM}::{variant(reason)} => {answer},")
+    out += ["    }", "}",
+            "",
+            "/// Whether a refusal for `reason` carries a retry-after, set by the store",
+            "/// refusing it: how long to wait before asking again.",
+            f"pub fn retry_after_set_by_store(reason: {ENUM}) -> bool {{",
+            "    match reason {"]
+    for reason, set_by_store in retry:
+        out.append(f"        {ENUM}::{variant(reason)} => {'true' if set_by_store else 'false'},")
     out += ["    }", "}"]
     return "\n".join(out) + "\n"
 
 
 def generate(bundle: Bundle) -> str:
-    return render(statuses(bundle))
+    found = statuses(bundle)
+    return render(found, retry_after(bundle))
 
 
 def stale(out: pathlib.Path, text: str) -> bool:
@@ -163,9 +193,10 @@ def stale(out: pathlib.Path, text: str) -> bool:
 
 def probe() -> Bundle:
     return Bundle(
-        rows=[{"reason": "REFUSAL_REASON_UNSPECIFIED", "status": ["ABORTED", "NOT_FOUND"]},
-              {"reason": "REFUSAL_REASON_ORDER_STATE", "status": ["ABORTED"]},
-              {"reason": "REFUSAL_REASON_RATE_LIMITED", "status": ["RESOURCE_EXHAUSTED"]}],
+        rows=[{"reason": "REFUSAL_REASON_UNSPECIFIED", "status": ["ABORTED", "NOT_FOUND"], "retry_after": None},
+              {"reason": "REFUSAL_REASON_ORDER_STATE", "status": ["ABORTED"], "retry_after": None},
+              {"reason": "REFUSAL_REASON_RATE_LIMITED", "status": ["RESOURCE_EXHAUSTED"],
+               "retry_after": SET_BY_STORE}],
         values={"REFUSAL_REASON_UNSPECIFIED": 0, "REFUSAL_REASON_ORDER_STATE": 1,
                 "REFUSAL_REASON_RATE_LIMITED": 2},
     )
@@ -196,6 +227,15 @@ def self_test(contract: pathlib.Path) -> int:
                      "RefusalReason::RateLimited => Some(Code::ResourceExhausted),"):
             if line not in text:
                 failures.append(f"the generated match lacks `{line}`")
+        if dict(retry_after(probe())) != {"REFUSAL_REASON_UNSPECIFIED": False,
+                                          "REFUSAL_REASON_ORDER_STATE": False,
+                                          "REFUSAL_REASON_RATE_LIMITED": True}:
+            failures.append("a retry-after set by the store is not read from the row's retry_after")
+        retry_part = text.split("pub fn retry_after_set_by_store", 1)[-1]
+        for line in ("RefusalReason::Unspecified => false,", "RefusalReason::OrderState => false,",
+                     "RefusalReason::RateLimited => true,"):
+            if line not in retry_part:
+                failures.append(f"retry_after_set_by_store's match lacks `{line}`")
     except Refused as refused:
         failures.append(f"the probe bundle is refused: {refused}")
 
@@ -219,10 +259,14 @@ def self_test(contract: pathlib.Path) -> int:
              "is not a value of RefusalReason"),
         "a reason with two rows":
             (lambda b: b.rows.append(dict(b.rows[1])), "a reason has two rows"),
+        "a row with no retry_after":
+            (lambda b: b.rows[1].pop("retry_after"), "has no retry_after"),
+        "a retry_after neither null nor set-by-store":
+            (lambda b: b.rows[2].update(retry_after="none"), "retry_after 'none' is neither null nor"),
     }
     for label, (edit, words) in refusals.items():
         try:
-            statuses(changed(edit))
+            generate(changed(edit))
             failures.append(f"{label} is accepted")
         except Refused as refused:
             if words not in str(refused):
@@ -282,7 +326,7 @@ def self_test(contract: pathlib.Path) -> int:
         print(f"refusals self-test FAILED: {len(failures)}", file=sys.stderr)
         return 1
     print(f"refusals self-test OK: {len(refusals) + 4} refusals, the zero value answering None, "
-          "the bundle generated in any order, --check held to one byte")
+          "each retry-after its store sets, the bundle generated in any order, --check held to one byte")
     return 0
 
 
