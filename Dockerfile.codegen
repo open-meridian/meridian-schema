@@ -201,6 +201,16 @@ COPY contract/ contract/
 COPY codegen/database_rights.py codegen/test_database_rights.py codegen/
 
 # ─────────────────────────────────────────────────────────────────────────────
+# The Kubernetes rights' generator, with its inputs
+#
+# `make check-kubernetes-rights` runs its self-test.
+# ─────────────────────────────────────────────────────────────────────────────
+FROM python-gen AS kubernetes-rights
+WORKDIR /w
+COPY contract/ contract/
+COPY codegen/kubernetes_rights.py codegen/test_kubernetes_rights.py codegen/
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Core's tools' generator, with its inputs
 #
 # `make check-core-tools` runs its self-test.
