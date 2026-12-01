@@ -22,11 +22,21 @@ def probe() -> Bundle:
     return Bundle(
         rights=[
             {"login": "meridian_store", "database": "meridian", "object": "tables:*",
-             "rights": ["delete", "select", "insert", "update"]},
-            {"login": "meridian_store", "database": "meridian", "object": "functions:*", "rights": ["execute"]},
-            {"login": "meridian_store", "database": "meridian", "object": "sequences:*", "rights": ["select"]},
+             "rights": ["delete", "select", "insert", "update"], "default_privileges": True},
+            {"login": "meridian_store", "database": "meridian", "object": "functions:*", "rights": ["execute"],
+             "default_privileges": False},
+            {"login": "meridian_store", "database": "meridian", "object": "sequences:*",
+             "rights": ["select", "usage"], "default_privileges": True},
             {"login": "meridian_migrate", "database": "meridian", "object": "tables:ledger",
-             "rights": ["select"]},
+             "rights": ["select"], "default_privileges": False},
+            {"login": "meridian_store", "database": "meridian", "object": "database", "rights": ["connect"],
+             "default_privileges": False},
+            {"login": "meridian_store", "database": "meridian", "object": "schema", "rights": ["usage"],
+             "default_privileges": False},
+            {"login": "meridian_migrate", "database": "meridian", "object": "database", "rights": ["connect"],
+             "default_privileges": False},
+            {"login": "meridian_migrate", "database": "meridian", "object": "schema",
+             "rights": ["create", "usage"], "default_privileges": False},
         ],
         connections=[
             {"component": "store", "database": "meridian", "writer": 8, "reader": 0, "listen": 1,
@@ -55,10 +65,21 @@ def self_test(contract: pathlib.Path) -> int:
                                                                          ("meridian_store", "meridian")]:
             failures.append("the logins are not every login, by name and database")
         store = by_login.get("meridian_store", {})
-        if [grant["object"] for grant in store.get("grants", [])] != ["functions:*", "sequences:*", "tables:*"]:
+        if [grant["object"] for grant in store.get("grants", [])] != ["database", "functions:*", "schema",
+                                                                       "sequences:*", "tables:*"]:
             failures.append("a login's grants are not every object it holds rights on, by object")
-        if {"object": "tables:*", "rights": ["select", "insert", "update", "delete"]} not in store.get("grants", []):
-            failures.append("a grant's rights are not in the order a grant writes them")
+        for grant in ({"object": "tables:*", "rights": ["select", "insert", "update", "delete"],
+                       "default_privileges": True},
+                      {"object": "sequences:*", "rights": ["usage", "select"], "default_privileges": True},
+                      {"object": "functions:*", "rights": ["execute"], "default_privileges": False},
+                      {"object": "database", "rights": ["connect"], "default_privileges": False},
+                      {"object": "schema", "rights": ["usage"], "default_privileges": False}):
+            if grant not in store.get("grants", []):
+                failures.append(f"the grant {grant} is not written, its rights in the order a grant "
+                                f"writes them and its default_privileges carried")
+        migrate = by_login.get("meridian_migrate", {}).get("grants", [])
+        if {"object": "schema", "rights": ["usage", "create"], "default_privileges": False} not in migrate:
+            failures.append("the schema's usage and create are not written, usage first")
         if store.get("connections") != {"writer": 8, "reader": 0, "listen": 1, "min_idle": 2}:
             failures.append("a component's login does not carry its connections row's figures")
         if by_login.get("meridian_migrate", {}).get("connections", "absent") is not None:
@@ -92,6 +113,34 @@ def self_test(contract: pathlib.Path) -> int:
             (lambda b: b.rights[3].update(rights=["execute"]), "rights ['execute'] on tables:ledger"),
         "a right a function cannot hold":
             (lambda b: b.rights[1].update(rights=["select"]), "rights ['select'] on functions:*"),
+        "a right a sequence cannot hold":
+            (lambda b: b.rights[2].update(rights=["usage", "delete"]), "rights ['usage', 'delete'] on sequences:*"),
+        "a right a database cannot hold":
+            (lambda b: b.rights[4].update(rights=["usage"]), "rights ['usage'] on database are not of connect,"),
+        "a right a schema cannot hold":
+            (lambda b: b.rights[5].update(rights=["connect"]), "rights ['connect'] on schema are not of usage,"),
+        "a schema written as a kind":
+            (lambda b: b.rights[5].update(object="schema:*"), "object 'schema:*' is none of"),
+        "a database written by name":
+            (lambda b: b.rights[4].update(object="database:meridian"), "object 'database:meridian' is none of"),
+        "no default_privileges":
+            (lambda b: b.rights[1].pop("default_privileges"),
+             "meridian_store's default_privileges 'missing' on functions:* is not true or false"),
+        "a default_privileges written yes":
+            (lambda b: b.rights[0].update(default_privileges="yes"),
+             "meridian_store's default_privileges 'yes' on tables:* is not true or false"),
+        "a default_privileges that is a number":
+            (lambda b: b.rights[0].update(default_privileges=1),
+             "meridian_store's default_privileges 1 on tables:* is not true or false"),
+        "default privileges on one object by name":
+            (lambda b: b.rights[3].update(default_privileges=True),
+             "meridian_migrate's default_privileges on tables:ledger is true, on an object that is not"),
+        "default privileges on the schema":
+            (lambda b: b.rights[5].update(default_privileges=True),
+             "meridian_store's default_privileges on schema is true"),
+        "default privileges on the database":
+            (lambda b: b.rights[4].update(default_privileges=True),
+             "meridian_store's default_privileges on database is true"),
         "rights that are no list":
             (lambda b: b.rights[3].update(rights="select"), "rights 'select' on tables:ledger"),
         "connections for a name that is no component":
