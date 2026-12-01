@@ -20,7 +20,7 @@ rules for changing one.
 
     proto/meridian/v1/         the sidecar's service, and every message's metadata
     proto/meridian/plugin/v1/  the typed operations (PluginOperations)
-    codegen/                   the generators: Rust bindings, bounds, typed operations, broker tables, refusals
+    codegen/                   the generators: Rust bindings, bounds, typed operations, and the tables built from contract/
     gen/rust/                  generated crate, vendored
     gen/python/                generated package, vendored
     boundaries/                the boundaries a plugin builds within, generated
@@ -65,8 +65,9 @@ missing, or is not listed.
 `contract/` holds, as JSON, the tables the platform's components and SDKs are
 generated from, beside the protos they describe: the bus topics and who
 publishes and subscribes to each, the core components and what each kind of
-broker credential is granted, the status each refusal reason reaches a plugin
-with, the core MCP tools, the constants, the reserved names, the fields the
+broker credential is granted, the rights each database login and each
+Kubernetes service account holds, the database connections each component
+opens, the status each refusal reason reaches a plugin with, the core MCP tools, the constants, the reserved names, the fields the
 sidecar stamps, scopes and directs, and the request operations.
 `descriptors.binpb` is the schema's and meridian-core's protos, built without
 source info. `contract.json` names the contract and bundle numbers and holds
@@ -93,6 +94,11 @@ bundle was built.
 | `check-typed-operations` | `operations.proto` is what the contract bundle and `boundaries/` generate |
 | `check-broker-tables` | the broker-tables generator refuses each planted error |
 | `check-refusals` | the refusals generator refuses each planted error |
+| `check-bus-tables` | the bus-tables generator refuses each planted error |
+| `check-constants` | the constants generator refuses each planted error |
+| `check-database-rights` | the database-rights generator refuses each planted error |
+| `check-kubernetes-rights` | the Kubernetes-rights generator refuses each planted error |
+| `check-core-tools` | the core-tools generator refuses each planted error |
 | `ci-mirror-check` | every CI job is reproducible by `ci-local` |
 
 `make install-hooks` makes `git push` run it first.
