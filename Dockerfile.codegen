@@ -181,6 +181,16 @@ COPY boundaries/ boundaries/
 COPY codegen/bus_tables.py codegen/test_bus_tables.py codegen/
 
 # ─────────────────────────────────────────────────────────────────────────────
+# The constants' generator, with its inputs
+#
+# `make check-constants` runs its self-test.
+# ─────────────────────────────────────────────────────────────────────────────
+FROM python-gen AS constants
+WORKDIR /w
+COPY contract/ contract/
+COPY codegen/constants.py codegen/test_constants.py codegen/
+
+# ─────────────────────────────────────────────────────────────────────────────
 # buf breaking: proto/ against the base's, by the buf contract/contract.json
 # names (tools/check_contract.py holds this line to it)
 #
