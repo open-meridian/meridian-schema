@@ -214,6 +214,10 @@
       "name": "meridian.v1.AcceptExecutionRequest"
     },
     {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.AcceptExecutionRequest.idempotency_key"
+    },
+    {
       "comment": " A new order made from the fills, at filled, never gated.\n",
       "name": "meridian.v1.AcceptExecutionRequest.new_order"
     },
@@ -426,12 +430,72 @@
       "name": "meridian.v1.AcknowledgeAlertRequest"
     },
     {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.AcknowledgeAlertRequest.idempotency_key"
+    },
+    {
       "comment": " W11.14. Late fact only; does not tie out is never acknowledged.\n",
       "name": "meridian.v1.AcknowledgeFlagRequest"
     },
     {
       "comment": " A deployment admin keeps an instance whose version was pulled (W8.12).\n",
       "name": "meridian.v1.AcknowledgePullRequest"
+    },
+    {
+      "comment": " The claims of an act assertion: the dashboard's statement,\n beside the page assertion and signed by the same key as a\n CallerAssertion's claims, that it admitted one act for the subject. The\n sidecar keeps it beside the page assertion, never hands it to the plugin,\n and stamps its bytes on the envelope as MessageMeta.acting_for_assertion.\n",
+      "name": "meridian.v1.ActClaims"
+    },
+    {
+      "comment": " The accounts those operations may name.\n",
+      "name": "meridian.v1.ActClaims.account_ids"
+    },
+    {
+      "comment": " The plugin instance; a store requires it to be the sender.\n",
+      "name": "meridian.v1.ActClaims.audience_instance_id"
+    },
+    {
+      "comment": " As on CallerClaims.\n",
+      "name": "meridian.v1.ActClaims.connectivity_instance_ids"
+    },
+    {
+      "comment": " The client the person acted through, if any.\n",
+      "name": "meridian.v1.ActClaims.delegation_id"
+    },
+    {
+      "comment": " The session's level.\n",
+      "name": "meridian.v1.ActClaims.level"
+    },
+    {
+      "comment": " The typed operations this request may send. Empty: reads at the level\n only.\n",
+      "name": "meridian.v1.ActClaims.operations"
+    },
+    {
+      "comment": " A service account's, as on CallerClaims.\n",
+      "name": "meridian.v1.ActClaims.owner_subject"
+    },
+    {
+      "comment": " The prepared change the request was made from, if any.\n",
+      "name": "meridian.v1.ActClaims.prepared_call_id"
+    },
+    {
+      "comment": " Who prepared the change prepared_call_id names, where one is named.\n",
+      "name": "meridian.v1.ActClaims.preparer_subject"
+    },
+    {
+      "comment": " The records those operations may name by ID.\n",
+      "name": "meridian.v1.ActClaims.record_ids"
+    },
+    {
+      "comment": " The firm's second pair of eyes applies to this act.\n",
+      "name": "meridian.v1.ActClaims.second_pair"
+    },
+    {
+      "comment": " STATEMENT_KIND_ACT, the first signed field.\n",
+      "name": "meridian.v1.ActClaims.statement_kind"
+    },
+    {
+      "comment": " The person or the service account the act is made for.\n",
+      "name": "meridian.v1.ActClaims.subject"
     },
     {
       "comment": " W1.8. DEFINE to ACTIVE: completing a defined instrument, a stub included.\n",
@@ -556,6 +620,10 @@
     {
       "comment": " Where a dataset's age is measured.\n",
       "name": "meridian.v1.AgeHop"
+    },
+    {
+      "comment": " The version declares an agent. Empty: its presence is the declaration.\n",
+      "name": "meridian.v1.AgentDeclaration"
     },
     {
       "comment": " The agents' guard in force (W11.38, W11.39).\n",
@@ -1254,6 +1322,10 @@
       "name": "meridian.v1.BookOrderRequest.hand_off"
     },
     {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.BookOrderRequest.idempotency_key"
+    },
+    {
       "comment": " The business date of its last change.\n",
       "name": "meridian.v1.BookPosition.effective_date"
     },
@@ -1512,6 +1584,14 @@
     {
       "comment": " Read as first admin: what every claim code was before first run existed.\n",
       "name": "meridian.v1.CLAIM_CODE_PURPOSE_UNSPECIFIED"
+    },
+    {
+      "comment": " A recorded clock, in replay.\n",
+      "name": "meridian.v1.CLOCK_SOURCE_REPLAY"
+    },
+    {
+      "comment": " The host's clock.\n",
+      "name": "meridian.v1.CLOCK_SOURCE_SYSTEM"
     },
     {
       "comment": " Not said. Refused: collateral is posted or received.\n",
@@ -1906,6 +1986,10 @@
       "name": "meridian.v1.CallerClaims.second_pair_of_eyes"
     },
     {
+      "comment": " The kind of statement these claims are: a page assertion's. Unset is read as a page's. A verifier refuses a statement\n whose kind is not the one the field carrying it asks for.\n",
+      "name": "meridian.v1.CallerClaims.statement_kind"
+    },
+    {
       "comment": " Deployment-local: the directory's issuer and subject, never an address;\n from contract v21, for a service account, its `SA-` ID, subject_kind\n saying so.\n",
       "name": "meridian.v1.CallerClaims.subject"
     },
@@ -1916,6 +2000,22 @@
     {
       "comment": " The tool a call through the deployment's MCP surface names, by the\n plugin's own name for it (W6.20, contract v12). Set only by the\n dashboard's `/mcp`, never for a page a browser asks for. The sidecar\n admits the request only at that tool's declared method and path (W4.9);\n the plugin's SDK serves it without the form token that guards a\n browser's cookie, since the dashboard signed it and no cookie came with\n it. Absent for every other request.\n",
       "name": "meridian.v1.CallerClaims.tool_name"
+    },
+    {
+      "comment": " CancelWants's answer.\n",
+      "name": "meridian.v1.CancelWantsReply"
+    },
+    {
+      "comment": " The sequence it was answered at.\n",
+      "name": "meridian.v1.CancelWantsReply.watermark"
+    },
+    {
+      "comment": " Removes the sender from each want named. A want with no asker left is\n withdrawn.\n",
+      "name": "meridian.v1.CancelWantsRequest"
+    },
+    {
+      "comment": " 1 to 500.\n",
+      "name": "meridian.v1.CancelWantsRequest.want_ids"
     },
     {
       "comment": " For a broker's order, set by the `oms`.\n",
@@ -2136,6 +2236,10 @@
     {
       "comment": " The instance holding a claim, and the user it acts for.\n",
       "name": "meridian.v1.Claimant"
+    },
+    {
+      "comment": " Which clock answered.\n",
+      "name": "meridian.v1.ClockSource"
     },
     {
       "comment": " Why, at most 2,000 characters, on each grant's withdrawal; required\n through a delegation (approved 2026-10-15).\n",
@@ -2516,6 +2620,10 @@
     {
       "comment": " Empty: the trade date; empty on a cancel.\n",
       "name": "meridian.v1.CorrectBookingRequest.effective_date"
+    },
+    {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.CorrectBookingRequest.idempotency_key"
     },
     {
       "comment": " As FIX's AllocCancReplaceReason (796) records why.\n",
@@ -3626,6 +3734,10 @@
       "name": "meridian.v1.DontKnowExecutionRequest"
     },
     {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.DontKnowExecutionRequest.idempotency_key"
+    },
+    {
       "comment": " The version's signed listing statement, as ListedVersion.listing_statement\n carries it: a DSSE envelope as JSON. The conductor verifies it at\n download and keeps it with the version for launch; the CLI's bundle\n download verifies it and writes it into the bundle (W8.14), since a\n verified version's statement is not a referrer the platform can push.\n",
       "name": "meridian.v1.DownloadListedVersionReply.listing_statement"
     },
@@ -3738,6 +3850,14 @@
       "name": "meridian.v1.EXECUTION_ACKNOWLEDGEMENT_UNSPECIFIED"
     },
     {
+      "comment": " Derived from the fill, where the venue states none.\n",
+      "name": "meridian.v1.EXECUTION_ID_SOURCE_DERIVED"
+    },
+    {
+      "comment": " The venue stated it.\n",
+      "name": "meridian.v1.EXECUTION_ID_SOURCE_VENUE"
+    },
+    {
       "comment": " Self-match prevention, honoured by the connectivity plugin with the\n venue's own identifier and instruction (step 5, \"Self-match and\n wash-trade prevention\").\n",
       "name": "meridian.v1.EXECUTION_INSTRUCTION_SELF_MATCH_PREVENTION"
     },
@@ -3788,6 +3908,46 @@
     {
       "comment": " Refused.\n",
       "name": "meridian.v1.EXERCISE_STYLE_UNSPECIFIED"
+    },
+    {
+      "comment": " An instance's approval of one host, as the conductor keeps it. Each change\n is its own record.\n",
+      "name": "meridian.v1.EgressApproval"
+    },
+    {
+      "comment": " As on the request.\n",
+      "name": "meridian.v1.EgressApproval.from_setting"
+    },
+    {
+      "comment": " The prepared change it was made from, where a person made it from one.\n",
+      "name": "meridian.v1.EgressApproval.prepared_call_id"
+    },
+    {
+      "comment": " Who set it and when, the deployment-local subject the dashboard\n stamped; the delegation and client a person acted through, empty in a\n browser; and why.\n",
+      "name": "meridian.v1.EgressApproval.updated_by"
+    },
+    {
+      "comment": " One instance's approvals changed: all of them, whole.\n",
+      "name": "meridian.v1.EgressApprovalsChangedEvent"
+    },
+    {
+      "comment": " An outside host a version calls, and its ports.\n",
+      "name": "meridian.v1.EgressHost"
+    },
+    {
+      "comment": " The name of one of the version's declared, non-secret settings, whose\n value is read as a URL: its host and port (the scheme's default if\n none) must be approved for this entry. In the declaration `host` is\n then empty; in an approval the entry carries both the host approved\n and from_setting.\n",
+      "name": "meridian.v1.EgressHost.from_setting"
+    },
+    {
+      "comment": " A DNS host name: lower case, 1 to 253 characters, labels by RFC 1123,\n no scheme, port, path or trailing dot. Never an address, `localhost`,\n or a name inside the cluster. Exact names only: `*` is refused. Empty\n in a declaration whose entry names from_setting.\n",
+      "name": "meridian.v1.EgressHost.host"
+    },
+    {
+      "comment": " TCP ports, 1 to 65535, each once, at least one. No default.\n",
+      "name": "meridian.v1.EgressHost.ports"
+    },
+    {
+      "comment": " What is sent to the host and why, in the plugin's words: 1 to 200\n characters, shown to the admin at the approval as text, never as\n instructions. Empty in an approval.\n",
+      "name": "meridian.v1.EgressHost.purpose"
     },
     {
       "comment": " Whether a trade may set each statistic of a bar; not whether it did.\n",
@@ -3900,6 +4060,10 @@
     {
       "comment": " An open list a reader takes as data (Q19): in v8 opening-balance,\n placeholder-moved (instrument-merged from v10), figures-recorded, break-recorded, break-handled,\n break-resolved, break-closed, adjustment, reversal, attribute-set; from\n v22 order-proposed, order-recorded, order-released, execution-recorded\n among the order path's (W11.13).\n",
       "name": "meridian.v1.EntryMeta.kind"
+    },
+    {
+      "comment": " Who prepared the act, where another prepared it; unset otherwise.\n",
+      "name": "meridian.v1.EntryMeta.preparer"
     },
     {
       "comment": " Required on a justified act: an opening balance, an adjustment, a\n reversal, a resolution, handling, an attribute.\n",
@@ -4078,6 +4242,10 @@
       "name": "meridian.v1.Execution.execution_id"
     },
     {
+      "comment": " Where venue_execution_id came from.\n",
+      "name": "meridian.v1.Execution.execution_id_source"
+    },
+    {
       "comment": " Contract v29 (992): YYYYMM, the factor month whose Factor row a\n provisional factor_taken waits for; its cash, current face and lots are\n provisional until then, when the book revises them (a factor revision,\n LIFECYCLE_EVENT_KIND_FACTOR_REVISION). Empty where final.\n",
       "name": "meridian.v1.Execution.factor_month_awaited"
     },
@@ -4116,6 +4284,10 @@
     {
       "comment": " Contract v28: on a leg reported, the package fill's venue_execution_id as\n reported; on a leg recorded, the package's execution_id. Empty except on a\n leg's fill.\n",
       "name": "meridian.v1.Execution.package_execution_id"
+    },
+    {
+      "comment": " On a leg's fill: the package fill's venue_execution_id. Empty otherwise.\n",
+      "name": "meridian.v1.Execution.package_venue_execution_id"
     },
     {
       "comment": " Contract v29: a give-up firm (PARTY_ROLE_GIVE_UP_FIRM, 6730(c)(9)) and the\n contra side's introducing broker (PARTY_ROLE_INTRODUCING_BROKER,\n 6730(c)(10)), each with its mpid. None where only the counterparty is\n delivered.\n",
@@ -4276,6 +4448,10 @@
     {
       "comment": " Why it was not measured, beside no price and no cost; unspecified when\n measured.\n",
       "name": "meridian.v1.ExecutionCost.unanswered"
+    },
+    {
+      "comment": " Where a fill's venue_execution_id came from. Fixed for a placement.\n",
+      "name": "meridian.v1.ExecutionIdSource"
     },
     {
       "comment": " The standard execution instructions (step 6's requirement 12; FIX's\n ExecInst, tag 18), set by the `oms`; a venue's own parameters are never\n here.\n",
@@ -4818,6 +4994,10 @@
       "name": "meridian.v1.FxPivotCurrenciesSetting.fx_pivot_currencies"
     },
     {
+      "comment": " Rows the lake acknowledged after a restore's target, which the restore\n did not bring back.\n",
+      "name": "meridian.v1.GAP_CAUSE_RESTORE"
+    },
+    {
       "comment": " Not known; never sent.\n",
       "name": "meridian.v1.GAP_CAUSE_UNSPECIFIED"
     },
@@ -4936,6 +5116,10 @@
     {
       "comment": " The client's allocations close, any error-account allocation on it\n handed off to the firm's operations in the same act.\n",
       "name": "meridian.v1.HandOffBookingRequest.close"
+    },
+    {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.HandOffBookingRequest.idempotency_key"
     },
     {
       "comment": " W9.6. For a person.\n",
@@ -5162,8 +5346,16 @@
       "name": "meridian.v1.INSTRUMENT_TYPE_UNSPECIFIED"
     },
     {
+      "comment": " A clearing line does not balance.\n",
+      "name": "meridian.v1.INTEGRITY_CHECK_CONSERVATION"
+    },
+    {
       "comment": " A journal entry's digest or its previous_digest breaks the partition's\n chain.\n",
       "name": "meridian.v1.INTEGRITY_CHECK_JOURNAL_CHAIN"
+    },
+    {
+      "comment": " A key's sender is not the sender recorded with it.\n",
+      "name": "meridian.v1.INTEGRITY_CHECK_KEY_SENDER"
     },
     {
       "comment": " Two members' digests of a partition differ at one sequence.\n",
@@ -5176,6 +5368,18 @@
     {
       "comment": " A lake row's digest is not its body's.\n",
       "name": "meridian.v1.INTEGRITY_CHECK_ROW_DIGEST"
+    },
+    {
+      "comment": " A row's digest is missing.\n",
+      "name": "meridian.v1.INTEGRITY_CHECK_ROW_DIGEST_PRESENT"
+    },
+    {
+      "comment": " A gap in a lake sequence.\n",
+      "name": "meridian.v1.INTEGRITY_CHECK_SEQUENCE"
+    },
+    {
+      "comment": " A record after its database's stop point.\n",
+      "name": "meridian.v1.INTEGRITY_CHECK_STOP_POINT"
     },
     {
       "comment": " Not known; never sent.\n",
@@ -5824,6 +6028,26 @@
     {
       "comment": " Where it is sent, and the address the accepting identity must carry.\n",
       "name": "meridian.v1.InviteStaffRequest.email"
+    },
+    {
+      "comment": " The bearer access token for the deployment's `/mcp`. Held in memory\n only; never logged, stored, or put where a model reads.\n",
+      "name": "meridian.v1.IssueAgentTokenReply.access_token"
+    },
+    {
+      "comment": " When the delegation itself lapses, so the page can say so beforehand.\n",
+      "name": "meridian.v1.IssueAgentTokenReply.delegation_expires_at_ns"
+    },
+    {
+      "comment": " Seconds from the dashboard's answer until it lapses.\n",
+      "name": "meridian.v1.IssueAgentTokenReply.expires_in_seconds"
+    },
+    {
+      "comment": " The address the token is honoured at. Empty means the deployment's own\n `/mcp`.\n",
+      "name": "meridian.v1.IssueAgentTokenReply.mcp_url"
+    },
+    {
+      "comment": " Stamped by the sidecar: the page assertion it verified on this call's\n `meridian-caller` metadata, bytes unchanged. Whatever a plugin sets\n here is replaced. Never an act assertion.\n",
+      "name": "meridian.v1.IssueAgentTokenRequest.page_assertion"
     },
     {
       "comment": " The code is shown once. The platform keeps only its hash and expiry.\n",
@@ -6712,6 +6936,10 @@
     {
       "comment": " Empty lists every deployment's.\n",
       "name": "meridian.v1.ListDiagnosticBundlesRequest.deployment_id"
+    },
+    {
+      "comment": " Reads one instance's approvals. instance_id is required.\n",
+      "name": "meridian.v1.ListEgressApprovalsRequest"
     },
     {
       "comment": " The sequence read to.\n",
@@ -8422,6 +8650,10 @@
       "name": "meridian.v1.MessageMeta.account_scope_applies"
     },
     {
+      "comment": " Stamped by the sidecar on a command sent for a person, never set by a\n plugin: the act assertion's bytes, as the dashboard sent\n them beside the page assertion, so a store believes the act's fields\n only against the dashboard's signature.\n",
+      "name": "meridian.v1.MessageMeta.acting_for_assertion"
+    },
+    {
       "comment": " Set beside acting_for_subject: the kind of user it names, the claims'\n subject_kind (W4.9, contract v21), so a store records a service\n account, never a person. Unspecified for a person, and for a plugin\n acting as itself.\n",
       "name": "meridian.v1.MessageMeta.acting_for_kind"
     },
@@ -8458,6 +8690,10 @@
       "name": "meridian.v1.MessageMeta.correlation_id"
     },
     {
+      "comment": " The request's deadline, epoch nanoseconds UTC on the sender's clock,\n beside published_at_ns as its send time: the receiver\n reads the budget as their difference, never as an instant on its own\n clock. Each hop that sends the request on stamps a fresh pair, never\n later than the one it received. Unset: no deadline was carried.\n",
+      "name": "meridian.v1.MessageMeta.deadline_ns"
+    },
+    {
       "comment": " Unique per message. The idempotency key: a handler that has seen this id\n may drop the message.\n",
       "name": "meridian.v1.MessageMeta.message_id"
     },
@@ -8474,16 +8710,32 @@
       "name": "meridian.v1.MessageMeta.prepared_call_id"
     },
     {
+      "comment": " Beside publisher_sequence: the sequence this write follows on the same\n chain, 0 for the first. The owner refuses a write whose previous\n sequence it has not reached, REFUSAL_REASON_OUT_OF_SEQUENCE.\n",
+      "name": "meridian.v1.MessageMeta.previous_sequence"
+    },
+    {
       "comment": " The instance that published this. Provenance, and the reply address for a\n request.\n",
       "name": "meridian.v1.MessageMeta.publisher_instance_id"
+    },
+    {
+      "comment": " On a lake write, stamped by the sidecar, never set by a plugin: the\n write's place on its publisher's chain to its owner.\n The incarnation is the shard's token: no field of its own.\n",
+      "name": "meridian.v1.MessageMeta.publisher_sequence"
     },
     {
       "comment": " Stamped by the sidecar on a plugin's read, never set by a plugin (W4.4;\n contract v30; spec/a-deployment-scales-out-and-fails-over-by-\n configuration section 5; approved by 1057, stamped as approved\n 2026-11-09 and 2026-11-10): the watermark the read must not be answered\n behind, the highest the sidecar has seen for the instance on the\n store's partitions, from its acknowledged writes, the deliveries it\n passed on and the watermark each of its reads was answered at --\n session consistency, read-your-writes and monotonic reads. A member\n behind it waits up to its bound or the call's remaining deadline,\n whichever is sooner, then answers from the store's primary database; a\n writer that still cannot reach it refuses UNAVAILABLE; no member answers\n from behind it. Unset: the nearest member answers, eventually\n consistent, its reply's watermark saying how current it is. Not a point\n in time to read as of, which as_of_ns or book_at names.\n",
       "name": "meridian.v1.MessageMeta.read_after"
     },
     {
+      "comment": " Stamped by the asker's bus on a routed request, writes included, never\n set by a plugin: the token the asker's owner map held\n for the item the request is routed by when it addressed the request.\n The member serving it compares it with its own.\n",
+      "name": "meridian.v1.MessageMeta.routed_tokens"
+    },
+    {
       "comment": " Publisher wall clock at publish, epoch nanoseconds UTC. Observation time,\n not event time: when something happened in the world belongs on the\n payload, because only the payload knows what \"happened\" means.\n",
       "name": "meridian.v1.MessageMeta.schema_version"
+    },
+    {
+      "comment": " Stamped by the sidecar beside account_scope, never set by a plugin: the\n scope statement's bytes, as the conductor signed them, so a store\n believes the scope only against that signature.\n",
+      "name": "meridian.v1.MessageMeta.scope_statement"
     },
     {
       "comment": " Stamped by the sidecar on every message it sends for its plugin while\n it holds a shard's Lease, never set by a plugin (W8.3; contract v30;\n step 3d, checkpoint 5, item 32; approved 2026-11-15): the shard of its\n instance that pod is. 0, with shard_epoch 0, from an instance that runs\n one pod, which takes no Lease.\n",
@@ -8492,6 +8744,10 @@
     {
       "comment": " Stamped beside shard, never set by a plugin (W8.3; contract v30;\n approved 2026-11-15): the shard's epoch, its fencing token, as the lake\n answered the sidecar's TakeShard when it took the shard's Lease. Each\n lake and book writer group's database checks it in the write's own\n transaction against the highest it holds for the shard: lower is\n refused FAILED_PRECONDITION with REFUSAL_REASON_SHARD_FENCED, equal\n passes, higher raises it. 0 is checked by nothing.\n",
       "name": "meridian.v1.MessageMeta.shard_epoch"
+    },
+    {
+      "comment": " Stamped beside shard and shard_epoch, never set by a plugin: the\n shard's generation, the first half of its token, the epoch\n being the second. 0 with shard_epoch 0 is no token.\n",
+      "name": "meridian.v1.MessageMeta.shard_generation"
     },
     {
       "comment": " The topic this was published on. Present so a message stays interpretable\n once it has been captured away from its subscription.\n",
@@ -8704,6 +8960,10 @@
     {
       "comment": " An account of the deployment.\n",
       "name": "meridian.v1.MoveAccountRequest.account_id"
+    },
+    {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.MoveAccountRequest.idempotency_key"
     },
     {
       "comment": " The person's words, or the agent's acting for them, kept with the move's\n record: 1 to 2,000 characters. Data, never an instruction.\n",
@@ -8984,6 +9244,10 @@
     {
       "comment": " Contract v28: its key, as Figure.series_key. None.\n",
       "name": "meridian.v1.NotEvaluated.series_key"
+    },
+    {
+      "comment": " Epoch nanoseconds UTC.\n",
+      "name": "meridian.v1.NowReply.now_ns"
     },
     {
       "comment": " Fetched when a reader's read is wanted (W10.7).\n",
@@ -9670,6 +9934,10 @@
       "name": "meridian.v1.PACK_MEMBER_STATE_UNAVAILABLE"
     },
     {
+      "comment": " Being moved to its latest by a pack update.\n",
+      "name": "meridian.v1.PACK_MEMBER_STATE_UPDATING"
+    },
+    {
       "comment": " Unticked; the deployment admin may tick it.\n",
       "name": "meridian.v1.PACK_SELECTION_CHOOSE"
     },
@@ -9732,6 +10000,10 @@
     {
       "comment": " With its RestatementReason.\n",
       "name": "meridian.v1.PLACEMENT_EVENT_RESTATED"
+    },
+    {
+      "comment": " The intent to send a new order or a replace to the venue, recorded\n before it is sent. Never sent for a cancel.\n",
+      "name": "meridian.v1.PLACEMENT_EVENT_SEND_INTENDED"
     },
     {
       "comment": " Accepted at the venue; its fill is reported as on any placement.\n",
@@ -10282,6 +10554,10 @@
       "name": "meridian.v1.PartitionSequence"
     },
     {
+      "comment": " The token of the partition's owner when the sequence was reached: its\n generation and epoch, both 0 where none was known.\n",
+      "name": "meridian.v1.PartitionSequence.generation"
+    },
+    {
       "comment": " A lake range halved at its midpoint by a deployment admin (W6.39; the\n record approved 2026-11-12): the parent closed at a sequence and its two\n children opened after it, its own record in the lake's control partition.\n",
       "name": "meridian.v1.PartitionSplit"
     },
@@ -10654,6 +10930,10 @@
       "name": "meridian.v1.PluginDeclaration.affirmation_deadline"
     },
     {
+      "comment": " Set where the version declares an agent: the deployment registers a client named for each instance launched from it.\n",
+      "name": "meridian.v1.PluginDeclaration.agent"
+    },
+    {
       "comment": " The algorithm identifiers its autonomous work may name (W4.1, W4.9;\n v21's Q16, the order-path plan's refresh, Q24; contract v22): each\n stable across versions, with a description. A call as a service account\n naming one this version does not declare is refused INVALID_ARGUMENT,\n naming `algorithm_id` (CallAsServiceAccountRequest, W4.15); the book\n puts the one named on each entry's ServiceAccountActor. Empty declares\n none.\n",
       "name": "meridian.v1.PluginDeclaration.algorithms"
     },
@@ -10664,6 +10944,10 @@
     {
       "comment": " The vendor's documentation the version ships (W8.1; contract v25), one\n entry per section, by its fixed name, its digest and its size. The text\n itself is not here: it travels with the upload and the conductor keeps\n it (W8.2), so a registration stays small. At most 5, each name once.\n Empty: the vendor wrote none for this version.\n",
       "name": "meridian.v1.PluginDeclaration.documentation"
+    },
+    {
+      "comment": " The outside hosts it calls, each with its ports. Unset or empty: it\n calls none.\n",
+      "name": "meridian.v1.PluginDeclaration.egress_hosts"
     },
     {
       "comment": " The most pods of one instance the plugin's vendor allows (W8.1;\n contract v30; spec/a-deployment-scales-out-and-fails-over-by-\n configuration section 7; approved by 1057), 0 to 64: the most shards a\n deployment admin may launch an instance with, each shard a pod of the\n one instance, its datasets, licence, settings, access and records the\n instance's. 0 or 1: not shardable. Never a promise the vendor allows it:\n the vendor's terms are the deployment's to keep.\n",
@@ -10720,6 +11004,10 @@
     {
       "comment": " Why, the note beside the tile. At most 200 characters.\n",
       "name": "meridian.v1.PluginFigure.why"
+    },
+    {
+      "comment": " Where a single plugin install stands.\n",
+      "name": "meridian.v1.PluginInstallState"
     },
     {
       "comment": " A launch, as the conductor records it.\n",
@@ -11260,6 +11548,10 @@
     {
       "comment": " Each in its account, recorded as proposed. Never empty.\n",
       "name": "meridian.v1.ProposeLifecycleEventsRequest.events"
+    },
+    {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.ProposeLifecycleEventsRequest.idempotency_key"
     },
     {
       "comment": " W8.20: an Owner or Admin proposes the listing's prices, whole.\n",
@@ -11870,8 +12162,16 @@
       "name": "meridian.v1.REFUSAL_REASON_ACCOUNT_NOT_LINKABLE"
     },
     {
+      "comment": " PERMISSION_DENIED. The act assertion names another actor than the\n request.\n",
+      "name": "meridian.v1.REFUSAL_REASON_ACTOR_MISMATCH"
+    },
+    {
       "comment": " A command other than a finding sent with no user (W9.1, W9.6, W9.7,\n W9.13): an opening balance, handling, a resolution or an attribute is a\n user's act, a person's or from contract v21 a service account's.\n",
       "name": "meridian.v1.REFUSAL_REASON_ACTOR_REQUIRED"
+    },
+    {
+      "comment": " PERMISSION_DENIED. An act an agent may not make for the person.\n",
+      "name": "meridian.v1.REFUSAL_REASON_AGENTS_MAY_NOT"
     },
     {
       "comment": " A placement, or an accept of fills to a new order, made through a\n delegation or by a service account on a connectivity instance that is\n not demo while the deployment's agent_orders_demo_only is on (W11.8,\n W11.23, W11.38; contract v26; G1 question 3, approved 2026-10-14);\n recorded, as REFUSAL_REASON_CONNECTIVITY_NOT_ALLOWED is.\n",
@@ -11886,8 +12186,16 @@
       "name": "meridian.v1.REFUSAL_REASON_APPROVAL_REQUIRED"
     },
     {
+      "comment": " UNAUTHENTICATED. A statement that is missing, out of date, for another\n instance, of another kind, or not signed by its key.\n",
+      "name": "meridian.v1.REFUSAL_REASON_ASSERTION_REFUSED"
+    },
+    {
       "comment": " An entry moving a position effective on or before the opening\n balance's date (Q27).\n",
       "name": "meridian.v1.REFUSAL_REASON_BEFORE_OPENING_BALANCE"
+    },
+    {
+      "comment": " OUT_OF_RANGE. A read after a watermark below the earliest one the\n store's retention keeps whole.\n",
+      "name": "meridian.v1.REFUSAL_REASON_BEFORE_RETENTION"
     },
     {
       "comment": " A booking whose allocations do not sum exactly to the executions it\n books, in quantity, gross and each fee kind (transitions b1, b2, b7).\n",
@@ -11914,8 +12222,32 @@
       "name": "meridian.v1.REFUSAL_REASON_CONNECTIVITY_NOT_ALLOWED"
     },
     {
+      "comment": " PERMISSION_DENIED. A field only core sets, set by a plugin.\n",
+      "name": "meridian.v1.REFUSAL_REASON_CORE_ONLY_FIELD"
+    },
+    {
+      "comment": " UNAVAILABLE, retry_after_seconds 1. The store's database did not answer\n before the write was committed.\n",
+      "name": "meridian.v1.REFUSAL_REASON_DATABASE_UNAVAILABLE"
+    },
+    {
+      "comment": " UNAVAILABLE, no retry-after. The request's deadline passed before the\n write was committed.\n",
+      "name": "meridian.v1.REFUSAL_REASON_DEADLINE_PASSED"
+    },
+    {
+      "comment": " FAILED_PRECONDITION, not retried. The person has no delegation to the\n plugin's agent; they connect it at the dashboard first.\n",
+      "name": "meridian.v1.REFUSAL_REASON_DELEGATION_REQUIRED"
+    },
+    {
+      "comment": " FAILED_PRECONDITION. An entry whose legs do not balance.\n",
+      "name": "meridian.v1.REFUSAL_REASON_ENTRY_UNBALANCED"
+    },
+    {
       "comment": " An accept of fills of more than one account, instrument, side,\n connectivity plugin or trade date, or a fill's side the order's opposite\n (W11.23).\n",
       "name": "meridian.v1.REFUSAL_REASON_EXECUTIONS_DIFFER"
+    },
+    {
+      "comment": " FAILED_PRECONDITION. A fill whose execution ID source differs from the\n one its placement's fills already have.\n",
+      "name": "meridian.v1.REFUSAL_REASON_EXECUTION_ID_SOURCE_CHANGED"
     },
     {
       "comment": " An accept or a DK of an execution not unmatched -- answered already --\n or one a bust or a correction supersedes (W11.23, W11.24; the\n transition table's e3 to e6).\n",
@@ -11942,6 +12274,10 @@
       "name": "meridian.v1.REFUSAL_REASON_INCOMPLETE"
     },
     {
+      "comment": " ABORTED. A kept-state write or delete whose expected version is not the\n name's version now.\n",
+      "name": "meridian.v1.REFUSAL_REASON_KEPT_STATE_CHANGED"
+    },
+    {
       "comment": " A reversal of an opening balance while a later entry moving the\n account's positions stands.\n",
       "name": "meridian.v1.REFUSAL_REASON_LATER_ENTRIES_STAND"
     },
@@ -11954,6 +12290,18 @@
       "name": "meridian.v1.REFUSAL_REASON_LOTS_UNBALANCED"
     },
     {
+      "comment": " PERMISSION_DENIED. An act under the firm's second pair of eyes made by\n its own preparer, or an approval by the order's maker.\n",
+      "name": "meridian.v1.REFUSAL_REASON_MAKER_IS_CHECKER"
+    },
+    {
+      "comment": " UNAVAILABLE, retry_after_seconds 1. The store's database has fewer\n synchronous standbys streaming than the deployment declares.\n",
+      "name": "meridian.v1.REFUSAL_REASON_NOT_ENOUGH_STANDBYS"
+    },
+    {
+      "comment": " UNAVAILABLE, retry_after_seconds 1. The member asked does not own the\n item the request is routed by, or owns it under a lower token than the\n request's. Final for the attempt; asked again after the asker's map is\n corrected.\n",
+      "name": "meridian.v1.REFUSAL_REASON_NOT_THE_OWNER"
+    },
+    {
       "comment": " A break, figures or an entry for an account with no opening balance.\n",
       "name": "meridian.v1.REFUSAL_REASON_NO_OPENING_BALANCE"
     },
@@ -11964,6 +12312,18 @@
     {
       "comment": " A command the order's or the placement's state does not allow, by the\n transition table (decisions/035): a placement or a child order under an\n order not released, a quantity change that is not the proposer's or an\n alignment, an acknowledgement of does not tie out, a use of an expired\n locate.\n",
       "name": "meridian.v1.REFUSAL_REASON_ORDER_STATE"
+    },
+    {
+      "comment": " UNKNOWN. Not a refusal: the one value that says the writer could not\n learn whether the write was recorded. A keyed act is sent again with\n the same key.\n",
+      "name": "meridian.v1.REFUSAL_REASON_OUTCOME_NOT_KNOWN"
+    },
+    {
+      "comment": " PERMISSION_DENIED. An operation or a target the act assertion does not\n name.\n",
+      "name": "meridian.v1.REFUSAL_REASON_OUTSIDE_THE_ACT"
+    },
+    {
+      "comment": " ABORTED. A lake write whose previous sequence is past the place its\n owner has reached on the publisher's chain.\n",
+      "name": "meridian.v1.REFUSAL_REASON_OUT_OF_SEQUENCE"
     },
     {
       "comment": " A component's working budget was full and the request waited its while\n (W4.4; contract v30; the resilience spec's section 10a, approved\n 2026-11-09); sent with RESOURCE_EXHAUSTED and retry_after_seconds,\n nothing recorded.\n",
@@ -11990,8 +12350,36 @@
       "name": "meridian.v1.REFUSAL_REASON_REFERENCE_UNAVAILABLE"
     },
     {
+      "comment": " FAILED_PRECONDITION. Resuming after a restore before every store's\n restore checks have passed and their findings are acknowledged.\n",
+      "name": "meridian.v1.REFUSAL_REASON_RESTORE_NOT_CHECKED"
+    },
+    {
+      "comment": " PERMISSION_DENIED. An account scope the scope statement does not prove.\n",
+      "name": "meridian.v1.REFUSAL_REASON_SCOPE_NOT_PROVEN"
+    },
+    {
+      "comment": " PERMISSION_DENIED. An act under the firm's second pair of eyes that\n names no preparer.\n",
+      "name": "meridian.v1.REFUSAL_REASON_SECOND_PAIR_REQUIRED"
+    },
+    {
+      "comment": " PERMISSION_DENIED. The request's sender is not the one its subject or\n its fields name.\n",
+      "name": "meridian.v1.REFUSAL_REASON_SENDER_MISMATCH"
+    },
+    {
+      "comment": " FAILED_PRECONDITION. A send intent while an earlier send on the\n placement has no venue outcome recorded.\n",
+      "name": "meridian.v1.REFUSAL_REASON_SEND_UNRESOLVED"
+    },
+    {
       "comment": " FAILED_PRECONDITION. A write stamped with an epoch lower than the one\n the store holds for its shard (MessageMeta.shard_epoch): another pod\n took the shard's Lease and the lake raised its epoch (W8.3; contract\n v30; approved 2026-11-15 and 2026-11-16). Refused alone, nothing of it\n recorded, worded \"fenced: this shard's epoch is no longer the\n instance's\"; the sidecar then exits, as on a lost Lease, and its pod\n comes back as the standby.\n",
       "name": "meridian.v1.REFUSAL_REASON_SHARD_FENCED"
+    },
+    {
+      "comment": " INVALID_ARGUMENT. A write or a read wider than its class's budget, or a\n read naming no bound.\n",
+      "name": "meridian.v1.REFUSAL_REASON_TOO_WIDE"
+    },
+    {
+      "comment": " FAILED_PRECONDITION. An act a trading instruction in force does not\n allow.\n",
+      "name": "meridian.v1.REFUSAL_REASON_TRADING_INSTRUCTION"
     },
     {
       "comment": " FAILED_PRECONDITION (W4.13, contract v16). A deletion of a unit whose\n last record was received inside the hold over the instance (W6.25):\n nothing recorded, and the unit is kept.\n",
@@ -12046,6 +12434,10 @@
       "name": "meridian.v1.RESTATEMENT_REASON_VENUE_OPTION"
     },
     {
+      "comment": " Checked; waiting for a deployment admin to resume.\n",
+      "name": "meridian.v1.RESTORE_STATE_AWAITING_RESUME"
+    },
+    {
       "comment": " Administers deployments and keys, not membership.\n",
       "name": "meridian.v1.ROLE_ADMIN"
     },
@@ -12068,6 +12460,10 @@
     {
       "comment": " W11.34: `compliance`'s own alert.\n",
       "name": "meridian.v1.RaiseAlertRequest"
+    },
+    {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.RaiseAlertRequest.idempotency_key"
     },
     {
       "comment": " A rate (W10.4): a fixing, an average, an index level or a curve point, for\n one subject -- a referential `INS-` record -- as one source stated it. A\n curve is one record; its points are rows, each with its tenor. Conflated\n per subject, dataset, kind, tenor, maturity and convention.\n",
@@ -12324,6 +12720,22 @@
     {
       "comment": " How many entries -- figures and not-evaluated together -- a page holds\n at most; 0 for as many as the page's budget takes, and past 500\n answered at 500. Whatever it says, the component ends a page at about\n 512 KiB, and says so with next_cursor.\n",
       "name": "meridian.v1.ReadJobAnswerRequest.page_size"
+    },
+    {
+      "comment": " 0: the name holds no value.\n",
+      "name": "meridian.v1.ReadKeptStateReply.version"
+    },
+    {
+      "comment": " Last written before the deployment's last restore: the store may have\n lost later writes.\n",
+      "name": "meridian.v1.ReadKeptStateReply.written_before_a_restore"
+    },
+    {
+      "comment": " Last written under a lower token than this holder's, and not before a\n restore.\n",
+      "name": "meridian.v1.ReadKeptStateReply.written_before_this_start"
+    },
+    {
+      "comment": " The instance and its shard are the envelope's: neither is a field.\n",
+      "name": "meridian.v1.ReadKeptStateRequest"
     },
     {
       "comment": " W11.37: the setting read.\n",
@@ -12802,8 +13214,16 @@
       "name": "meridian.v1.RecordLifecycleEventRequest.idempotency_key"
     },
     {
+      "comment": " True: the write was a repeat, so nothing was recorded.\n",
+      "name": "meridian.v1.RecordLivenessReply.already_recorded"
+    },
+    {
       "comment": " The items kept, each the latest for its dataset and venue.\n",
       "name": "meridian.v1.RecordLivenessReply.kept"
+    },
+    {
+      "comment": " The sequence reached once the write committed.\n",
+      "name": "meridian.v1.RecordLivenessReply.watermark"
     },
     {
       "comment": " 1 to 500 liveness items.\n",
@@ -12856,6 +13276,10 @@
     {
       "comment": " What a batch did, once it committed.\n",
       "name": "meridian.v1.RecordObservationsReply"
+    },
+    {
+      "comment": " True: the batch was a repeat, so nothing was recorded; watermark is the\n sequence the dataset had reached.\n",
+      "name": "meridian.v1.RecordObservationsReply.already_recorded"
     },
     {
       "comment": " Rows recorded for the first time.\n",
@@ -12942,8 +13366,16 @@
       "name": "meridian.v1.RecordQualityAssessmentsReply"
     },
     {
+      "comment": " True: the write was a repeat, so nothing was recorded.\n",
+      "name": "meridian.v1.RecordQualityAssessmentsReply.already_recorded"
+    },
+    {
       "comment": " Each its own record. 0: none recorded.\n",
       "name": "meridian.v1.RecordQualityAssessmentsReply.recorded"
+    },
+    {
+      "comment": " The sequence reached once the write committed.\n",
+      "name": "meridian.v1.RecordQualityAssessmentsReply.watermark"
     },
     {
       "comment": " Contract v28 (W10.12): RecordQualityAssessments's request.\n",
@@ -13016,6 +13448,10 @@
     {
       "comment": " W11.33: a cross between two sleeves of one account, the `oms`'s.\n",
       "name": "meridian.v1.RecordSleeveCrossRequest"
+    },
+    {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.RecordSleeveCrossRequest.idempotency_key"
     },
     {
       "comment": " Contract v28 (W10.4): RecordStatistics's request.\n",
@@ -13122,7 +13558,7 @@
       "name": "meridian.v1.Refusal.fields"
     },
     {
-      "comment": " How long to wait before sending a request refused for load again, in\n seconds (contract v30; W4.4; the resilience spec's section 10a): at\n least 1 beside REFUSAL_REASON_OVERLOADED and REFUSAL_REASON_RATE_LIMITED,\n 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'\n retry_after_seconds is; never a wait the sidecar does for the plugin.\n",
+      "comment": " How long to wait before sending a request refused for load again, in\n seconds (contract v30; W4.4; the resilience spec's section 10a): at\n least 1 beside REFUSAL_REASON_OVERLOADED and REFUSAL_REASON_RATE_LIMITED,\n and beside the UNAVAILABLE reasons below that name one;\n 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'\n retry_after_seconds is; never a wait the sidecar does for the plugin.\n",
       "name": "meridian.v1.Refusal.retry_after_seconds"
     },
     {
@@ -13198,6 +13634,18 @@
       "name": "meridian.v1.RegisterRequest.tools"
     },
     {
+      "comment": " RegisterWants's answer.\n",
+      "name": "meridian.v1.RegisterWantsReply"
+    },
+    {
+      "comment": " One per want asked, in the request's order.\n",
+      "name": "meridian.v1.RegisterWantsReply.results"
+    },
+    {
+      "comment": " The sequence it was answered at.\n",
+      "name": "meridian.v1.RegisterWantsReply.watermark"
+    },
+    {
       "comment": " Why a placement was rejected (step 6, \"Refusals and rejections\"). A\n rejection, not a refusal: core refuses nothing a venue cannot do.\n",
       "name": "meridian.v1.RejectionReason"
     },
@@ -13216,6 +13664,10 @@
     {
       "comment": " A proposal no report answered; from contract v29 (992) also a factor\n revision's open claim, marked settled. Never empty.\n",
       "name": "meridian.v1.ReleaseLifecycleEventRequest.event_id"
+    },
+    {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.ReleaseLifecycleEventRequest.idempotency_key"
     },
     {
       "comment": " Kept on the release's entry (decisions/031). Never empty: refused\n REFUSAL_REASON_REASON_REQUIRED.\n",
@@ -13260,6 +13712,14 @@
     {
       "comment": " Contract v28, amended 2026-10-30: RenewWants's answer, sent once each want\n is held.\n",
       "name": "meridian.v1.RenewWantsReply"
+    },
+    {
+      "comment": " One per want asked, in the request's order.\n",
+      "name": "meridian.v1.RenewWantsReply.results"
+    },
+    {
+      "comment": " The sequence it was answered at.\n",
+      "name": "meridian.v1.RenewWantsReply.watermark"
     },
     {
       "comment": " Contract v28, amended 2026-10-30 (W10.7; spec/one-data-access-model, step\n 2; rulings 834 and 885): what a sidecar's open subscriptions want kept\n current, renewed in one message per lease (about 30 s), and at once for a\n subscription newly opened. The lake keeps a standing want for each while a\n renewal names it, opening one where none stands, and withdraws a want no\n renewal has named for two leases, or for the dataset's cadence where that\n is longer (W10.7's withdrawal, kept). The sidecar is the envelope's\n publisher; a dead sidecar's interest expires by itself.\n",
@@ -13378,6 +13838,10 @@
       "name": "meridian.v1.ReportExecutionRequest.cross_rate_source"
     },
     {
+      "comment": " Where venue_execution_id came from.\n",
+      "name": "meridian.v1.ReportExecutionRequest.execution_id_source"
+    },
+    {
       "comment": " Contract v29 (991): an override of the security's factor, where the trade\n was not done at the one published for its settlement month (6730(d)(2)(B);\n FIX Factor, 228): an exact decimal, final, changed only by a correction of\n the fill. Unset: the factor the agency published for the settlement month,\n which the book takes.\n",
       "name": "meridian.v1.ReportExecutionRequest.factor_used"
     },
@@ -13404,6 +13868,10 @@
     {
       "comment": " Contract v28: on a leg reported, the package fill's venue_execution_id as\n reported; on a leg recorded, the package's execution_id. Empty except on a\n leg's fill.\n",
       "name": "meridian.v1.ReportExecutionRequest.package_execution_id"
+    },
+    {
+      "comment": " On a leg's fill: the package fill's venue_execution_id. Empty otherwise.\n",
+      "name": "meridian.v1.ReportExecutionRequest.package_venue_execution_id"
     },
     {
       "comment": " Contract v29: a give-up firm (PARTY_ROLE_GIVE_UP_FIRM, 6730(c)(9)) and the\n contra side's introducing broker (PARTY_ROLE_INTRODUCING_BROKER,\n 6730(c)(10)), each with its mpid. None where only the counterparty is\n delivered.\n",
@@ -13470,6 +13938,10 @@
       "name": "meridian.v1.ReportGiveUpRequest.execution_id"
     },
     {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.ReportGiveUpRequest.idempotency_key"
+    },
+    {
       "comment": " 1 to 500 snapshots, every 10 seconds, to core's monitor.\n",
       "name": "meridian.v1.ReportLatencyRequest"
     },
@@ -13486,8 +13958,20 @@
       "name": "meridian.v1.ReportPlacementRequest"
     },
     {
+      "comment": " On a send intent for a replace: the change request it sends.\n",
+      "name": "meridian.v1.ReportPlacementRequest.change_request_id"
+    },
+    {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.ReportPlacementRequest.idempotency_key"
+    },
+    {
       "comment": " On a replace or a restatement: the quantity and limit now.\n",
       "name": "meridian.v1.ReportPlacementRequest.quantity"
+    },
+    {
+      "comment": " On a send intent: the client order ID the venue will see (FIX 11).\n",
+      "name": "meridian.v1.ReportPlacementRequest.venue_client_order_id"
     },
     {
       "comment": " W11.25 (contract v23). By a connectivity plugin whose venue rolls a spot\n position at its daily cut: the account's pending lines in the pair move\n from one value date to the next by one entry, `value-date-rolled`;\n answered with FactReply.\n",
@@ -13862,6 +14346,10 @@
       "name": "meridian.v1.RestoreOrganisationOwnerRequest.reason"
     },
     {
+      "comment": " Where a restore stands.\n",
+      "name": "meridian.v1.RestoreState"
+    },
+    {
       "comment": " A deployment admin retires an uploaded or installed version (W8.15): it\n leaves the catalogue and its image is released, unless an instance runs it\n or a record names it, which refuses it naming them.\n",
       "name": "meridian.v1.RetirePluginVersionRequest"
     },
@@ -13928,6 +14416,10 @@
     {
       "comment": " The route type a placement's destination is reached by (requirement 56).\n",
       "name": "meridian.v1.RouteType"
+    },
+    {
+      "comment": " One item's token as the asker's owner map held it. Both halves 0 is no\n token.\n",
+      "name": "meridian.v1.RoutedToken"
     },
     {
       "comment": " Set when answered inline.\n",
@@ -14278,6 +14770,22 @@
       "name": "meridian.v1.STANDARD_FORM_STATUS_UNBOUNDED"
     },
     {
+      "comment": " An act assertion: ActClaims.\n",
+      "name": "meridian.v1.STATEMENT_KIND_ACT"
+    },
+    {
+      "comment": " A page assertion: CallerClaims.\n",
+      "name": "meridian.v1.STATEMENT_KIND_PAGE"
+    },
+    {
+      "comment": " A scope statement.\n",
+      "name": "meridian.v1.STATEMENT_KIND_SCOPE"
+    },
+    {
+      "comment": " Never sent in an act or a scope statement; on CallerClaims, a page's.\n",
+      "name": "meridian.v1.STATEMENT_KIND_UNSPECIFIED"
+    },
+    {
       "comment": " Contracts traded in blocks on the date, as the source states it.\n",
       "name": "meridian.v1.STATISTIC_KIND_BLOCK_VOLUME"
     },
@@ -14300,6 +14808,10 @@
     {
       "comment": " Contracts traded on the date; cleared volume where the source is the\n clearing house.\n",
       "name": "meridian.v1.STATISTIC_KIND_VOLUME"
+    },
+    {
+      "comment": " A person, named as one: stamped by a core sender that\n names a person, where UNSPECIFIED left it to be inferred.\n",
+      "name": "meridian.v1.SUBJECT_KIND_PERSON"
     },
     {
       "comment": " A service account, a user of the deployment that is not a person\n (W6.32): the subject is its `SA-` ID, and its owner is named beside it.\n",
@@ -14670,6 +15182,10 @@
       "name": "meridian.v1.SetAccountAttributeRequest.error_account"
     },
     {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.SetAccountAttributeRequest.idempotency_key"
+    },
+    {
       "comment": " Contract v22 (W9.13): a deployment admin's, from the dashboard or\n dashboard__set_account_attribute (the order-path plan's refresh, Q44).\n",
       "name": "meridian.v1.SetAccountAttributeRequest.waits_for_compliance"
     },
@@ -14682,12 +15198,20 @@
       "name": "meridian.v1.SetAgentOrdersDemoOnlyRequest.agent_orders_demo_only"
     },
     {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.SetAgentOrdersDemoOnlyRequest.idempotency_key"
+    },
+    {
       "comment": " W11.26: an order's allocation instruction amended, with a reason;\n answered with OrderReply.\n",
       "name": "meridian.v1.SetAllocationInstructionRequest"
     },
     {
       "comment": " The whole instruction; refused REFUSAL_REASON_ORDER_STATE where an\n account's amount falls below what its live bookings allocate.\n",
       "name": "meridian.v1.SetAllocationInstructionRequest.allocation_instruction"
+    },
+    {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.SetAllocationInstructionRequest.idempotency_key"
     },
     {
       "comment": " Staff set a namespace aside as confusable with an existing one (W5.28),\n so no organisation may take it; its record `namespace_set_aside`. Named\n SetAsideSlugRequest, its field `slug`, until contract v26 (ruling 260).\n",
@@ -14740,6 +15264,22 @@
     {
       "comment": " An IANA time-zone ID (RFC 6557's database): `America/New_York`.\n",
       "name": "meridian.v1.SetDeploymentTimeZoneRequest.deployment_time_zone"
+    },
+    {
+      "comment": " A deployment admin approves a host a plugin instance may reach, or\n withdraws it. Answered by the approval as recorded.\n",
+      "name": "meridian.v1.SetEgressApprovalRequest"
+    },
+    {
+      "comment": " Set when the approval is for a host read from a setting: the setting's\n name.\n",
+      "name": "meridian.v1.SetEgressApprovalRequest.from_setting"
+    },
+    {
+      "comment": " Why, kept with the change's record. Through /mcp every change carries\n one.\n",
+      "name": "meridian.v1.SetEgressApprovalRequest.note"
+    },
+    {
+      "comment": " The ports approved on that host; empty withdraws the host.\n",
+      "name": "meridian.v1.SetEgressApprovalRequest.ports"
     },
     {
       "comment": " The deployment admin sets the order of the pivots the analytics component\n crosses a fiat cash leg through when the lake holds no direct rate in\n either direction (W6.36, W12.2; rulings 462 and 483): each change its own\n record.\n",
@@ -14796,6 +15336,10 @@
     {
       "comment": " Shown \"Allow orders on local records\"; true by default.\n",
       "name": "meridian.v1.SetLocalRecordOrdersRequest.allows_local_record_orders"
+    },
+    {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.SetLocalRecordOrdersRequest.idempotency_key"
     },
     {
       "comment": " Who holds it on the plugin now, beside the organisation's Owners and\n Admins.\n",
@@ -14904,6 +15448,10 @@
     {
       "comment": " W11.15. From the dashboard, for a deployment admin or a plugin's admin;\n the setter's level from the claims.\n",
       "name": "meridian.v1.SetTradingInstructionRequest"
+    },
+    {
+      "comment": " The key for this command.\n",
+      "name": "meridian.v1.SetTradingInstructionRequest.idempotency_key"
     },
     {
       "comment": " The level it is set at, stamped by the dashboard from the setter's\n claims -- a deployment admin's or a plugin admin's -- never entered, so\n the book records the instruction at the right level and lifts an entry\n only at the level that set it (W11.15; approved 2026-10-12).\n",
@@ -15622,6 +16170,10 @@
       "name": "meridian.v1.StatementFigures.segment"
     },
     {
+      "comment": " The kind of a signed statement, its first signed field.\n",
+      "name": "meridian.v1.StatementKind"
+    },
+    {
       "comment": " A statement is complete.\n\n The unresolved count is the number an operator actually watches; a statement\n that is complete and fully resolved is the only quiet outcome.\n",
       "name": "meridian.v1.StatementRecordedEvent"
     },
@@ -15848,6 +16400,10 @@
     {
       "comment": " The lease was free: released by its holder's planned stop, or never\n held (approved 2026-11-16). A plugin shard's take (ShardTookOver).\n",
       "name": "meridian.v1.TAKEOVER_REASON_RELEASED"
+    },
+    {
+      "comment": " Taken again after a restore.\n",
+      "name": "meridian.v1.TAKEOVER_REASON_RESTORE"
     },
     {
       "comment": " The writer stepped down, its commit refused by the epoch.\n",
@@ -16282,8 +16838,16 @@
       "name": "meridian.v1.ToolDeclaration.reads"
     },
     {
+      "comment": " For an act: the paths in the input schema whose values name the\n records the act acts on by ID, by the grammar of `accounts`.\n",
+      "name": "meridian.v1.ToolDeclaration.records"
+    },
+    {
       "comment": " The roles the tool serves, from those the plugin was launched with; a\n derived tool takes its route's (W4.1, contract v15). Listed on the\n surface to a person holding one of its levels on one of these roles,\n and a call opens at the highest such level the delegation covers\n (W6.20). Empty on a plugin holding one role, where it serves that\n role, and on a plugin holding none; refused empty from a plugin built\n at v15 or later holding several. A tool naming a role the plugin was\n not launched with is refused by name, the plugin admitted. It grants\n nothing: the sidecar admits what a call sends by the role whose\n generated grants include it (W4.9). At most 13.\n",
       "name": "meridian.v1.ToolDeclaration.roles"
+    },
+    {
+      "comment": " For an act: the typed operations the act may send. The\n dashboard binds a person's act to them, and nothing else is sent for\n the person under it.\n",
+      "name": "meridian.v1.ToolDeclaration.sends"
     },
     {
       "comment": " For a person to read on the consent page, such as \"Confirm an opening\n balance\": 1 to 120 characters.\n",
@@ -16504,6 +17068,10 @@
     {
       "comment": " A subject, dataset or field a read could not serve, and why; the rest still\n answer.\n",
       "name": "meridian.v1.Unanswered"
+    },
+    {
+      "comment": " True: the asker may register a want for it. Set on a first page only.\n",
+      "name": "meridian.v1.Unanswered.askable"
     },
     {
       "comment": " The field by its dictionary entry; empty for the whole row.\n",
@@ -16794,6 +17362,26 @@
       "name": "meridian.v1.VenueStrategy.parameters"
     },
     {
+      "comment": " Declined by the dataset's source.\n",
+      "name": "meridian.v1.WANT_STATE_DECLINED"
+    },
+    {
+      "comment": " No dataset this asker may read is kept current for it.\n",
+      "name": "meridian.v1.WANT_STATE_NOT_SERVED"
+    },
+    {
+      "comment": " Open.\n",
+      "name": "meridian.v1.WANT_STATE_OPEN"
+    },
+    {
+      "comment": " One want's result, in the order the wants were asked.\n",
+      "name": "meridian.v1.WantResult"
+    },
+    {
+      "comment": " Where a want asked for stands.\n",
+      "name": "meridian.v1.WantState"
+    },
+    {
       "comment": " A standing want no reader has asked within the dataset's cadence.\n",
       "name": "meridian.v1.WantWithdrawnEvent"
     },
@@ -16844,6 +17432,10 @@
     {
       "comment": " False when it was not pending. Idempotent, and asking twice is not an\n error.\n",
       "name": "meridian.v1.WithdrawStaffInvitationReply.withdrawn"
+    },
+    {
+      "comment": " The version last read; 0 writes only where the name holds no value.\n",
+      "name": "meridian.v1.WriteKeptStateRequest.expected_version"
     },
     {
       "comment": " A standby took a store's writer lease and raised its partitions' epoch, and\n why (W6.39; the record approved by 1057): its own record in the store's\n control partition. Never a restart of a pod with no standby.\n",
