@@ -1187,6 +1187,12 @@ pub const LAUNCH_PLUGIN_REQUEST_SHARDS_RANGE: Range = Range { least: 0, most: 64
 /// instance was launched with (W8.3; approved 2026-11-15)
 pub const CREATE_PLUGIN_REQUEST_SHARDS_RANGE: Range = Range { least: 0, most: 64, capped: false };
 
+/// meridian.v1.EgressHost.host: names one outside host
+pub const EGRESS_HOST_HOST_LENGTH: Length = Length { least: 1, most: 253 };
+
+/// meridian.v1.EgressHost.purpose: says what is sent to the host and why
+pub const EGRESS_HOST_PURPOSE_LENGTH: Length = Length { least: 1, most: 200 };
+
 /// meridian.v1.RecordHoldingsStatementRequest.provenance: says where each
 /// value the plugin closed rather than read came from
 pub const RECORD_HOLDINGS_STATEMENT_REQUEST_PROVENANCE_COUNT: Count = Count { least: 0, most: 32 };

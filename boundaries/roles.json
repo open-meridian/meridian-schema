@@ -3948,6 +3948,42 @@
       "stability": "preview"
     },
     {
+      "name": "ReadKeptState",
+      "step": "W4.17",
+      "title": "Keep a little state across restarts",
+      "stability": "preview"
+    },
+    {
+      "name": "WriteKeptState",
+      "step": "W4.17",
+      "title": "Keep a little state across restarts",
+      "stability": "preview"
+    },
+    {
+      "name": "DeleteKeptState",
+      "step": "W4.17",
+      "title": "Keep a little state across restarts",
+      "stability": "preview"
+    },
+    {
+      "name": "ListKeptState",
+      "step": "W4.17",
+      "title": "Keep a little state across restarts",
+      "stability": "preview"
+    },
+    {
+      "name": "Now",
+      "step": "W4.18",
+      "title": "Read the deployment's time",
+      "stability": "preview"
+    },
+    {
+      "name": "IssueAgentToken",
+      "step": "W6.19",
+      "title": "A plugin's agent works for the person whose page it serves",
+      "stability": "preview"
+    },
+    {
       "name": "SetOwnSettings",
       "step": "W6.31",
       "title": "Save one's own settings for a plugin",

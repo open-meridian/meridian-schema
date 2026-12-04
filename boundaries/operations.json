@@ -53,6 +53,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.AcceptExecutionReply",
@@ -248,6 +256,14 @@
           "type": "string",
           "repeated": false,
           "required": true,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
           "required_unless": "",
           "bounds": {}
         }
@@ -701,6 +717,14 @@
         {
           "name": "hand_off",
           "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -1175,6 +1199,14 @@
           "type": "string",
           "repeated": false,
           "required": true,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
           "required_unless": "",
           "bounds": {}
         }
@@ -1775,6 +1807,14 @@
           "required": false,
           "required_unless": "the reason is other than DK_REASON_OTHER",
           "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.DontKnowExecutionReply",
@@ -2093,6 +2133,14 @@
         {
           "name": "close",
           "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -6914,6 +6962,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "restore_pause",
+          "type": "message RestorePause",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -7773,6 +7829,14 @@
               500
             ]
           }
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.ProposeLifecycleEventsReply",
@@ -8489,6 +8553,14 @@
         {
           "name": "subject",
           "type": "message AlertSubject",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -9482,6 +9554,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -9839,6 +9919,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -9904,6 +9992,14 @@
         {
           "name": "watermark",
           "type": "message Watermark",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -10097,6 +10193,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -10169,6 +10273,14 @@
         {
           "name": "watermark",
           "type": "message Watermark",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -10506,6 +10618,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -10578,6 +10698,14 @@
         {
           "name": "watermark",
           "type": "message Watermark",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -10847,6 +10975,22 @@
         {
           "name": "kept",
           "type": "uint32",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "watermark",
+          "type": "message Watermark",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -11398,6 +11542,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -11474,6 +11626,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -11514,6 +11674,22 @@
         {
           "name": "recorded",
           "type": "uint32",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "watermark",
+          "type": "message Watermark",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -11594,6 +11770,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -11666,6 +11850,14 @@
         {
           "name": "watermark",
           "type": "message Watermark",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -11746,6 +11938,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -11822,6 +12022,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -11886,6 +12094,14 @@
         {
           "name": "watermark",
           "type": "message Watermark",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -11966,6 +12182,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -11990,6 +12214,14 @@
         {
           "name": "sleeve_cross",
           "type": "message SleeveCross",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -12093,6 +12325,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -12169,6 +12409,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "already_recorded",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "refusals": [],
@@ -12210,6 +12458,14 @@
               2000
             ]
           }
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.ReleaseLifecycleEventReply",
@@ -13123,6 +13379,22 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "execution_id_source",
+          "type": "enum ExecutionIdSource",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "package_venue_execution_id",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.FactReply",
@@ -13277,6 +13549,14 @@
         {
           "name": "raw_record",
           "type": "message RawRecordRef",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -13671,6 +13951,30 @@
         {
           "name": "raw_record",
           "type": "message RawRecordRef",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "change_request_id",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "venue_client_order_id",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
           "repeated": false,
           "required": false,
           "required_unless": "",
@@ -15119,6 +15423,14 @@
           "type": "string",
           "repeated": false,
           "required": true,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "idempotency_key",
+          "type": "string",
+          "repeated": false,
+          "required": false,
           "required_unless": "",
           "bounds": {}
         }
