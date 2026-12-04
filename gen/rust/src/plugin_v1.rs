@@ -2194,6 +2194,10 @@ pub struct ListTradingInstructionsResult {
     pub as_of: ::core::option::Option<Watermark>,
     #[prost(string, tag = "4")]
     pub next_cursor: ::prost::alloc::string::String,
+    /// Set while a restore pauses trading in every account; absent when none
+    /// does. Not an instruction.
+    #[prost(message, optional, tag = "5")]
+    pub restore_pause: ::core::option::Option<RestorePause>,
 }
 /// W11.22. Sent by the `ems` acting for the admin viewing its page (W4.9):
 /// maps an account to the venue account code it trades under at one of the
@@ -12020,6 +12024,17 @@ pub struct TradingInstructionTarget {
     pub service_account_id: ::prost::alloc::string::String,
     #[prost(string, tag = "6")]
     pub user_group_id: ::prost::alloc::string::String,
+}
+/// A restore's pause: covered acts in every account are refused until the
+/// deployment is resumed.
+/// A mirror of meridian.v1.RestorePause.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RestorePause {
+    #[prost(string, tag = "1")]
+    pub restore_id: ::prost::alloc::string::String,
+    /// The entry that marked it; absent until the mark is recorded.
+    #[prost(message, optional, tag = "2")]
+    pub marked_by: ::core::option::Option<JournalRef>,
 }
 /// One account's code at one connectivity plugin: a code once per plugin.
 /// A mirror of meridian.v1.VenueAccountMapping.

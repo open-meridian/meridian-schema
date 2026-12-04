@@ -3929,16 +3929,18 @@ class ListTradingInstructionsParams(_message.Message):
     def __init__(self, since: _Optional[_Union[Watermark, _Mapping]] = ..., page_size: _Optional[int] = ..., cursor: _Optional[str] = ...) -> None: ...
 
 class ListTradingInstructionsResult(_message.Message):
-    __slots__ = ("instructions", "control_sequence", "as_of", "next_cursor")
+    __slots__ = ("instructions", "control_sequence", "as_of", "next_cursor", "restore_pause")
     INSTRUCTIONS_FIELD_NUMBER: _ClassVar[int]
     CONTROL_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
     AS_OF_FIELD_NUMBER: _ClassVar[int]
     NEXT_CURSOR_FIELD_NUMBER: _ClassVar[int]
+    RESTORE_PAUSE_FIELD_NUMBER: _ClassVar[int]
     instructions: _containers.RepeatedCompositeFieldContainer[TradingInstruction]
     control_sequence: int
     as_of: Watermark
     next_cursor: str
-    def __init__(self, instructions: _Optional[_Iterable[_Union[TradingInstruction, _Mapping]]] = ..., control_sequence: _Optional[int] = ..., as_of: _Optional[_Union[Watermark, _Mapping]] = ..., next_cursor: _Optional[str] = ...) -> None: ...
+    restore_pause: RestorePause
+    def __init__(self, instructions: _Optional[_Iterable[_Union[TradingInstruction, _Mapping]]] = ..., control_sequence: _Optional[int] = ..., as_of: _Optional[_Union[Watermark, _Mapping]] = ..., next_cursor: _Optional[str] = ..., restore_pause: _Optional[_Union[RestorePause, _Mapping]] = ...) -> None: ...
 
 class MapVenueAccountParams(_message.Message):
     __slots__ = ("connectivity_instance_id", "venue_account_code", "account_id", "acting_for")
@@ -9964,6 +9966,14 @@ class TradingInstructionTarget(_message.Message):
     service_account_id: str
     user_group_id: str
     def __init__(self, all_accounts: bool = ..., account_id: _Optional[str] = ..., instance_id: _Optional[str] = ..., subject: _Optional[str] = ..., service_account_id: _Optional[str] = ..., user_group_id: _Optional[str] = ...) -> None: ...
+
+class RestorePause(_message.Message):
+    __slots__ = ("restore_id", "marked_by")
+    RESTORE_ID_FIELD_NUMBER: _ClassVar[int]
+    MARKED_BY_FIELD_NUMBER: _ClassVar[int]
+    restore_id: str
+    marked_by: JournalRef
+    def __init__(self, restore_id: _Optional[str] = ..., marked_by: _Optional[_Union[JournalRef, _Mapping]] = ...) -> None: ...
 
 class VenueAccountMapping(_message.Message):
     __slots__ = ("connectivity_instance_id", "venue_account_code", "account_id")

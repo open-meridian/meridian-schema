@@ -2369,6 +2369,10 @@ message ListTradingInstructionsResult {
   Watermark as_of = 3;
 
   string next_cursor = 4;
+
+  // Set while a restore pauses trading in every account; absent when none
+  // does. Not an instruction.
+  RestorePause restore_pause = 5;
 }
 
 // W11.22. Sent by the `ems` acting for the admin viewing its page (W4.9):
@@ -14257,6 +14261,16 @@ enum SetterLevel {
   SETTER_LEVEL_UNSPECIFIED = 0;
   SETTER_LEVEL_DEPLOYMENT_ADMIN = 1;
   SETTER_LEVEL_PLUGIN_ADMIN = 2;
+}
+
+// A restore's pause: covered acts in every account are refused until the
+// deployment is resumed.
+// A mirror of meridian.v1.RestorePause.
+message RestorePause {
+  string restore_id = 1;
+
+  // The entry that marked it; absent until the mark is recorded.
+  JournalRef marked_by = 2;
 }
 
 // One account's code at one connectivity plugin: a code once per plugin.
