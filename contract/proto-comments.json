@@ -2026,7 +2026,7 @@
       "name": "meridian.v1.CallerClaims.second_pair_of_eyes"
     },
     {
-      "comment": " The kind of statement these claims are: a page assertion's. Unset is read as a page's. A verifier refuses a statement\n whose kind is not the one the field carrying it asks for.\n",
+      "comment": " The kind of statement these claims are: a page assertion's. Unset is\n read as a page's. A verifier refuses a statement whose kind is not the\n one the field carrying it asks for.\n",
       "name": "meridian.v1.CallerClaims.statement_kind"
     },
     {
@@ -6130,7 +6130,7 @@
       "name": "meridian.v1.InviteStaffRequest.email"
     },
     {
-      "comment": " The bearer access token for the deployment's `/mcp`. Held in memory\n only; never logged, stored, or put where a model reads.\n",
+      "comment": " The bearer access token for the deployment's `/mcp`. The plugin holds\n it in memory only: it never logs it, stores it, or puts it where a\n model reads.\n",
       "name": "meridian.v1.IssueAgentTokenReply.access_token"
     },
     {
@@ -11198,7 +11198,7 @@
       "name": "meridian.v1.PluginDeclaration.affirmation_deadline"
     },
     {
-      "comment": " Set where the version declares an agent: the deployment registers a client named for each instance launched from it.\n",
+      "comment": " Set where the version declares an agent: the deployment registers a\n client named for each instance launched from it.\n",
       "name": "meridian.v1.PluginDeclaration.agent"
     },
     {
@@ -13734,7 +13734,7 @@
       "name": "meridian.v1.RecordRestoreResumedRequest"
     },
     {
-      "comment": " The restore_id.\n",
+      "comment": " The key for this command: the restore_id.\n",
       "name": "meridian.v1.RecordRestoreResumedRequest.idempotency_key"
     },
     {
@@ -13884,10 +13884,6 @@
     {
       "comment": " A refusal's facts: one group, chosen by the reason.\n",
       "name": "meridian.v1.RefusalFacts"
-    },
-    {
-      "comment": " 9 is left for trading_instruction (TradingInstructionFacts), written\n once the trading instruction's value, target and setter-level enums\n move into meridian-schema.\n",
-      "name": "meridian.v1.RefusalFacts.send_unresolved"
     },
     {
       "comment": " The typed-operations refusal catalogue (spec/typed-sidecar-operations):\n each reason, and the status it is sent beside.\n",
@@ -14750,11 +14746,7 @@
       "name": "meridian.v1.RestoreRecord.started_by"
     },
     {
-      "comment": " 10 to 13 are left for census, mismatches, checks and after_target,\n written once each has its own typed message.\n",
-      "name": "meridian.v1.RestoreRecord.state"
-    },
-    {
-      "comment": " Each step with its start and end.\n",
+      "comment": " Each step.\n",
       "name": "meridian.v1.RestoreRecord.steps"
     },
     {
