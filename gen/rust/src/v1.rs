@@ -48,6 +48,12 @@ pub struct PartitionSequence {
     pub partition: ::prost::alloc::string::String,
     #[prost(uint64, tag = "2")]
     pub sequence: u64,
+    /// The token of the partition's owner when the sequence was reached: its
+    /// generation and epoch, both 0 where none was known.
+    #[prost(uint32, tag = "3")]
+    pub generation: u32,
+    #[prost(uint64, tag = "4")]
+    pub epoch: u64,
 }
 /// MessageMeta travels with every bus message.
 ///
@@ -212,6 +218,54 @@ pub struct MessageMeta {
     /// passes, higher raises it. 0 is checked by nothing.
     #[prost(uint64, tag = "22")]
     pub shard_epoch: u64,
+    /// The request's deadline, epoch nanoseconds UTC on the sender's clock,
+    /// beside published_at_ns as its send time: the receiver
+    /// reads the budget as their difference, never as an instant on its own
+    /// clock. Each hop that sends the request on stamps a fresh pair, never
+    /// later than the one it received. Unset: no deadline was carried.
+    #[prost(int64, tag = "23")]
+    pub deadline_ns: i64,
+    /// Stamped beside shard and shard_epoch, never set by a plugin: the
+    /// shard's generation, the first half of its token, the epoch
+    /// being the second. 0 with shard_epoch 0 is no token.
+    #[prost(uint32, tag = "24")]
+    pub shard_generation: u32,
+    /// Stamped by the asker's bus on a routed request, writes included, never
+    /// set by a plugin: the token the asker's owner map held
+    /// for the item the request is routed by when it addressed the request.
+    /// The member serving it compares it with its own.
+    #[prost(message, repeated, tag = "25")]
+    pub routed_tokens: ::prost::alloc::vec::Vec<RoutedToken>,
+    /// On a lake write, stamped by the sidecar, never set by a plugin: the
+    /// write's place on its publisher's chain to its owner.
+    /// The incarnation is the shard's token: no field of its own.
+    #[prost(uint64, tag = "26")]
+    pub publisher_sequence: u64,
+    /// Beside publisher_sequence: the sequence this write follows on the same
+    /// chain, 0 for the first. The owner refuses a write whose previous
+    /// sequence it has not reached, REFUSAL_REASON_OUT_OF_SEQUENCE.
+    #[prost(uint64, tag = "27")]
+    pub previous_sequence: u64,
+    /// Stamped by the sidecar on a command sent for a person, never set by a
+    /// plugin: the act assertion's bytes, as the dashboard sent
+    /// them beside the page assertion, so a store believes the act's fields
+    /// only against the dashboard's signature.
+    #[prost(bytes = "vec", tag = "28")]
+    pub acting_for_assertion: ::prost::alloc::vec::Vec<u8>,
+    /// Stamped by the sidecar beside account_scope, never set by a plugin: the
+    /// scope statement's bytes, as the conductor signed them, so a store
+    /// believes the scope only against that signature.
+    #[prost(bytes = "vec", tag = "29")]
+    pub scope_statement: ::prost::alloc::vec::Vec<u8>,
+}
+/// One item's token as the asker's owner map held it. Both halves 0 is no
+/// token.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct RoutedToken {
+    #[prost(uint32, tag = "1")]
+    pub generation: u32,
+    #[prost(uint64, tag = "2")]
+    pub epoch: u64,
 }
 /// The kind of user a subject is (contract v21): in the claims, whom the
 /// dashboard vouched for; on the envelope, whom a command was sent for.
@@ -224,6 +278,9 @@ pub enum SubjectKind {
     /// A service account, a user of the deployment that is not a person
     /// (W6.32): the subject is its `SA-` ID, and its owner is named beside it.
     ServiceAccount = 1,
+    /// A person, named as one: stamped by a core sender that
+    /// names a person, where UNSPECIFIED left it to be inferred.
+    Person = 2,
 }
 impl SubjectKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -234,6 +291,7 @@ impl SubjectKind {
         match self {
             Self::Unspecified => "SUBJECT_KIND_UNSPECIFIED",
             Self::ServiceAccount => "SUBJECT_KIND_SERVICE_ACCOUNT",
+            Self::Person => "SUBJECT_KIND_PERSON",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -241,6 +299,7 @@ impl SubjectKind {
         match value {
             "SUBJECT_KIND_UNSPECIFIED" => Some(Self::Unspecified),
             "SUBJECT_KIND_SERVICE_ACCOUNT" => Some(Self::ServiceAccount),
+            "SUBJECT_KIND_PERSON" => Some(Self::Person),
             _ => None,
         }
     }
@@ -392,6 +451,15 @@ pub struct ToolDeclaration {
     /// name.
     #[prost(string, tag = "13")]
     pub made_on: ::prost::alloc::string::String,
+    /// For an act: the typed operations the act may send. The
+    /// dashboard binds a person's act to them, and nothing else is sent for
+    /// the person under it.
+    #[prost(string, repeated, tag = "14")]
+    pub sends: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// For an act: the paths in the input schema whose values name the
+    /// records the act acts on by ID, by the grammar of `accounts`.
+    #[prost(string, repeated, tag = "15")]
+    pub records: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// What a version declares beside its roles (W8.1, contract v11;
 /// spec/vendor-differences-have-a-place-in-the-contract, requirements 16, 19
@@ -472,6 +540,41 @@ pub struct PluginDeclaration {
     /// the vendor's terms are the deployment's to keep.
     #[prost(uint32, tag = "13")]
     pub most_shards: u32,
+    /// Set where the version declares an agent: the deployment registers a client named for each instance launched from it.
+    #[prost(message, optional, tag = "14")]
+    pub agent: ::core::option::Option<AgentDeclaration>,
+    /// The outside hosts it calls, each with its ports. Unset or empty: it
+    /// calls none.
+    #[prost(message, repeated, tag = "15")]
+    pub egress_hosts: ::prost::alloc::vec::Vec<EgressHost>,
+}
+/// The version declares an agent. Empty: its presence is the declaration.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct AgentDeclaration {}
+/// An outside host a version calls, and its ports.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EgressHost {
+    /// A DNS host name: lower case, 1 to 253 characters, labels by RFC 1123,
+    /// no scheme, port, path or trailing dot. Never an address, `localhost`,
+    /// or a name inside the cluster. Exact names only: `*` is refused. Empty
+    /// in a declaration whose entry names from_setting.
+    #[prost(string, tag = "1")]
+    pub host: ::prost::alloc::string::String,
+    /// TCP ports, 1 to 65535, each once, at least one. No default.
+    #[prost(uint32, repeated, tag = "2")]
+    pub ports: ::prost::alloc::vec::Vec<u32>,
+    /// What is sent to the host and why, in the plugin's words: 1 to 200
+    /// characters, shown to the admin at the approval as text, never as
+    /// instructions. Empty in an approval.
+    #[prost(string, tag = "3")]
+    pub purpose: ::prost::alloc::string::String,
+    /// The name of one of the version's declared, non-secret settings, whose
+    /// value is read as a URL: its host and port (the scheme's default if
+    /// none) must be approved for this entry. In the declaration `host` is
+    /// then empty; in an approval the entry carries both the host approved
+    /// and from_setting.
+    #[prost(string, tag = "4")]
+    pub from_setting: ::prost::alloc::string::String,
 }
 /// One pricing model a version answers (contract v27).
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -1546,6 +1649,78 @@ pub struct CallerClaims {
     pub demo_connectivity_instance_ids: ::prost::alloc::vec::Vec<
         ::prost::alloc::string::String,
     >,
+    /// The kind of statement these claims are: a page assertion's. Unset is read as a page's. A verifier refuses a statement
+    /// whose kind is not the one the field carrying it asks for.
+    #[prost(enumeration = "StatementKind", tag = "24")]
+    pub statement_kind: i32,
+}
+/// The claims of an act assertion: the dashboard's statement,
+/// beside the page assertion and signed by the same key as a
+/// CallerAssertion's claims, that it admitted one act for the subject. The
+/// sidecar keeps it beside the page assertion, never hands it to the plugin,
+/// and stamps its bytes on the envelope as MessageMeta.acting_for_assertion.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActClaims {
+    /// STATEMENT_KIND_ACT, the first signed field.
+    #[prost(enumeration = "StatementKind", tag = "1")]
+    pub statement_kind: i32,
+    /// The person or the service account the act is made for.
+    #[prost(string, tag = "2")]
+    pub subject: ::prost::alloc::string::String,
+    #[prost(enumeration = "SubjectKind", tag = "3")]
+    pub subject_kind: i32,
+    /// A service account's, as on CallerClaims.
+    #[prost(string, tag = "4")]
+    pub owner_subject: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub algorithm_id: ::prost::alloc::string::String,
+    /// The client the person acted through, if any.
+    #[prost(string, tag = "6")]
+    pub delegation_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "7")]
+    pub client_name: ::prost::alloc::string::String,
+    /// The prepared change the request was made from, if any.
+    #[prost(string, tag = "8")]
+    pub prepared_call_id: ::prost::alloc::string::String,
+    /// The firm's second pair of eyes applies to this act.
+    #[prost(bool, tag = "9")]
+    pub second_pair: bool,
+    /// Who prepared the change prepared_call_id names, where one is named.
+    #[prost(string, tag = "10")]
+    pub preparer_subject: ::prost::alloc::string::String,
+    #[prost(enumeration = "SubjectKind", tag = "11")]
+    pub preparer_subject_kind: i32,
+    /// The plugin instance; a store requires it to be the sender.
+    #[prost(string, tag = "12")]
+    pub audience_instance_id: ::prost::alloc::string::String,
+    /// The session's level.
+    #[prost(enumeration = "AccessLevel", tag = "13")]
+    pub level: i32,
+    /// The typed operations this request may send. Empty: reads at the level
+    /// only.
+    #[prost(string, repeated, tag = "14")]
+    pub operations: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// The accounts those operations may name.
+    #[prost(string, repeated, tag = "15")]
+    pub account_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// The records those operations may name by ID.
+    #[prost(string, repeated, tag = "16")]
+    pub record_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// As on CallerClaims.
+    #[prost(string, repeated, tag = "17")]
+    pub connectivity_instance_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, repeated, tag = "18")]
+    pub demo_connectivity_instance_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(int64, tag = "19")]
+    pub issued_at_ns: i64,
+    #[prost(int64, tag = "20")]
+    pub expires_at_ns: i64,
+    #[prost(string, tag = "21")]
+    pub assertion_id: ::prost::alloc::string::String,
 }
 /// A level on one role of a plugin, and the accounts it reaches there
 /// (contract v15; decisions/033): in the claims, the person's within the
@@ -1942,6 +2117,7 @@ pub struct Refusal {
     /// How long to wait before sending a request refused for load again, in
     /// seconds (contract v30; W4.4; the resilience spec's section 10a): at
     /// least 1 beside REFUSAL_REASON_OVERLOADED and REFUSAL_REASON_RATE_LIMITED,
+    /// and beside the UNAVAILABLE reasons below that name one;
     /// 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'
     /// retry_after_seconds is; never a wait the sidecar does for the plugin.
     #[prost(uint32, tag = "3")]
@@ -2088,6 +2264,87 @@ pub struct DataEligibility {
     /// neither threshold is set; set whenever one is.
     #[prost(string, tag = "4")]
     pub buyer_revenue_currency_code: ::prost::alloc::string::String,
+}
+/// The instance and its shard are the envelope's: neither is a field.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReadKeptStateRequest {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReadKeptStateReply {
+    #[prost(bytes = "vec", tag = "1")]
+    pub value: ::prost::alloc::vec::Vec<u8>,
+    /// 0: the name holds no value.
+    #[prost(uint64, tag = "2")]
+    pub version: u64,
+    /// Last written under a lower token than this holder's, and not before a
+    /// restore.
+    #[prost(bool, tag = "3")]
+    pub written_before_this_start: bool,
+    /// Last written before the deployment's last restore: the store may have
+    /// lost later writes.
+    #[prost(bool, tag = "4")]
+    pub written_before_a_restore: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WriteKeptStateRequest {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "2")]
+    pub value: ::prost::alloc::vec::Vec<u8>,
+    /// The version last read; 0 writes only where the name holds no value.
+    #[prost(uint64, tag = "3")]
+    pub expected_version: u64,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct WriteKeptStateReply {
+    #[prost(uint64, tag = "1")]
+    pub version: u64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteKeptStateRequest {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub expected_version: u64,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct DeleteKeptStateReply {}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct NowRequest {}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct NowReply {
+    /// Epoch nanoseconds UTC.
+    #[prost(int64, tag = "1")]
+    pub now_ns: i64,
+    #[prost(enumeration = "ClockSource", tag = "2")]
+    pub source: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct IssueAgentTokenRequest {
+    /// Stamped by the sidecar: the page assertion it verified on this call's
+    /// `meridian-caller` metadata, bytes unchanged. Whatever a plugin sets
+    /// here is replaced. Never an act assertion.
+    #[prost(message, optional, tag = "1")]
+    pub page_assertion: ::core::option::Option<CallerAssertion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct IssueAgentTokenReply {
+    /// The bearer access token for the deployment's `/mcp`. Held in memory
+    /// only; never logged, stored, or put where a model reads.
+    #[prost(string, tag = "1")]
+    pub access_token: ::prost::alloc::string::String,
+    /// Seconds from the dashboard's answer until it lapses.
+    #[prost(uint32, tag = "2")]
+    pub expires_in_seconds: u32,
+    /// When the delegation itself lapses, so the page can say so beforehand.
+    #[prost(int64, tag = "3")]
+    pub delegation_expires_at_ns: i64,
+    /// The address the token is honoured at. Empty means the deployment's own
+    /// `/mcp`.
+    #[prost(string, tag = "4")]
+    pub mcp_url: ::prost::alloc::string::String,
 }
 /// How a gap in a dataset is recovered (contract v30; approved 2026-11-09):
 /// as the vendor's service allows. Never a promise of completeness.
@@ -3070,6 +3327,43 @@ impl DateRuleKind {
         }
     }
 }
+/// The kind of a signed statement, its first signed field.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum StatementKind {
+    /// Never sent in an act or a scope statement; on CallerClaims, a page's.
+    Unspecified = 0,
+    /// A page assertion: CallerClaims.
+    Page = 1,
+    /// An act assertion: ActClaims.
+    Act = 2,
+    /// A scope statement.
+    Scope = 3,
+}
+impl StatementKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "STATEMENT_KIND_UNSPECIFIED",
+            Self::Page => "STATEMENT_KIND_PAGE",
+            Self::Act => "STATEMENT_KIND_ACT",
+            Self::Scope => "STATEMENT_KIND_SCOPE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "STATEMENT_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "STATEMENT_KIND_PAGE" => Some(Self::Page),
+            "STATEMENT_KIND_ACT" => Some(Self::Act),
+            "STATEMENT_KIND_SCOPE" => Some(Self::Scope),
+            _ => None,
+        }
+    }
+}
 /// What became of a unit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -3420,6 +3714,77 @@ pub enum RefusalReason {
     /// instance's"; the sidecar then exits, as on a lost Lease, and its pod
     /// comes back as the standby.
     ShardFenced = 34,
+    /// UNAVAILABLE, retry_after_seconds 1. The member asked does not own the
+    /// item the request is routed by, or owns it under a lower token than the
+    /// request's. Final for the attempt; asked again after the asker's map is
+    /// corrected.
+    NotTheOwner = 35,
+    /// UNKNOWN. Not a refusal: the one value that says the writer could not
+    /// learn whether the write was recorded. A keyed act is sent again with
+    /// the same key.
+    OutcomeNotKnown = 36,
+    /// UNAVAILABLE, no retry-after. The request's deadline passed before the
+    /// write was committed.
+    DeadlinePassed = 37,
+    /// ABORTED. A lake write whose previous sequence is past the place its
+    /// owner has reached on the publisher's chain.
+    OutOfSequence = 38,
+    /// INVALID_ARGUMENT. A write or a read wider than its class's budget, or a
+    /// read naming no bound.
+    TooWide = 39,
+    /// UNAVAILABLE, retry_after_seconds 1. The store's database did not answer
+    /// before the write was committed.
+    DatabaseUnavailable = 40,
+    /// OUT_OF_RANGE. A read after a watermark below the earliest one the
+    /// store's retention keeps whole.
+    BeforeRetention = 41,
+    /// UNAVAILABLE, retry_after_seconds 1. The store's database has fewer
+    /// synchronous standbys streaming than the deployment declares.
+    NotEnoughStandbys = 42,
+    /// PERMISSION_DENIED. The request's sender is not the one its subject or
+    /// its fields name.
+    SenderMismatch = 43,
+    /// PERMISSION_DENIED. A field only core sets, set by a plugin.
+    CoreOnlyField = 44,
+    /// ABORTED. A kept-state write or delete whose expected version is not the
+    /// name's version now.
+    KeptStateChanged = 45,
+    /// PERMISSION_DENIED. The act assertion names another actor than the
+    /// request.
+    ActorMismatch = 46,
+    /// PERMISSION_DENIED. An operation or a target the act assertion does not
+    /// name.
+    OutsideTheAct = 47,
+    /// UNAUTHENTICATED. A statement that is missing, out of date, for another
+    /// instance, of another kind, or not signed by its key.
+    AssertionRefused = 48,
+    /// PERMISSION_DENIED. An account scope the scope statement does not prove.
+    ScopeNotProven = 49,
+    /// FAILED_PRECONDITION. A send intent while an earlier send on the
+    /// placement has no venue outcome recorded.
+    SendUnresolved = 50,
+    /// FAILED_PRECONDITION. An act a trading instruction in force does not
+    /// allow.
+    TradingInstruction = 51,
+    /// PERMISSION_DENIED. An act under the firm's second pair of eyes that
+    /// names no preparer.
+    SecondPairRequired = 52,
+    /// PERMISSION_DENIED. An act under the firm's second pair of eyes made by
+    /// its own preparer, or an approval by the order's maker.
+    MakerIsChecker = 53,
+    /// PERMISSION_DENIED. An act an agent may not make for the person.
+    AgentsMayNot = 54,
+    /// FAILED_PRECONDITION. A fill whose execution ID source differs from the
+    /// one its placement's fills already have.
+    ExecutionIdSourceChanged = 55,
+    /// FAILED_PRECONDITION. An entry whose legs do not balance.
+    EntryUnbalanced = 56,
+    /// FAILED_PRECONDITION. Resuming after a restore before every store's
+    /// restore checks have passed and their findings are acknowledged.
+    RestoreNotChecked = 57,
+    /// FAILED_PRECONDITION, not retried. The person has no delegation to the
+    /// plugin's agent; they connect it at the dashboard first.
+    DelegationRequired = 58,
 }
 impl RefusalReason {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -3465,6 +3830,32 @@ impl RefusalReason {
             Self::Overloaded => "REFUSAL_REASON_OVERLOADED",
             Self::RateLimited => "REFUSAL_REASON_RATE_LIMITED",
             Self::ShardFenced => "REFUSAL_REASON_SHARD_FENCED",
+            Self::NotTheOwner => "REFUSAL_REASON_NOT_THE_OWNER",
+            Self::OutcomeNotKnown => "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+            Self::DeadlinePassed => "REFUSAL_REASON_DEADLINE_PASSED",
+            Self::OutOfSequence => "REFUSAL_REASON_OUT_OF_SEQUENCE",
+            Self::TooWide => "REFUSAL_REASON_TOO_WIDE",
+            Self::DatabaseUnavailable => "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+            Self::BeforeRetention => "REFUSAL_REASON_BEFORE_RETENTION",
+            Self::NotEnoughStandbys => "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
+            Self::SenderMismatch => "REFUSAL_REASON_SENDER_MISMATCH",
+            Self::CoreOnlyField => "REFUSAL_REASON_CORE_ONLY_FIELD",
+            Self::KeptStateChanged => "REFUSAL_REASON_KEPT_STATE_CHANGED",
+            Self::ActorMismatch => "REFUSAL_REASON_ACTOR_MISMATCH",
+            Self::OutsideTheAct => "REFUSAL_REASON_OUTSIDE_THE_ACT",
+            Self::AssertionRefused => "REFUSAL_REASON_ASSERTION_REFUSED",
+            Self::ScopeNotProven => "REFUSAL_REASON_SCOPE_NOT_PROVEN",
+            Self::SendUnresolved => "REFUSAL_REASON_SEND_UNRESOLVED",
+            Self::TradingInstruction => "REFUSAL_REASON_TRADING_INSTRUCTION",
+            Self::SecondPairRequired => "REFUSAL_REASON_SECOND_PAIR_REQUIRED",
+            Self::MakerIsChecker => "REFUSAL_REASON_MAKER_IS_CHECKER",
+            Self::AgentsMayNot => "REFUSAL_REASON_AGENTS_MAY_NOT",
+            Self::ExecutionIdSourceChanged => {
+                "REFUSAL_REASON_EXECUTION_ID_SOURCE_CHANGED"
+            }
+            Self::EntryUnbalanced => "REFUSAL_REASON_ENTRY_UNBALANCED",
+            Self::RestoreNotChecked => "REFUSAL_REASON_RESTORE_NOT_CHECKED",
+            Self::DelegationRequired => "REFUSAL_REASON_DELEGATION_REQUIRED",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -3513,6 +3904,32 @@ impl RefusalReason {
             "REFUSAL_REASON_OVERLOADED" => Some(Self::Overloaded),
             "REFUSAL_REASON_RATE_LIMITED" => Some(Self::RateLimited),
             "REFUSAL_REASON_SHARD_FENCED" => Some(Self::ShardFenced),
+            "REFUSAL_REASON_NOT_THE_OWNER" => Some(Self::NotTheOwner),
+            "REFUSAL_REASON_OUTCOME_NOT_KNOWN" => Some(Self::OutcomeNotKnown),
+            "REFUSAL_REASON_DEADLINE_PASSED" => Some(Self::DeadlinePassed),
+            "REFUSAL_REASON_OUT_OF_SEQUENCE" => Some(Self::OutOfSequence),
+            "REFUSAL_REASON_TOO_WIDE" => Some(Self::TooWide),
+            "REFUSAL_REASON_DATABASE_UNAVAILABLE" => Some(Self::DatabaseUnavailable),
+            "REFUSAL_REASON_BEFORE_RETENTION" => Some(Self::BeforeRetention),
+            "REFUSAL_REASON_NOT_ENOUGH_STANDBYS" => Some(Self::NotEnoughStandbys),
+            "REFUSAL_REASON_SENDER_MISMATCH" => Some(Self::SenderMismatch),
+            "REFUSAL_REASON_CORE_ONLY_FIELD" => Some(Self::CoreOnlyField),
+            "REFUSAL_REASON_KEPT_STATE_CHANGED" => Some(Self::KeptStateChanged),
+            "REFUSAL_REASON_ACTOR_MISMATCH" => Some(Self::ActorMismatch),
+            "REFUSAL_REASON_OUTSIDE_THE_ACT" => Some(Self::OutsideTheAct),
+            "REFUSAL_REASON_ASSERTION_REFUSED" => Some(Self::AssertionRefused),
+            "REFUSAL_REASON_SCOPE_NOT_PROVEN" => Some(Self::ScopeNotProven),
+            "REFUSAL_REASON_SEND_UNRESOLVED" => Some(Self::SendUnresolved),
+            "REFUSAL_REASON_TRADING_INSTRUCTION" => Some(Self::TradingInstruction),
+            "REFUSAL_REASON_SECOND_PAIR_REQUIRED" => Some(Self::SecondPairRequired),
+            "REFUSAL_REASON_MAKER_IS_CHECKER" => Some(Self::MakerIsChecker),
+            "REFUSAL_REASON_AGENTS_MAY_NOT" => Some(Self::AgentsMayNot),
+            "REFUSAL_REASON_EXECUTION_ID_SOURCE_CHANGED" => {
+                Some(Self::ExecutionIdSourceChanged)
+            }
+            "REFUSAL_REASON_ENTRY_UNBALANCED" => Some(Self::EntryUnbalanced),
+            "REFUSAL_REASON_RESTORE_NOT_CHECKED" => Some(Self::RestoreNotChecked),
+            "REFUSAL_REASON_DELEGATION_REQUIRED" => Some(Self::DelegationRequired),
             _ => None,
         }
     }
@@ -3595,6 +4012,38 @@ impl DataUse {
             "DATA_USE_UNSPECIFIED" => Some(Self::Unspecified),
             "DATA_USE_PERSONAL" => Some(Self::Personal),
             "DATA_USE_COMMERCIAL" => Some(Self::Commercial),
+            _ => None,
+        }
+    }
+}
+/// Which clock answered.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ClockSource {
+    Unspecified = 0,
+    /// The host's clock.
+    System = 1,
+    /// A recorded clock, in replay.
+    Replay = 2,
+}
+impl ClockSource {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "CLOCK_SOURCE_UNSPECIFIED",
+            Self::System => "CLOCK_SOURCE_SYSTEM",
+            Self::Replay => "CLOCK_SOURCE_REPLAY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "CLOCK_SOURCE_UNSPECIFIED" => Some(Self::Unspecified),
+            "CLOCK_SOURCE_SYSTEM" => Some(Self::System),
+            "CLOCK_SOURCE_REPLAY" => Some(Self::Replay),
             _ => None,
         }
     }
@@ -4008,6 +4457,135 @@ pub mod sidecar_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// The kept-state group: a value the plugin keeps under a
+        /// name for its shard, in the deployment, across its restarts. Each write
+        /// is compared with the version the plugin last read.
+        pub async fn read_kept_state(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ReadKeptStateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ReadKeptStateReply>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.v1.SidecarService/ReadKeptState",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("meridian.v1.SidecarService", "ReadKeptState"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn write_kept_state(
+            &mut self,
+            request: impl tonic::IntoRequest<super::WriteKeptStateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::WriteKeptStateReply>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.v1.SidecarService/WriteKeptState",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("meridian.v1.SidecarService", "WriteKeptState"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_kept_state(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteKeptStateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteKeptStateReply>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.v1.SidecarService/DeleteKeptState",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("meridian.v1.SidecarService", "DeleteKeptState"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// The time group: the time as the sidecar's clock reads it,
+        /// the recorded one in replay.
+        pub async fn now(
+            &mut self,
+            request: impl tonic::IntoRequest<super::NowRequest>,
+        ) -> std::result::Result<tonic::Response<super::NowReply>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.v1.SidecarService/Now",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("meridian.v1.SidecarService", "Now"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// An access token for the deployment's MCP endpoint, for the
+        /// agent the plugin's version declares, acting for the person whose page
+        /// request this call carries in its `meridian-caller` metadata.
+        pub async fn issue_agent_token(
+            &mut self,
+            request: impl tonic::IntoRequest<super::IssueAgentTokenRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::IssueAgentTokenReply>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.v1.SidecarService/IssueAgentToken",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("meridian.v1.SidecarService", "IssueAgentToken"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated server implementations.
@@ -4135,6 +4713,46 @@ pub mod sidecar_service_server {
             request: tonic::Request<super::CallAsServiceAccountRequest>,
         ) -> std::result::Result<
             tonic::Response<super::CallAsServiceAccountReply>,
+            tonic::Status,
+        >;
+        /// The kept-state group: a value the plugin keeps under a
+        /// name for its shard, in the deployment, across its restarts. Each write
+        /// is compared with the version the plugin last read.
+        async fn read_kept_state(
+            &self,
+            request: tonic::Request<super::ReadKeptStateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ReadKeptStateReply>,
+            tonic::Status,
+        >;
+        async fn write_kept_state(
+            &self,
+            request: tonic::Request<super::WriteKeptStateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::WriteKeptStateReply>,
+            tonic::Status,
+        >;
+        async fn delete_kept_state(
+            &self,
+            request: tonic::Request<super::DeleteKeptStateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteKeptStateReply>,
+            tonic::Status,
+        >;
+        /// The time group: the time as the sidecar's clock reads it,
+        /// the recorded one in replay.
+        async fn now(
+            &self,
+            request: tonic::Request<super::NowRequest>,
+        ) -> std::result::Result<tonic::Response<super::NowReply>, tonic::Status>;
+        /// An access token for the deployment's MCP endpoint, for the
+        /// agent the plugin's version declares, acting for the person whose page
+        /// request this call carries in its `meridian-caller` metadata.
+        async fn issue_agent_token(
+            &self,
+            request: tonic::Request<super::IssueAgentTokenRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::IssueAgentTokenReply>,
             tonic::Status,
         >;
     }
@@ -4748,6 +5366,234 @@ pub mod sidecar_service_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = CallAsServiceAccountSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/meridian.v1.SidecarService/ReadKeptState" => {
+                    #[allow(non_camel_case_types)]
+                    struct ReadKeptStateSvc<T: SidecarService>(pub Arc<T>);
+                    impl<
+                        T: SidecarService,
+                    > tonic::server::UnaryService<super::ReadKeptStateRequest>
+                    for ReadKeptStateSvc<T> {
+                        type Response = super::ReadKeptStateReply;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::ReadKeptStateRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as SidecarService>::read_kept_state(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = ReadKeptStateSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/meridian.v1.SidecarService/WriteKeptState" => {
+                    #[allow(non_camel_case_types)]
+                    struct WriteKeptStateSvc<T: SidecarService>(pub Arc<T>);
+                    impl<
+                        T: SidecarService,
+                    > tonic::server::UnaryService<super::WriteKeptStateRequest>
+                    for WriteKeptStateSvc<T> {
+                        type Response = super::WriteKeptStateReply;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::WriteKeptStateRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as SidecarService>::write_kept_state(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = WriteKeptStateSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/meridian.v1.SidecarService/DeleteKeptState" => {
+                    #[allow(non_camel_case_types)]
+                    struct DeleteKeptStateSvc<T: SidecarService>(pub Arc<T>);
+                    impl<
+                        T: SidecarService,
+                    > tonic::server::UnaryService<super::DeleteKeptStateRequest>
+                    for DeleteKeptStateSvc<T> {
+                        type Response = super::DeleteKeptStateReply;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::DeleteKeptStateRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as SidecarService>::delete_kept_state(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = DeleteKeptStateSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/meridian.v1.SidecarService/Now" => {
+                    #[allow(non_camel_case_types)]
+                    struct NowSvc<T: SidecarService>(pub Arc<T>);
+                    impl<
+                        T: SidecarService,
+                    > tonic::server::UnaryService<super::NowRequest> for NowSvc<T> {
+                        type Response = super::NowReply;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::NowRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as SidecarService>::now(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = NowSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/meridian.v1.SidecarService/IssueAgentToken" => {
+                    #[allow(non_camel_case_types)]
+                    struct IssueAgentTokenSvc<T: SidecarService>(pub Arc<T>);
+                    impl<
+                        T: SidecarService,
+                    > tonic::server::UnaryService<super::IssueAgentTokenRequest>
+                    for IssueAgentTokenSvc<T> {
+                        type Response = super::IssueAgentTokenReply;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::IssueAgentTokenRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as SidecarService>::issue_agent_token(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = IssueAgentTokenSvc(inner);
                         let codec = tonic::codec::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(

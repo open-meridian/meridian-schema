@@ -89,6 +89,22 @@ service SidecarService {
   // serves. The dashboard makes the act, prepares it, or refuses naming the
   // field.
   rpc CallAsServiceAccount(CallAsServiceAccountRequest) returns (CallAsServiceAccountReply);
+
+  // The kept-state group: a value the plugin keeps under a
+  // name for its shard, in the deployment, across its restarts. Each write
+  // is compared with the version the plugin last read.
+  rpc ReadKeptState(ReadKeptStateRequest) returns (ReadKeptStateReply);
+  rpc WriteKeptState(WriteKeptStateRequest) returns (WriteKeptStateReply);
+  rpc DeleteKeptState(DeleteKeptStateRequest) returns (DeleteKeptStateReply);
+
+  // The time group: the time as the sidecar's clock reads it,
+  // the recorded one in replay.
+  rpc Now(NowRequest) returns (NowReply);
+
+  // An access token for the deployment's MCP endpoint, for the
+  // agent the plugin's version declares, acting for the person whose page
+  // request this call carries in its `meridian-caller` metadata.
+  rpc IssueAgentToken(IssueAgentTokenRequest) returns (IssueAgentTokenReply);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -246,6 +262,15 @@ message ToolDeclaration {
   // dashboard's Inbox. A path that is not one of its pages is refused by
   // name.
   string made_on = 13;
+
+  // For an act: the typed operations the act may send. The
+  // dashboard binds a person's act to them, and nothing else is sent for
+  // the person under it.
+  repeated string sends = 14;
+
+  // For an act: the paths in the input schema whose values name the
+  // records the act acts on by ID, by the grammar of `accounts`.
+  repeated string records = 15;
 }
 
 // What a version declares beside its roles (W8.1, contract v11;
@@ -322,6 +347,37 @@ message PluginDeclaration {
   // instance's. 0 or 1: not shardable. Never a promise the vendor allows it:
   // the vendor's terms are the deployment's to keep.
   uint32 most_shards = 13;
+
+  // Set where the version declares an agent: the deployment registers a client named for each instance launched from it.
+  AgentDeclaration agent = 14;
+
+  // The outside hosts it calls, each with its ports. Unset or empty: it
+  // calls none.
+  repeated EgressHost egress_hosts = 15;
+}
+
+// The version declares an agent. Empty: its presence is the declaration.
+message AgentDeclaration {}
+
+// An outside host a version calls, and its ports.
+message EgressHost {
+  // A DNS host name: lower case, 1 to 253 characters, labels by RFC 1123,
+  // no scheme, port, path or trailing dot. Never an address, `localhost`,
+  // or a name inside the cluster. Exact names only: `*` is refused. Empty
+  // in a declaration whose entry names from_setting.
+  string host = 1;
+  // TCP ports, 1 to 65535, each once, at least one. No default.
+  repeated uint32 ports = 2;
+  // What is sent to the host and why, in the plugin's words: 1 to 200
+  // characters, shown to the admin at the approval as text, never as
+  // instructions. Empty in an approval.
+  string purpose = 3;
+  // The name of one of the version's declared, non-secret settings, whose
+  // value is read as a URL: its host and port (the scheme's default if
+  // none) must be approved for this entry. In the declaration `host` is
+  // then empty; in an approval the entry carries both the host approved
+  // and from_setting.
+  string from_setting = 4;
 }
 
 // One pricing model a version answers (contract v27).
@@ -1640,6 +1696,65 @@ message CallerClaims {
   // admission. The ems's sidecar stamps MessageMeta.connectivity_demo from
   // it. Empty for any other plugin, and where none is demo.
   repeated string demo_connectivity_instance_ids = 23;
+
+  // The kind of statement these claims are: a page assertion's. Unset is read as a page's. A verifier refuses a statement
+  // whose kind is not the one the field carrying it asks for.
+  StatementKind statement_kind = 24;
+}
+
+// The kind of a signed statement, its first signed field.
+enum StatementKind {
+  // Never sent in an act or a scope statement; on CallerClaims, a page's.
+  STATEMENT_KIND_UNSPECIFIED = 0;
+  // A page assertion: CallerClaims.
+  STATEMENT_KIND_PAGE = 1;
+  // An act assertion: ActClaims.
+  STATEMENT_KIND_ACT = 2;
+  // A scope statement.
+  STATEMENT_KIND_SCOPE = 3;
+}
+
+// The claims of an act assertion: the dashboard's statement,
+// beside the page assertion and signed by the same key as a
+// CallerAssertion's claims, that it admitted one act for the subject. The
+// sidecar keeps it beside the page assertion, never hands it to the plugin,
+// and stamps its bytes on the envelope as MessageMeta.acting_for_assertion.
+message ActClaims {
+  // STATEMENT_KIND_ACT, the first signed field.
+  StatementKind statement_kind = 1;
+  // The person or the service account the act is made for.
+  string subject = 2;
+  SubjectKind subject_kind = 3;
+  // A service account's, as on CallerClaims.
+  string owner_subject = 4;
+  string algorithm_id = 5;
+  // The client the person acted through, if any.
+  string delegation_id = 6;
+  string client_name = 7;
+  // The prepared change the request was made from, if any.
+  string prepared_call_id = 8;
+  // The firm's second pair of eyes applies to this act.
+  bool second_pair = 9;
+  // Who prepared the change prepared_call_id names, where one is named.
+  string preparer_subject = 10;
+  SubjectKind preparer_subject_kind = 11;
+  // The plugin instance; a store requires it to be the sender.
+  string audience_instance_id = 12;
+  // The session's level.
+  AccessLevel level = 13;
+  // The typed operations this request may send. Empty: reads at the level
+  // only.
+  repeated string operations = 14;
+  // The accounts those operations may name.
+  repeated string account_ids = 15;
+  // The records those operations may name by ID.
+  repeated string record_ids = 16;
+  // As on CallerClaims.
+  repeated string connectivity_instance_ids = 17;
+  repeated string demo_connectivity_instance_ids = 18;
+  int64 issued_at_ns = 19;
+  int64 expires_at_ns = 20;
+  string assertion_id = 21;
 }
 
 // A level on one role of a plugin, and the accounts it reaches there
@@ -2069,6 +2184,7 @@ message Refusal {
   // How long to wait before sending a request refused for load again, in
   // seconds (contract v30; W4.4; the resilience spec's section 10a): at
   // least 1 beside REFUSAL_REASON_OVERLOADED and REFUSAL_REASON_RATE_LIMITED,
+  // and beside the UNAVAILABLE reasons below that name one;
   // 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'
   // retry_after_seconds is; never a wait the sidecar does for the plugin.
   uint32 retry_after_seconds = 3;
@@ -2281,6 +2397,101 @@ enum RefusalReason {
   // instance's"; the sidecar then exits, as on a lost Lease, and its pod
   // comes back as the standby.
   REFUSAL_REASON_SHARD_FENCED = 34;
+
+  // UNAVAILABLE, retry_after_seconds 1. The member asked does not own the
+  // item the request is routed by, or owns it under a lower token than the
+  // request's. Final for the attempt; asked again after the asker's map is
+  // corrected.
+  REFUSAL_REASON_NOT_THE_OWNER = 35;
+
+  // UNKNOWN. Not a refusal: the one value that says the writer could not
+  // learn whether the write was recorded. A keyed act is sent again with
+  // the same key.
+  REFUSAL_REASON_OUTCOME_NOT_KNOWN = 36;
+
+  // UNAVAILABLE, no retry-after. The request's deadline passed before the
+  // write was committed.
+  REFUSAL_REASON_DEADLINE_PASSED = 37;
+
+  // ABORTED. A lake write whose previous sequence is past the place its
+  // owner has reached on the publisher's chain.
+  REFUSAL_REASON_OUT_OF_SEQUENCE = 38;
+
+  // INVALID_ARGUMENT. A write or a read wider than its class's budget, or a
+  // read naming no bound.
+  REFUSAL_REASON_TOO_WIDE = 39;
+
+  // UNAVAILABLE, retry_after_seconds 1. The store's database did not answer
+  // before the write was committed.
+  REFUSAL_REASON_DATABASE_UNAVAILABLE = 40;
+
+  // OUT_OF_RANGE. A read after a watermark below the earliest one the
+  // store's retention keeps whole.
+  REFUSAL_REASON_BEFORE_RETENTION = 41;
+
+  // UNAVAILABLE, retry_after_seconds 1. The store's database has fewer
+  // synchronous standbys streaming than the deployment declares.
+  REFUSAL_REASON_NOT_ENOUGH_STANDBYS = 42;
+
+  // PERMISSION_DENIED. The request's sender is not the one its subject or
+  // its fields name.
+  REFUSAL_REASON_SENDER_MISMATCH = 43;
+
+  // PERMISSION_DENIED. A field only core sets, set by a plugin.
+  REFUSAL_REASON_CORE_ONLY_FIELD = 44;
+
+  // ABORTED. A kept-state write or delete whose expected version is not the
+  // name's version now.
+  REFUSAL_REASON_KEPT_STATE_CHANGED = 45;
+
+  // PERMISSION_DENIED. The act assertion names another actor than the
+  // request.
+  REFUSAL_REASON_ACTOR_MISMATCH = 46;
+
+  // PERMISSION_DENIED. An operation or a target the act assertion does not
+  // name.
+  REFUSAL_REASON_OUTSIDE_THE_ACT = 47;
+
+  // UNAUTHENTICATED. A statement that is missing, out of date, for another
+  // instance, of another kind, or not signed by its key.
+  REFUSAL_REASON_ASSERTION_REFUSED = 48;
+
+  // PERMISSION_DENIED. An account scope the scope statement does not prove.
+  REFUSAL_REASON_SCOPE_NOT_PROVEN = 49;
+
+  // FAILED_PRECONDITION. A send intent while an earlier send on the
+  // placement has no venue outcome recorded.
+  REFUSAL_REASON_SEND_UNRESOLVED = 50;
+
+  // FAILED_PRECONDITION. An act a trading instruction in force does not
+  // allow.
+  REFUSAL_REASON_TRADING_INSTRUCTION = 51;
+
+  // PERMISSION_DENIED. An act under the firm's second pair of eyes that
+  // names no preparer.
+  REFUSAL_REASON_SECOND_PAIR_REQUIRED = 52;
+
+  // PERMISSION_DENIED. An act under the firm's second pair of eyes made by
+  // its own preparer, or an approval by the order's maker.
+  REFUSAL_REASON_MAKER_IS_CHECKER = 53;
+
+  // PERMISSION_DENIED. An act an agent may not make for the person.
+  REFUSAL_REASON_AGENTS_MAY_NOT = 54;
+
+  // FAILED_PRECONDITION. A fill whose execution ID source differs from the
+  // one its placement's fills already have.
+  REFUSAL_REASON_EXECUTION_ID_SOURCE_CHANGED = 55;
+
+  // FAILED_PRECONDITION. An entry whose legs do not balance.
+  REFUSAL_REASON_ENTRY_UNBALANCED = 56;
+
+  // FAILED_PRECONDITION. Resuming after a restore before every store's
+  // restore checks have passed and their findings are acknowledged.
+  REFUSAL_REASON_RESTORE_NOT_CHECKED = 57;
+
+  // FAILED_PRECONDITION, not retried. The person has no delegation to the
+  // plugin's agent; they connect it at the dashboard first.
+  REFUSAL_REASON_DELEGATION_REQUIRED = 58;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2452,4 +2663,88 @@ enum DataUse {
   DATA_USE_PERSONAL = 1;
   // A firm's use.
   DATA_USE_COMMERCIAL = 2;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The kept-state group
+// ─────────────────────────────────────────────────────────────────────────────
+
+// The instance and its shard are the envelope's: neither is a field.
+message ReadKeptStateRequest {
+  string name = 1;
+}
+
+message ReadKeptStateReply {
+  bytes value = 1;
+  // 0: the name holds no value.
+  uint64 version = 2;
+  // Last written under a lower token than this holder's, and not before a
+  // restore.
+  bool written_before_this_start = 3;
+  // Last written before the deployment's last restore: the store may have
+  // lost later writes.
+  bool written_before_a_restore = 4;
+}
+
+message WriteKeptStateRequest {
+  string name = 1;
+  bytes value = 2;
+  // The version last read; 0 writes only where the name holds no value.
+  uint64 expected_version = 3;
+}
+
+message WriteKeptStateReply {
+  uint64 version = 1;
+}
+
+message DeleteKeptStateRequest {
+  string name = 1;
+  uint64 expected_version = 2;
+}
+
+message DeleteKeptStateReply {}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The time group
+// ─────────────────────────────────────────────────────────────────────────────
+
+message NowRequest {}
+
+message NowReply {
+  // Epoch nanoseconds UTC.
+  int64 now_ns = 1;
+  ClockSource source = 2;
+}
+
+// Which clock answered.
+enum ClockSource {
+  CLOCK_SOURCE_UNSPECIFIED = 0;
+  // The host's clock.
+  CLOCK_SOURCE_SYSTEM = 1;
+  // A recorded clock, in replay.
+  CLOCK_SOURCE_REPLAY = 2;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// An agent's access token
+// ─────────────────────────────────────────────────────────────────────────────
+
+message IssueAgentTokenRequest {
+  // Stamped by the sidecar: the page assertion it verified on this call's
+  // `meridian-caller` metadata, bytes unchanged. Whatever a plugin sets
+  // here is replaced. Never an act assertion.
+  CallerAssertion page_assertion = 1;
+}
+
+message IssueAgentTokenReply {
+  // The bearer access token for the deployment's `/mcp`. Held in memory
+  // only; never logged, stored, or put where a model reads.
+  string access_token = 1;
+  // Seconds from the dashboard's answer until it lapses.
+  uint32 expires_in_seconds = 2;
+  // When the delegation itself lapses, so the page can say so beforehand.
+  int64 delegation_expires_at_ns = 3;
+  // The address the token is honoured at. Empty means the deployment's own
+  // `/mcp`.
+  string mcp_url = 4;
 }
