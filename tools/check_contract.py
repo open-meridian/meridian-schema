@@ -29,7 +29,8 @@ as built into descriptors.binpb. This fails when:
     colon), its sends is not a list of requests.json's names, or its records
     is not null on a read and a list on an act;
   - a constants.json row's wire_compared is not true or false;
-  - a refusals.json row's retry_after is neither null nor per-refusal;
+  - a refusals.json row's retry_after is neither null, per-refusal, nor a
+    whole number of seconds of at least 1 (a JSON true is not one);
   - a database-rights.json row's default_privileges is not true or false;
   - a topic boundaries/operations.json gives an operation carries a kind or
     message, which boundaries/ holds;
@@ -101,7 +102,8 @@ INTERIM = re.compile(r"\AINTERIM\(v\d+[a-z]?\)\Z")
 INTERIM_FILES = {"topics.json": "topic", "components.json": "component"}
 # A tool's area: a kebab-case name, and where the area has one, its gate.
 AREA = re.compile(r"\A[a-z]+(?:-[a-z]+)*(?::[a-z]+(?:-[a-z]+)*)?\Z")
-# What a refusal's retry-after may be; null where the refusal carries none.
+# What a refusal's retry-after may be, beside a fixed figure of whole seconds;
+# null where the refusal carries none.
 RETRY_AFTER = ("per-refusal",)
 REQUEST_FORM = "request"
 
@@ -359,6 +361,13 @@ def key_problems(documents: dict) -> list[str]:
     return found
 
 
+def retry_after_shaped(value) -> bool:
+    """null, a word RETRY_AFTER lists, or a fixed figure: an int of at least 1.
+    type() and not isinstance(), since a JSON true reads as Python's True,
+    which is an int."""
+    return value is None or value in RETRY_AFTER or (type(value) is int and value >= 1)
+
+
 def column_problems(documents: dict) -> list[str]:
     """The shapes of the columns the generators read: interim, a tool's area,
     sends and records, a constant's wire_compared, a refusal's retry_after and
@@ -402,9 +411,10 @@ def column_problems(documents: dict) -> list[str]:
     for entry in rows("refusals.json"):
         if "retry_after" not in entry:
             found.append(f"contract/refusals.json: {entry.get('reason')} has no retry_after")
-        elif entry["retry_after"] is not None and entry["retry_after"] not in RETRY_AFTER:
+        elif not retry_after_shaped(entry["retry_after"]):
             found.append(f"contract/refusals.json: {entry.get('reason')}'s retry_after "
-                         f"{entry['retry_after']!r} is neither null nor one of {list(RETRY_AFTER)}")
+                         f"{entry['retry_after']!r} is neither null, one of {list(RETRY_AFTER)}, "
+                         f"nor a whole number of seconds of at least 1")
     for entry in rows("database-rights.json"):
         if not isinstance(entry.get("default_privileges"), bool):
             found.append(f"contract/database-rights.json: {entry.get('login')}'s {entry.get('object')} "
@@ -707,6 +717,16 @@ SHAPED = [
      "S's retry_after '30s'"),
     ("a retry_after under its old name", _changed("refusals.json", REFUSALS, 1, retry_after="set-by-store"),
      "S's retry_after 'set-by-store'"),
+    ("a retry_after of 0 seconds", _changed("refusals.json", REFUSALS, 0, retry_after=0),
+     "R's retry_after 0"),
+    ("a retry_after below 0", _changed("refusals.json", REFUSALS, 0, retry_after=-1),
+     "R's retry_after -1"),
+    ("a retry_after written true", _changed("refusals.json", REFUSALS, 0, retry_after=True),
+     "R's retry_after True"),
+    ("a retry_after that is not a whole number", _changed("refusals.json", REFUSALS, 0, retry_after=1.5),
+     "R's retry_after 1.5"),
+    ("a retry_after figure written as text", _changed("refusals.json", REFUSALS, 0, retry_after="1"),
+     "R's retry_after '1'"),
     ("a database right with no default_privileges",
      _changed("database-rights.json", RIGHTS, 1, default_privileges=None),
      "meridian_bor's database default_privileges 'missing' is not true or false"),
@@ -725,6 +745,7 @@ ACCEPTED = [
     ("an event a role hears, conflated", _delivery("u", "conflated")),
     ("a command naming no delivery", _delivery("t", None)),
     ("database rights each with default_privileges true or false", _rows("database-rights.json", RIGHTS)),
+    ("a refusal with a fixed retry_after of 1 second", _changed("refusals.json", REFUSALS, 0, retry_after=1)),
 ]
 
 
