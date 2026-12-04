@@ -506,6 +506,17 @@ def caller_stamps(declared: dict[str, Declared], stamps: dict[str, dict[str, str
                               "which the sidecar cannot set without choosing the arm")
 
 
+def caller_carried(found: list["Operation"], declared: dict[str, Declared],
+                   by_caller: set[str]) -> None:
+    """No typed operation sends a message stamped from meridian-caller, or a
+    request carrying one at any depth: only the sidecar's own rpc sets it."""
+    for op in found:
+        if op.request in by_caller or any(paths_to(declared, op.request, message)
+                                          for message in by_caller if op.request in declared):
+            raise Refused(f"{op.name} sends {op.request}, which carries a {MERIDIAN_CALLER} stamp "
+                          "only the sidecar's own rpc sets")
+
+
 def operations(inputs: PublishedInputs, declared: dict[str, Declared]) -> Contract:
     roles = set(inputs.roles())
     stamps: dict[str, dict[str, str]] = {}
@@ -586,11 +597,7 @@ def operations(inputs: PublishedInputs, declared: dict[str, Declared]) -> Contra
                                mapped=mapped))
         asked_by[row["canonical"]] = asking
 
-    for op in found:
-        if op.request in by_caller or any(paths_to(declared, op.request, message)
-                                          for message in by_caller if op.request in declared):
-            raise Refused(f"{op.name} sends {op.request}, which carries a {MERIDIAN_CALLER} stamp "
-                          "only the sidecar's own rpc sets")
+    caller_carried(found, declared, by_caller)
     # A stamp on a message a request carries, at any depth.
     reached: set[str] = set()
     for op in found:
@@ -2607,6 +2614,31 @@ def self_test(inputs: PublishedInputs) -> int:
             if words not in str(refused):
                 failures.append(f"a {MERIDIAN_CALLER} stamp {label} is refused for another reason: {refused}")
 
+    # A typed operation whose request is, or carries at any depth, a message
+    # stamped from meridian-caller is refused; one that carries none is not.
+    carrier = "probe.v1.CarrierRequest"
+    stamped_declared, _, _ = caller(assertion)
+    stamped_declared[carrier] = message(carrier, [("issue", TYPE_MESSAGE, single, issue)])
+    stamped_declared["probe.v1.PlainRequest"] = message("probe.v1.PlainRequest",
+                                                        [("note", TYPE_STRING, single, "")])
+
+    def typed(request):
+        return [Operation("Probe", "W0.3", "probe.command", "command", request, "probe.v1.Reply", {})]
+
+    try:
+        caller_carried(typed("probe.v1.PlainRequest"), stamped_declared, {issue})
+    except Refused as refused:
+        failures.append(f"a typed operation carrying no {MERIDIAN_CALLER} stamp is refused: {refused}")
+    carried_refusals = {"whose request is the stamped message": issue,
+                        "whose request carries the stamped message": carrier}
+    for label, request in carried_refusals.items():
+        try:
+            caller_carried(typed(request), stamped_declared, {issue})
+            failures.append(f"a typed operation {label} is accepted")
+        except Refused as refused:
+            if "carries a" not in str(refused):
+                failures.append(f"a typed operation {label} is refused for another reason: {refused}")
+
     # A role's required events: a case expecting an event heard with no `about` makes
     # it required; `about` or `about_field` makes it optional; a sent row
     # never is one.
@@ -2633,6 +2665,7 @@ def self_test(inputs: PublishedInputs) -> int:
         return 1
     print(f"typed-operations self-test OK: a sequenced row accepted, {len(refusals)} refusals, "
           f"a {MERIDIAN_CALLER} stamp accepted and {len(caller_refusals)} refused, "
+          f"{len(carried_refusals)} typed operations carrying it refused, "
           "the required events by the suites' `about`, the output a fixpoint of the inputs")
     return 0
 
