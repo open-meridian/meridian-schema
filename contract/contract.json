@@ -19,10 +19,10 @@
     "constants.json": "601616c801c77ac9959372049f02a607b07f29c6ff4ca0d3ad7577687f6a8220",
     "credential-classes.json": "a3fe921e4a633c4fa92ade24da76343f5f903b50fc2fa52ea00286f87576404a",
     "database-rights.json": "3fcbd0f6feb23ecefc6e62cfb680078990668ae9049855f5ea6866cbc2f406bf",
-    "descriptors.binpb": "42f9d7b0c45e690c853d0e009d735f6efc84ea011cffe59b21da2d32a1560a67",
+    "descriptors.binpb": "2208761dc0f0bffa14aa8328d3ddc80d9288acb7408dd312a8df97936b9563b9",
     "directed.json": "6e07a2698595aa789e53f878d1ae50d36584d96e2d3543b9dfbdfc08a768ca5b",
     "kubernetes-rights.json": "cc2e8d6b980a9941d67a686b43e3540ce40e2afa75a1fe254a539e41417ab3ba",
-    "proto-comments.json": "b07d5b7c7190fafd99da5b71d8cd458b1d8c77d696918a091fe1516471fa015a",
+    "proto-comments.json": "01277f350ec5d52145b6230a1cd5010ef097741894fdb152fc55cfe99cab080a",
     "refusals.json": "853ac856c40cf3edc42e498d5ff267f083efc0416876b62342ee88ffa28a2f0c",
     "requests.json": "96e560537063929818b433cf44d56aeb6fd6f4440b7d1cad0e66bc56e49c8753",
     "reserved.json": "6ef94e735e598a543166e65db8b03c92aa32186391272bbf3ed99ca9b625365c",
@@ -49,9 +49,9 @@
     },
     "schema": {
       "meridian/plugin/v1/operations.proto": "d8b3c929126d496cc2e664ece3617cfd5b0dc263414d3b448ce9730a0626dfc1",
-      "meridian/v1/envelope.proto": "514a1f6d3490914573551b3aa8b3b6b174b2e79191ceb5078f65c8f9576c3ec4",
+      "meridian/v1/envelope.proto": "595c6ff532a1f393c6aad85b6ebc9acc458cd48abc54a7b0fae644bf27cd04c9",
       "meridian/v1/journal.proto": "b43dbc021de35cfc3c5e68a368a2e88d9474071bf4060759a4ec930affb9db36",
-      "meridian/v1/sidecar.proto": "a0196d8ebe271df5404017935e4f0b659663790072782cdebd1c0a51f4804a3e"
+      "meridian/v1/sidecar.proto": "62f22a8ef2cdaf775c0c1bed5b7f911ecbf6035d99b2bbbd58429a11e90f4ceb"
     }
   },
   "provisional": {}

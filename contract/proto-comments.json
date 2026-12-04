@@ -1130,6 +1130,14 @@
       "name": "meridian.v1.BasisAdjustment.stated_cost"
     },
     {
+      "comment": " REFUSAL_REASON_BEFORE_RETENTION's facts.\n",
+      "name": "meridian.v1.BeforeRetentionFacts"
+    },
+    {
+      "comment": " The earliest watermark the store still holds whole.\n",
+      "name": "meridian.v1.BeforeRetentionFacts.earliest_watermark"
+    },
+    {
       "comment": " A binary event contract's attributes (contract v19; plans/the-lake-prices-\n the-book, Q38): what it pays and when trading in it closes. Which outcome\n it pays on stays in its description, the venue's words, until the outcome\n is an observation (vL1c); the outcome and its settlement are not the\n record's.\n",
       "name": "meridian.v1.BinaryEventContract"
     },
@@ -1910,7 +1918,7 @@
       "name": "meridian.v1.CallerAssertion"
     },
     {
-      "comment": " A serialised CallerClaims.\n",
+      "comment": " A serialised CallerClaims, ActClaims or ScopeStatement.\n",
       "name": "meridian.v1.CallerAssertion.claims"
     },
     {
@@ -1918,7 +1926,7 @@
       "name": "meridian.v1.CallerAssertion.key_id"
     },
     {
-      "comment": " Ed25519 over `claims`, by the dashboard's own key -- never the\n deployment's, which only the conductor holds.\n",
+      "comment": " Ed25519 over `claims`, by the dashboard's own key, or for a scope\n statement the conductor's statement key -- never the deployment's,\n which only the conductor holds.\n",
       "name": "meridian.v1.CallerAssertion.signature"
     },
     {
@@ -2962,6 +2970,30 @@
       "name": "meridian.v1.DAY_COUNT_UNSPECIFIED"
     },
     {
+      "comment": " At admission, before the request's handler.\n",
+      "name": "meridian.v1.DEADLINE_CHECK_ADMISSION"
+    },
+    {
+      "comment": " At the last statement before COMMIT.\n",
+      "name": "meridian.v1.DEADLINE_CHECK_BEFORE_COMMIT"
+    },
+    {
+      "comment": " As the request was taken from the store's lane.\n",
+      "name": "meridian.v1.DEADLINE_CHECK_DEQUEUE"
+    },
+    {
+      "comment": " On the lane's own expiry, while the request was queued.\n",
+      "name": "meridian.v1.DEADLINE_CHECK_LANE_EXPIRY"
+    },
+    {
+      "comment": " While it waited for a database connection.\n",
+      "name": "meridian.v1.DEADLINE_CHECK_POOL_WAIT"
+    },
+    {
+      "comment": " At a statement's bound, before COMMIT.\n",
+      "name": "meridian.v1.DEADLINE_CHECK_STATEMENT"
+    },
+    {
       "comment": " A corporate bond (CORP).\n",
       "name": "meridian.v1.DEBT_SECURITY_TYPE_CORP"
     },
@@ -3056,6 +3088,18 @@
     {
       "comment": " Each use the terms admit. None: any use.\n",
       "name": "meridian.v1.DataEligibility.uses"
+    },
+    {
+      "comment": " REFUSAL_REASON_DATABASE_UNAVAILABLE's and\n REFUSAL_REASON_NOT_ENOUGH_STANDBYS's facts.\n",
+      "name": "meridian.v1.DatabaseFacts"
+    },
+    {
+      "comment": " The database that refused.\n",
+      "name": "meridian.v1.DatabaseFacts.database"
+    },
+    {
+      "comment": " It is checking a restore, and takes no write until that is done.\n",
+      "name": "meridian.v1.DatabaseFacts.restore_checking"
     },
     {
       "comment": " A Postgres server, and one role on it.\n",
@@ -3386,6 +3430,18 @@
       "name": "meridian.v1.DayCut.time_zone"
     },
     {
+      "comment": " The check at which a store found a request's deadline passed.\n",
+      "name": "meridian.v1.DeadlineCheck"
+    },
+    {
+      "comment": " REFUSAL_REASON_DEADLINE_PASSED's facts.\n",
+      "name": "meridian.v1.DeadlinePassedFacts"
+    },
+    {
+      "comment": " The check that found the deadline passed.\n",
+      "name": "meridian.v1.DeadlinePassedFacts.check"
+    },
+    {
       "comment": " Contract v29 (676): which kind of debt security a bond is, after FIX\n SecurityType (167).\n",
       "name": "meridian.v1.DebtSecurityType"
     },
@@ -3532,6 +3588,14 @@
     {
       "comment": " Zero while it stands.\n",
       "name": "meridian.v1.DelegationRecord.revoked_at_ns"
+    },
+    {
+      "comment": " REFUSAL_REASON_DELEGATION_REQUIRED's facts.\n",
+      "name": "meridian.v1.DelegationRequiredFacts"
+    },
+    {
+      "comment": " Where the person connects the client.\n",
+      "name": "meridian.v1.DelegationRequiredFacts.connect_url"
     },
     {
       "comment": " What a delegation carries besides a staff capability (contract v25).\n",
@@ -5454,6 +5518,10 @@
       "name": "meridian.v1.ISSUER_TYPE_UNSPECIFIED"
     },
     {
+      "comment": " REFUSAL_REASON_IDEMPOTENCY_CONFLICT's facts: which differed from the\n request first recorded under the key.\n",
+      "name": "meridian.v1.IdempotencyConflictFacts"
+    },
+    {
       "comment": " One typed identifier for an instrument.\n\n `scheme` says what kind of identifier this is: a global scheme (\"figi\",\n \"isin\", \"cusip\", \"sedol\") or a source-scoped one (\"symbol\"). A source-scoped\n identifier is only meaningful alongside its source, which is why `source` is\n present and why a bare symbol can never drive a global resolve.\n",
       "name": "meridian.v1.Identifier"
     },
@@ -6148,6 +6216,22 @@
     {
       "comment": " Its number there: the partition's next, taken in the change's own\n transaction, so the numbers have no holes.\n",
       "name": "meridian.v1.JournalRef.sequence"
+    },
+    {
+      "comment": " REFUSAL_REASON_KEPT_STATE_CHANGED's facts.\n",
+      "name": "meridian.v1.KeptStateChangedFacts"
+    },
+    {
+      "comment": " The name's current version.\n",
+      "name": "meridian.v1.KeptStateChangedFacts.version"
+    },
+    {
+      "comment": " One kept name, without its value: ReadKeptState answers the value.\n",
+      "name": "meridian.v1.KeptStateEntry"
+    },
+    {
+      "comment": " As on ReadKeptStateReply.\n",
+      "name": "meridian.v1.KeptStateEntry.written_before_this_start"
     },
     {
       "comment": " One known plugin and the roles it was launched with (contract v15).\n",
@@ -7272,6 +7356,22 @@
     {
       "comment": " Contract v20 (W3.11): the records whose identifier values, symbols or\n description contain it, case-insensitive, complete ones included, as\n the instrument picker searches; empty for the list. At most 100\n characters.\n",
       "name": "meridian.v1.ListInstrumentsToCompleteRequest.search"
+    },
+    {
+      "comment": " Empty: the last page.\n",
+      "name": "meridian.v1.ListKeptStateReply.next_cursor"
+    },
+    {
+      "comment": " The names the shard keeps, a page at a time.\n",
+      "name": "meridian.v1.ListKeptStateRequest"
+    },
+    {
+      "comment": " The previous page's next_cursor; empty for the first page.\n",
+      "name": "meridian.v1.ListKeptStateRequest.cursor"
+    },
+    {
+      "comment": " Only names that start with it; empty lists every name.\n",
+      "name": "meridian.v1.ListKeptStateRequest.prefix"
     },
     {
       "comment": " Contract v28 (W9.19): ListLifecycleEvents's answer.\n",
@@ -8650,7 +8750,7 @@
       "name": "meridian.v1.MessageMeta.account_scope_applies"
     },
     {
-      "comment": " Stamped by the sidecar on a command sent for a person, never set by a\n plugin: the act assertion's bytes, as the dashboard sent\n them beside the page assertion, so a store believes the act's fields\n only against the dashboard's signature.\n",
+      "comment": " Stamped by the sidecar on a command sent for a person, never set by a\n plugin: the act assertion's bytes, a serialised CallerAssertion\n carrying ActClaims, as the dashboard sent them beside the page\n assertion, so a store believes the act's fields only against the\n dashboard's signature.\n",
       "name": "meridian.v1.MessageMeta.acting_for_assertion"
     },
     {
@@ -8734,7 +8834,7 @@
       "name": "meridian.v1.MessageMeta.schema_version"
     },
     {
-      "comment": " Stamped by the sidecar beside account_scope, never set by a plugin: the\n scope statement's bytes, as the conductor signed them, so a store\n believes the scope only against that signature.\n",
+      "comment": " Stamped by the sidecar beside account_scope, never set by a plugin: the\n scope statement's bytes, a serialised CallerAssertion carrying a\n ScopeStatement, as the conductor signed them, so a store believes the\n scope only against that signature.\n",
       "name": "meridian.v1.MessageMeta.scope_statement"
     },
     {
@@ -9886,6 +9986,14 @@
       "name": "meridian.v1.OrganisationState"
     },
     {
+      "comment": " REFUSAL_REASON_OUT_OF_SEQUENCE's facts.\n",
+      "name": "meridian.v1.OutOfSequenceFacts"
+    },
+    {
+      "comment": " The previous_sequence the owner would accept next on the chain.\n",
+      "name": "meridian.v1.OutOfSequenceFacts.expected_previous_sequence"
+    },
+    {
       "comment": " An event contract's outcome, as its venue determined it, at one stage\n (W10.4; the lake plan's \"vL1c\"). One row key per contract: each change of\n stage is a new version under it. Valid from the determination's time, an\n event SourceTime, with no business date: an outcome is not a daily value.\n",
       "name": "meridian.v1.Outcome"
     },
@@ -9918,12 +10026,48 @@
       "name": "meridian.v1.OutcomeDetermination"
     },
     {
+      "comment": " REFUSAL_REASON_OUTCOME_NOT_KNOWN's facts.\n",
+      "name": "meridian.v1.OutcomeNotKnownFacts"
+    },
+    {
+      "comment": " The database the writer could not learn the outcome from.\n",
+      "name": "meridian.v1.OutcomeNotKnownFacts.database"
+    },
+    {
+      "comment": " The item the write was for.\n",
+      "name": "meridian.v1.OutcomeNotKnownFacts.item"
+    },
+    {
       "comment": " The venue's stage of a determination (item 2).\n",
       "name": "meridian.v1.OutcomeStage"
     },
     {
       "comment": " An outcome the lake recorded, on its dataset's subject (contract v23).\n Never conflated: every version is delivered, and a reader that lost some\n catches up from the lake by the watermark it last saw (ListOutcomes).\n",
       "name": "meridian.v1.OutcomesRecordedEvent"
+    },
+    {
+      "comment": " REFUSAL_REASON_NOT_THE_OWNER's facts, and an owner's refusal of a writer\n it has fenced. Both halves of a token 0 is no token; an empty\n owner_segment is an owner not known.\n",
+      "name": "meridian.v1.OwnershipFacts"
+    },
+    {
+      "comment": " The token the member asked holds for the item.\n",
+      "name": "meridian.v1.OwnershipFacts.held_generation"
+    },
+    {
+      "comment": " The item the request was routed by, in the owner map's form.\n",
+      "name": "meridian.v1.OwnershipFacts.item"
+    },
+    {
+      "comment": " The owner map's position the answer was read at.\n",
+      "name": "meridian.v1.OwnershipFacts.map_position"
+    },
+    {
+      "comment": " The owner as the member asked knows it, and its token.\n",
+      "name": "meridian.v1.OwnershipFacts.owner_segment"
+    },
+    {
+      "comment": " The shape the answer was read under.\n",
+      "name": "meridian.v1.OwnershipFacts.shape_number"
     },
     {
       "comment": " Its floor not met, or a registry this deployment does not take.\n",
@@ -13554,6 +13698,10 @@
       "name": "meridian.v1.Refusal"
     },
     {
+      "comment": " What the refusal found, for a plugin to act on without reading the\n words; unset where its reason carries none. A refusal with no reason\n may carry ownership facts.\n",
+      "name": "meridian.v1.Refusal.facts"
+    },
+    {
       "comment": " Each field the command left out, by its path in the params as the\n sidecar names a field it refuses (positions[0].lots[1].terms.cost,\n adjustment.lines[0].opens_lot.acquired_date), so a plugin shows a person\n what to complete without reading the words (contract v9); from v10 an\n instrument whose record lacks its asset class or currency\n (positions[0].instrument.asset_class). REFUSAL_REASON_INCOMPLETE carries\n them, and a per-record refusal of the deployment's instrument store\n names the fields it refused.\n",
       "name": "meridian.v1.Refusal.fields"
     },
@@ -13564,6 +13712,14 @@
     {
       "comment": " One reason a member refused requests for load, and how many since it\n started (W6.40; stage M): the reason a RefusalReason's name.\n",
       "name": "meridian.v1.RefusalCount"
+    },
+    {
+      "comment": " A refusal's facts: one group, chosen by the reason.\n",
+      "name": "meridian.v1.RefusalFacts"
+    },
+    {
+      "comment": " 9 is left for trading_instruction (TradingInstructionFacts), written\n once the trading instruction's value, target and setter-level enums\n move into meridian-schema.\n",
+      "name": "meridian.v1.RefusalFacts.send_unresolved"
     },
     {
       "comment": " The typed-operations refusal catalogue (spec/typed-sidecar-operations):\n each reason, and the status it is sent beside.\n",
@@ -14338,6 +14494,18 @@
       "name": "meridian.v1.RestatementReason"
     },
     {
+      "comment": " REFUSAL_REASON_RESTORE_NOT_CHECKED's facts.\n",
+      "name": "meridian.v1.RestoreNotCheckedFacts"
+    },
+    {
+      "comment": " The mismatches not yet acknowledged, by ID.\n",
+      "name": "meridian.v1.RestoreNotCheckedFacts.not_acknowledged_ids"
+    },
+    {
+      "comment": " The stores the restore has not yet checked.\n",
+      "name": "meridian.v1.RestoreNotCheckedFacts.not_checked_stores"
+    },
+    {
       "comment": " Must already be a person on the platform, and must not be the employee\n making the request. Both are refusals rather than warnings: the first stops\n an owner being conjured from an address, the second removes the\n single-actor path to taking control of a customer's account.\n",
       "name": "meridian.v1.RestoreOrganisationOwnerRequest.person_id"
     },
@@ -14420,6 +14588,10 @@
     {
       "comment": " One item's token as the asker's owner map held it. Both halves 0 is no\n token.\n",
       "name": "meridian.v1.RoutedToken"
+    },
+    {
+      "comment": " The item, in the owner map's form (P0, control, <dataset>/<lo>-<hi>).\n",
+      "name": "meridian.v1.RoutedToken.item"
     },
     {
       "comment": " Set when answered inline.\n",
@@ -14998,6 +15170,26 @@
       "name": "meridian.v1.SchemeUsageCount.misses_only_by"
     },
     {
+      "comment": " A scope statement: the conductor's statement of the accounts a plugin\n instance may read and write, carried serialised in a CallerAssertion\n signed by the conductor's statement key. The sidecar stamps its bytes on\n the envelope as MessageMeta.scope_statement.\n",
+      "name": "meridian.v1.ScopeStatement"
+    },
+    {
+      "comment": " The plugin instance; a store requires it to be the sender.\n",
+      "name": "meridian.v1.ScopeStatement.audience_instance_id"
+    },
+    {
+      "comment": " A digest of the read set and of the write set, each 32 raw bytes.\n",
+      "name": "meridian.v1.ScopeStatement.read_scope_digest"
+    },
+    {
+      "comment": " Moves on any change to the instance's access. Data only: nothing\n compares it.\n",
+      "name": "meridian.v1.ScopeStatement.scope_position"
+    },
+    {
+      "comment": " STATEMENT_KIND_SCOPE, the first signed field.\n",
+      "name": "meridian.v1.ScopeStatement.statement_kind"
+    },
+    {
       "comment": " One credential, sealed to the Job's key. Only the Job can open it.\n",
       "name": "meridian.v1.SealedCredential"
     },
@@ -15068,6 +15260,10 @@
     {
       "comment": " Contract v28: true: readable and runnable, so past answers recompute, and\n minted under no more; its instruments move to successor_version, each by a\n recorded change. False: in use.\n",
       "name": "meridian.v1.SecurityTemplate.withdrawn"
+    },
+    {
+      "comment": " REFUSAL_REASON_SEND_UNRESOLVED's facts: the token the open intent was\n recorded under, and the restore it predates, if any.\n",
+      "name": "meridian.v1.SendUnresolvedFacts"
     },
     {
       "comment": " Contract v29: a bond's claim rank (CDM DebtSeniorityEnum).\n",
@@ -16788,6 +16984,22 @@
     {
       "comment": " A precision a time was stated in (the order-path plan's refresh, Q38).\n",
       "name": "meridian.v1.TimePrecision"
+    },
+    {
+      "comment": " REFUSAL_REASON_TOO_WIDE's facts. The field refused is named in\n Refusal.fields.\n",
+      "name": "meridian.v1.TooWideFacts"
+    },
+    {
+      "comment": " What was asked.\n",
+      "name": "meridian.v1.TooWideFacts.asked"
+    },
+    {
+      "comment": " The budget it is held to.\n",
+      "name": "meridian.v1.TooWideFacts.budget"
+    },
+    {
+      "comment": " The name of the contract constant that sets the budget.\n",
+      "name": "meridian.v1.TooWideFacts.rule"
     },
     {
       "comment": " One tool a plugin offers on the deployment's MCP surface (W6.20; contract\n v12; spec/a-deployment-serves-its-mcp, requirements 6 to 10). A tool is a\n route: a call reaches the plugin as the request its route would receive\n from a page, at one of its levels, and is never wider than that page. A\n plugin names no parts of itself for access by it (decisions/026): consent\n and access are per plugin, role and level, the roles the deployment's\n fixed list (contract v15; decisions/033).\n",
