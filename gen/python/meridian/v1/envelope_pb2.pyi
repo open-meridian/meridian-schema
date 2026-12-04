@@ -79,9 +79,11 @@ class MessageMeta(_message.Message):
     def __init__(self, message_id: _Optional[str] = ..., correlation_id: _Optional[str] = ..., causation_id: _Optional[str] = ..., publisher_instance_id: _Optional[str] = ..., topic: _Optional[str] = ..., schema_version: _Optional[str] = ..., published_at_ns: _Optional[int] = ..., acting_for_subject: _Optional[str] = ..., acting_for_kind: _Optional[_Union[SubjectKind, str]] = ..., owner_subject: _Optional[str] = ..., algorithm_id: _Optional[str] = ..., acting_through_delegation: _Optional[str] = ..., acting_through_client: _Optional[str] = ..., prepared_call_id: _Optional[str] = ..., account_scope: _Optional[_Iterable[str]] = ..., account_scope_applies: bool = ..., connectivity_allowed: bool = ..., connectivity_demo: bool = ..., on_behalf_of_instance_id: _Optional[str] = ..., read_after: _Optional[_Union[_journal_pb2.Watermark, _Mapping]] = ..., shard: _Optional[int] = ..., shard_epoch: _Optional[int] = ..., deadline_ns: _Optional[int] = ..., shard_generation: _Optional[int] = ..., routed_tokens: _Optional[_Iterable[_Union[RoutedToken, _Mapping]]] = ..., publisher_sequence: _Optional[int] = ..., previous_sequence: _Optional[int] = ..., acting_for_assertion: _Optional[bytes] = ..., scope_statement: _Optional[bytes] = ...) -> None: ...
 
 class RoutedToken(_message.Message):
-    __slots__ = ("generation", "epoch")
+    __slots__ = ("generation", "epoch", "item")
     GENERATION_FIELD_NUMBER: _ClassVar[int]
     EPOCH_FIELD_NUMBER: _ClassVar[int]
+    ITEM_FIELD_NUMBER: _ClassVar[int]
     generation: int
     epoch: int
-    def __init__(self, generation: _Optional[int] = ..., epoch: _Optional[int] = ...) -> None: ...
+    item: str
+    def __init__(self, generation: _Optional[int] = ..., epoch: _Optional[int] = ..., item: _Optional[str] = ...) -> None: ...

@@ -31,6 +31,8 @@ package meridian.v1;
 
 // For SubjectKind, the kind of user the claims' subject is (contract v21).
 import "meridian/v1/envelope.proto";
+// For Watermark, the earliest point a read before retention may ask from.
+import "meridian/v1/journal.proto";
 
 service SidecarService {
   // Nothing else may be called until this succeeds.
@@ -96,6 +98,7 @@ service SidecarService {
   rpc ReadKeptState(ReadKeptStateRequest) returns (ReadKeptStateReply);
   rpc WriteKeptState(WriteKeptStateRequest) returns (WriteKeptStateReply);
   rpc DeleteKeptState(DeleteKeptStateRequest) returns (DeleteKeptStateReply);
+  rpc ListKeptState(ListKeptStateRequest) returns (ListKeptStateReply);
 
   // The time group: the time as the sidecar's clock reads it,
   // the recorded one in replay.
@@ -1521,11 +1524,12 @@ message SettingValue {
 // and never verifies anything, and hands the same bytes back to act for the
 // person.
 message CallerAssertion {
-  // A serialised CallerClaims.
+  // A serialised CallerClaims, ActClaims or ScopeStatement.
   bytes claims = 1;
 
-  // Ed25519 over `claims`, by the dashboard's own key -- never the
-  // deployment's, which only the conductor holds.
+  // Ed25519 over `claims`, by the dashboard's own key, or for a scope
+  // statement the conductor's statement key -- never the deployment's,
+  // which only the conductor holds.
   bytes signature = 2;
 
   // Which dashboard key signed, so the key can be rotated.
@@ -1755,6 +1759,25 @@ message ActClaims {
   int64 issued_at_ns = 19;
   int64 expires_at_ns = 20;
   string assertion_id = 21;
+}
+
+// A scope statement: the conductor's statement of the accounts a plugin
+// instance may read and write, carried serialised in a CallerAssertion
+// signed by the conductor's statement key. The sidecar stamps its bytes on
+// the envelope as MessageMeta.scope_statement.
+message ScopeStatement {
+  // STATEMENT_KIND_SCOPE, the first signed field.
+  StatementKind statement_kind = 1;
+  // The plugin instance; a store requires it to be the sender.
+  string audience_instance_id = 2;
+  // A digest of the read set and of the write set, each 32 raw bytes.
+  bytes read_scope_digest = 3;
+  bytes write_scope_digest = 4;
+  // Moves on any change to the instance's access. Data only: nothing
+  // compares it.
+  uint64 scope_position = 5;
+  int64 issued_at_ns = 6;
+  int64 expires_at_ns = 7;
 }
 
 // A level on one role of a plugin, and the accounts it reaches there
@@ -2188,6 +2211,149 @@ message Refusal {
   // 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'
   // retry_after_seconds is; never a wait the sidecar does for the plugin.
   uint32 retry_after_seconds = 3;
+
+  // What the refusal found, for a plugin to act on without reading the
+  // words; unset where its reason carries none. A refusal with no reason
+  // may carry ownership facts.
+  RefusalFacts facts = 4;
+}
+
+// A refusal's facts: one group, chosen by the reason.
+message RefusalFacts {
+  oneof kind {
+    OwnershipFacts ownership = 1;
+    OutOfSequenceFacts out_of_sequence = 2;
+    TooWideFacts too_wide = 3;
+    DatabaseFacts database = 4;
+    OutcomeNotKnownFacts outcome_not_known = 5;
+    BeforeRetentionFacts before_retention = 6;
+    KeptStateChangedFacts kept_state_changed = 7;
+    IdempotencyConflictFacts idempotency_conflict = 8;
+    // 9 is left for trading_instruction (TradingInstructionFacts), written
+    // once the trading instruction's value, target and setter-level enums
+    // move into meridian-schema.
+    SendUnresolvedFacts send_unresolved = 10;
+    RestoreNotCheckedFacts restore_not_checked = 11;
+    DelegationRequiredFacts delegation_required = 12;
+    DeadlinePassedFacts deadline_passed = 13;
+  }
+}
+
+// REFUSAL_REASON_NOT_THE_OWNER's facts, and an owner's refusal of a writer
+// it has fenced. Both halves of a token 0 is no token; an empty
+// owner_segment is an owner not known.
+message OwnershipFacts {
+  // The item the request was routed by, in the owner map's form.
+  string item = 1;
+  // The token the member asked holds for the item.
+  uint32 held_generation = 2;
+  uint64 held_epoch = 3;
+  // The owner as the member asked knows it, and its token.
+  string owner_segment = 4;
+  uint32 owner_generation = 5;
+  uint64 owner_epoch = 6;
+  // The owner map's position the answer was read at.
+  uint64 map_position = 7;
+  // The shape the answer was read under.
+  uint64 shape_number = 8;
+}
+
+// REFUSAL_REASON_OUT_OF_SEQUENCE's facts.
+message OutOfSequenceFacts {
+  // The previous_sequence the owner would accept next on the chain.
+  uint64 expected_previous_sequence = 1;
+}
+
+// REFUSAL_REASON_TOO_WIDE's facts. The field refused is named in
+// Refusal.fields.
+message TooWideFacts {
+  // What was asked.
+  uint64 asked = 1;
+  // The budget it is held to.
+  uint64 budget = 2;
+  // The name of the contract constant that sets the budget.
+  string rule = 3;
+}
+
+// REFUSAL_REASON_DATABASE_UNAVAILABLE's and
+// REFUSAL_REASON_NOT_ENOUGH_STANDBYS's facts.
+message DatabaseFacts {
+  // The database that refused.
+  string database = 1;
+  // It is checking a restore, and takes no write until that is done.
+  bool restore_checking = 2;
+}
+
+// REFUSAL_REASON_OUTCOME_NOT_KNOWN's facts.
+message OutcomeNotKnownFacts {
+  // The item the write was for.
+  string item = 1;
+  // The database the writer could not learn the outcome from.
+  string database = 2;
+}
+
+// REFUSAL_REASON_BEFORE_RETENTION's facts.
+message BeforeRetentionFacts {
+  // The earliest watermark the store still holds whole.
+  Watermark earliest_watermark = 1;
+}
+
+// REFUSAL_REASON_KEPT_STATE_CHANGED's facts.
+message KeptStateChangedFacts {
+  // The name's current version.
+  uint64 version = 1;
+}
+
+// REFUSAL_REASON_IDEMPOTENCY_CONFLICT's facts: which differed from the
+// request first recorded under the key.
+message IdempotencyConflictFacts {
+  bool request_differs = 1;
+  bool actor_differs = 2;
+}
+
+// REFUSAL_REASON_SEND_UNRESOLVED's facts: the token the open intent was
+// recorded under, and the restore it predates, if any.
+message SendUnresolvedFacts {
+  uint32 generation = 1;
+  uint64 epoch = 2;
+  string restore_id = 3;
+}
+
+// REFUSAL_REASON_RESTORE_NOT_CHECKED's facts.
+message RestoreNotCheckedFacts {
+  // The stores the restore has not yet checked.
+  repeated string not_checked_stores = 1;
+  // The mismatches not yet acknowledged, by ID.
+  repeated string not_acknowledged_ids = 2;
+}
+
+// REFUSAL_REASON_DELEGATION_REQUIRED's facts.
+message DelegationRequiredFacts {
+  // Where the person connects the client.
+  string connect_url = 1;
+}
+
+// REFUSAL_REASON_DEADLINE_PASSED's facts.
+message DeadlinePassedFacts {
+  // The check that found the deadline passed.
+  DeadlineCheck check = 1;
+}
+
+// The check at which a store found a request's deadline passed.
+enum DeadlineCheck {
+  DEADLINE_CHECK_UNSPECIFIED = 0;
+  // At admission, before the request's handler.
+  DEADLINE_CHECK_ADMISSION = 1;
+  // As the request was taken from the store's lane.
+  DEADLINE_CHECK_DEQUEUE = 2;
+  // While it waited for a database connection.
+  DEADLINE_CHECK_POOL_WAIT = 3;
+  // At a statement's bound, before COMMIT.
+  DEADLINE_CHECK_STATEMENT = 4;
+  // At the last statement before COMMIT.
+  DEADLINE_CHECK_BEFORE_COMMIT = 5;
+  // On the lane's own expiry, while the request was queued.
+  DEADLINE_CHECK_LANE_EXPIRY = 6;
 }
 
 // The typed-operations refusal catalogue (spec/typed-sidecar-operations):
@@ -2703,6 +2869,29 @@ message DeleteKeptStateRequest {
 }
 
 message DeleteKeptStateReply {}
+
+// The names the shard keeps, a page at a time.
+message ListKeptStateRequest {
+  // Only names that start with it; empty lists every name.
+  string prefix = 1;
+  // The previous page's next_cursor; empty for the first page.
+  string cursor = 2;
+}
+
+message ListKeptStateReply {
+  repeated KeptStateEntry entries = 1;
+  // Empty: the last page.
+  string next_cursor = 2;
+}
+
+// One kept name, without its value: ReadKeptState answers the value.
+message KeptStateEntry {
+  string name = 1;
+  uint64 version = 2;
+  // As on ReadKeptStateReply.
+  bool written_before_this_start = 3;
+  bool written_before_a_restore = 4;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The time group

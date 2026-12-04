@@ -1,4 +1,5 @@
 from meridian.v1 import envelope_pb2 as _envelope_pb2
+from meridian.v1 import journal_pb2 as _journal_pb2
 from google.protobuf.internal import containers as _containers
 from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
@@ -247,6 +248,16 @@ class TicketNoteKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     TICKET_NOTE_KIND_ANSWER: _ClassVar[TicketNoteKind]
     TICKET_NOTE_KIND_CHANGE: _ClassVar[TicketNoteKind]
 
+class DeadlineCheck(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    DEADLINE_CHECK_UNSPECIFIED: _ClassVar[DeadlineCheck]
+    DEADLINE_CHECK_ADMISSION: _ClassVar[DeadlineCheck]
+    DEADLINE_CHECK_DEQUEUE: _ClassVar[DeadlineCheck]
+    DEADLINE_CHECK_POOL_WAIT: _ClassVar[DeadlineCheck]
+    DEADLINE_CHECK_STATEMENT: _ClassVar[DeadlineCheck]
+    DEADLINE_CHECK_BEFORE_COMMIT: _ClassVar[DeadlineCheck]
+    DEADLINE_CHECK_LANE_EXPIRY: _ClassVar[DeadlineCheck]
+
 class RefusalReason(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     REFUSAL_REASON_UNSPECIFIED: _ClassVar[RefusalReason]
@@ -472,6 +483,13 @@ TICKET_NOTE_KIND_NOTE: TicketNoteKind
 TICKET_NOTE_KIND_ADVICE: TicketNoteKind
 TICKET_NOTE_KIND_ANSWER: TicketNoteKind
 TICKET_NOTE_KIND_CHANGE: TicketNoteKind
+DEADLINE_CHECK_UNSPECIFIED: DeadlineCheck
+DEADLINE_CHECK_ADMISSION: DeadlineCheck
+DEADLINE_CHECK_DEQUEUE: DeadlineCheck
+DEADLINE_CHECK_POOL_WAIT: DeadlineCheck
+DEADLINE_CHECK_STATEMENT: DeadlineCheck
+DEADLINE_CHECK_BEFORE_COMMIT: DeadlineCheck
+DEADLINE_CHECK_LANE_EXPIRY: DeadlineCheck
 REFUSAL_REASON_UNSPECIFIED: RefusalReason
 REFUSAL_REASON_EXTERNAL_ACCOUNT_NOT_LINKED: RefusalReason
 REFUSAL_REASON_ACTOR_REQUIRED: RefusalReason
@@ -1264,6 +1282,24 @@ class ActClaims(_message.Message):
     assertion_id: str
     def __init__(self, statement_kind: _Optional[_Union[StatementKind, str]] = ..., subject: _Optional[str] = ..., subject_kind: _Optional[_Union[_envelope_pb2.SubjectKind, str]] = ..., owner_subject: _Optional[str] = ..., algorithm_id: _Optional[str] = ..., delegation_id: _Optional[str] = ..., client_name: _Optional[str] = ..., prepared_call_id: _Optional[str] = ..., second_pair: bool = ..., preparer_subject: _Optional[str] = ..., preparer_subject_kind: _Optional[_Union[_envelope_pb2.SubjectKind, str]] = ..., audience_instance_id: _Optional[str] = ..., level: _Optional[_Union[AccessLevel, str]] = ..., operations: _Optional[_Iterable[str]] = ..., account_ids: _Optional[_Iterable[str]] = ..., record_ids: _Optional[_Iterable[str]] = ..., connectivity_instance_ids: _Optional[_Iterable[str]] = ..., demo_connectivity_instance_ids: _Optional[_Iterable[str]] = ..., issued_at_ns: _Optional[int] = ..., expires_at_ns: _Optional[int] = ..., assertion_id: _Optional[str] = ...) -> None: ...
 
+class ScopeStatement(_message.Message):
+    __slots__ = ("statement_kind", "audience_instance_id", "read_scope_digest", "write_scope_digest", "scope_position", "issued_at_ns", "expires_at_ns")
+    STATEMENT_KIND_FIELD_NUMBER: _ClassVar[int]
+    AUDIENCE_INSTANCE_ID_FIELD_NUMBER: _ClassVar[int]
+    READ_SCOPE_DIGEST_FIELD_NUMBER: _ClassVar[int]
+    WRITE_SCOPE_DIGEST_FIELD_NUMBER: _ClassVar[int]
+    SCOPE_POSITION_FIELD_NUMBER: _ClassVar[int]
+    ISSUED_AT_NS_FIELD_NUMBER: _ClassVar[int]
+    EXPIRES_AT_NS_FIELD_NUMBER: _ClassVar[int]
+    statement_kind: StatementKind
+    audience_instance_id: str
+    read_scope_digest: bytes
+    write_scope_digest: bytes
+    scope_position: int
+    issued_at_ns: int
+    expires_at_ns: int
+    def __init__(self, statement_kind: _Optional[_Union[StatementKind, str]] = ..., audience_instance_id: _Optional[str] = ..., read_scope_digest: _Optional[bytes] = ..., write_scope_digest: _Optional[bytes] = ..., scope_position: _Optional[int] = ..., issued_at_ns: _Optional[int] = ..., expires_at_ns: _Optional[int] = ...) -> None: ...
+
 class RoleAccess(_message.Message):
     __slots__ = ("role", "level", "read_positions", "write_positions")
     ROLE_FIELD_NUMBER: _ClassVar[int]
@@ -1505,14 +1541,146 @@ class FiledTicket(_message.Message):
     def __init__(self, ticket_id: _Optional[str] = ..., idempotency_key: _Optional[str] = ..., state: _Optional[_Union[TicketState, str]] = ..., resolution: _Optional[_Union[TicketResolution, str]] = ..., seen_count: _Optional[int] = ..., first_seen_ns: _Optional[int] = ..., last_seen_ns: _Optional[int] = ..., answers: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class Refusal(_message.Message):
-    __slots__ = ("reason", "fields", "retry_after_seconds")
+    __slots__ = ("reason", "fields", "retry_after_seconds", "facts")
     REASON_FIELD_NUMBER: _ClassVar[int]
     FIELDS_FIELD_NUMBER: _ClassVar[int]
     RETRY_AFTER_SECONDS_FIELD_NUMBER: _ClassVar[int]
+    FACTS_FIELD_NUMBER: _ClassVar[int]
     reason: RefusalReason
     fields: _containers.RepeatedScalarFieldContainer[str]
     retry_after_seconds: int
-    def __init__(self, reason: _Optional[_Union[RefusalReason, str]] = ..., fields: _Optional[_Iterable[str]] = ..., retry_after_seconds: _Optional[int] = ...) -> None: ...
+    facts: RefusalFacts
+    def __init__(self, reason: _Optional[_Union[RefusalReason, str]] = ..., fields: _Optional[_Iterable[str]] = ..., retry_after_seconds: _Optional[int] = ..., facts: _Optional[_Union[RefusalFacts, _Mapping]] = ...) -> None: ...
+
+class RefusalFacts(_message.Message):
+    __slots__ = ("ownership", "out_of_sequence", "too_wide", "database", "outcome_not_known", "before_retention", "kept_state_changed", "idempotency_conflict", "send_unresolved", "restore_not_checked", "delegation_required", "deadline_passed")
+    OWNERSHIP_FIELD_NUMBER: _ClassVar[int]
+    OUT_OF_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
+    TOO_WIDE_FIELD_NUMBER: _ClassVar[int]
+    DATABASE_FIELD_NUMBER: _ClassVar[int]
+    OUTCOME_NOT_KNOWN_FIELD_NUMBER: _ClassVar[int]
+    BEFORE_RETENTION_FIELD_NUMBER: _ClassVar[int]
+    KEPT_STATE_CHANGED_FIELD_NUMBER: _ClassVar[int]
+    IDEMPOTENCY_CONFLICT_FIELD_NUMBER: _ClassVar[int]
+    SEND_UNRESOLVED_FIELD_NUMBER: _ClassVar[int]
+    RESTORE_NOT_CHECKED_FIELD_NUMBER: _ClassVar[int]
+    DELEGATION_REQUIRED_FIELD_NUMBER: _ClassVar[int]
+    DEADLINE_PASSED_FIELD_NUMBER: _ClassVar[int]
+    ownership: OwnershipFacts
+    out_of_sequence: OutOfSequenceFacts
+    too_wide: TooWideFacts
+    database: DatabaseFacts
+    outcome_not_known: OutcomeNotKnownFacts
+    before_retention: BeforeRetentionFacts
+    kept_state_changed: KeptStateChangedFacts
+    idempotency_conflict: IdempotencyConflictFacts
+    send_unresolved: SendUnresolvedFacts
+    restore_not_checked: RestoreNotCheckedFacts
+    delegation_required: DelegationRequiredFacts
+    deadline_passed: DeadlinePassedFacts
+    def __init__(self, ownership: _Optional[_Union[OwnershipFacts, _Mapping]] = ..., out_of_sequence: _Optional[_Union[OutOfSequenceFacts, _Mapping]] = ..., too_wide: _Optional[_Union[TooWideFacts, _Mapping]] = ..., database: _Optional[_Union[DatabaseFacts, _Mapping]] = ..., outcome_not_known: _Optional[_Union[OutcomeNotKnownFacts, _Mapping]] = ..., before_retention: _Optional[_Union[BeforeRetentionFacts, _Mapping]] = ..., kept_state_changed: _Optional[_Union[KeptStateChangedFacts, _Mapping]] = ..., idempotency_conflict: _Optional[_Union[IdempotencyConflictFacts, _Mapping]] = ..., send_unresolved: _Optional[_Union[SendUnresolvedFacts, _Mapping]] = ..., restore_not_checked: _Optional[_Union[RestoreNotCheckedFacts, _Mapping]] = ..., delegation_required: _Optional[_Union[DelegationRequiredFacts, _Mapping]] = ..., deadline_passed: _Optional[_Union[DeadlinePassedFacts, _Mapping]] = ...) -> None: ...
+
+class OwnershipFacts(_message.Message):
+    __slots__ = ("item", "held_generation", "held_epoch", "owner_segment", "owner_generation", "owner_epoch", "map_position", "shape_number")
+    ITEM_FIELD_NUMBER: _ClassVar[int]
+    HELD_GENERATION_FIELD_NUMBER: _ClassVar[int]
+    HELD_EPOCH_FIELD_NUMBER: _ClassVar[int]
+    OWNER_SEGMENT_FIELD_NUMBER: _ClassVar[int]
+    OWNER_GENERATION_FIELD_NUMBER: _ClassVar[int]
+    OWNER_EPOCH_FIELD_NUMBER: _ClassVar[int]
+    MAP_POSITION_FIELD_NUMBER: _ClassVar[int]
+    SHAPE_NUMBER_FIELD_NUMBER: _ClassVar[int]
+    item: str
+    held_generation: int
+    held_epoch: int
+    owner_segment: str
+    owner_generation: int
+    owner_epoch: int
+    map_position: int
+    shape_number: int
+    def __init__(self, item: _Optional[str] = ..., held_generation: _Optional[int] = ..., held_epoch: _Optional[int] = ..., owner_segment: _Optional[str] = ..., owner_generation: _Optional[int] = ..., owner_epoch: _Optional[int] = ..., map_position: _Optional[int] = ..., shape_number: _Optional[int] = ...) -> None: ...
+
+class OutOfSequenceFacts(_message.Message):
+    __slots__ = ("expected_previous_sequence",)
+    EXPECTED_PREVIOUS_SEQUENCE_FIELD_NUMBER: _ClassVar[int]
+    expected_previous_sequence: int
+    def __init__(self, expected_previous_sequence: _Optional[int] = ...) -> None: ...
+
+class TooWideFacts(_message.Message):
+    __slots__ = ("asked", "budget", "rule")
+    ASKED_FIELD_NUMBER: _ClassVar[int]
+    BUDGET_FIELD_NUMBER: _ClassVar[int]
+    RULE_FIELD_NUMBER: _ClassVar[int]
+    asked: int
+    budget: int
+    rule: str
+    def __init__(self, asked: _Optional[int] = ..., budget: _Optional[int] = ..., rule: _Optional[str] = ...) -> None: ...
+
+class DatabaseFacts(_message.Message):
+    __slots__ = ("database", "restore_checking")
+    DATABASE_FIELD_NUMBER: _ClassVar[int]
+    RESTORE_CHECKING_FIELD_NUMBER: _ClassVar[int]
+    database: str
+    restore_checking: bool
+    def __init__(self, database: _Optional[str] = ..., restore_checking: bool = ...) -> None: ...
+
+class OutcomeNotKnownFacts(_message.Message):
+    __slots__ = ("item", "database")
+    ITEM_FIELD_NUMBER: _ClassVar[int]
+    DATABASE_FIELD_NUMBER: _ClassVar[int]
+    item: str
+    database: str
+    def __init__(self, item: _Optional[str] = ..., database: _Optional[str] = ...) -> None: ...
+
+class BeforeRetentionFacts(_message.Message):
+    __slots__ = ("earliest_watermark",)
+    EARLIEST_WATERMARK_FIELD_NUMBER: _ClassVar[int]
+    earliest_watermark: _journal_pb2.Watermark
+    def __init__(self, earliest_watermark: _Optional[_Union[_journal_pb2.Watermark, _Mapping]] = ...) -> None: ...
+
+class KeptStateChangedFacts(_message.Message):
+    __slots__ = ("version",)
+    VERSION_FIELD_NUMBER: _ClassVar[int]
+    version: int
+    def __init__(self, version: _Optional[int] = ...) -> None: ...
+
+class IdempotencyConflictFacts(_message.Message):
+    __slots__ = ("request_differs", "actor_differs")
+    REQUEST_DIFFERS_FIELD_NUMBER: _ClassVar[int]
+    ACTOR_DIFFERS_FIELD_NUMBER: _ClassVar[int]
+    request_differs: bool
+    actor_differs: bool
+    def __init__(self, request_differs: bool = ..., actor_differs: bool = ...) -> None: ...
+
+class SendUnresolvedFacts(_message.Message):
+    __slots__ = ("generation", "epoch", "restore_id")
+    GENERATION_FIELD_NUMBER: _ClassVar[int]
+    EPOCH_FIELD_NUMBER: _ClassVar[int]
+    RESTORE_ID_FIELD_NUMBER: _ClassVar[int]
+    generation: int
+    epoch: int
+    restore_id: str
+    def __init__(self, generation: _Optional[int] = ..., epoch: _Optional[int] = ..., restore_id: _Optional[str] = ...) -> None: ...
+
+class RestoreNotCheckedFacts(_message.Message):
+    __slots__ = ("not_checked_stores", "not_acknowledged_ids")
+    NOT_CHECKED_STORES_FIELD_NUMBER: _ClassVar[int]
+    NOT_ACKNOWLEDGED_IDS_FIELD_NUMBER: _ClassVar[int]
+    not_checked_stores: _containers.RepeatedScalarFieldContainer[str]
+    not_acknowledged_ids: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, not_checked_stores: _Optional[_Iterable[str]] = ..., not_acknowledged_ids: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class DelegationRequiredFacts(_message.Message):
+    __slots__ = ("connect_url",)
+    CONNECT_URL_FIELD_NUMBER: _ClassVar[int]
+    connect_url: str
+    def __init__(self, connect_url: _Optional[str] = ...) -> None: ...
+
+class DeadlinePassedFacts(_message.Message):
+    __slots__ = ("check",)
+    CHECK_FIELD_NUMBER: _ClassVar[int]
+    check: DeadlineCheck
+    def __init__(self, check: _Optional[_Union[DeadlineCheck, str]] = ...) -> None: ...
 
 class ReadPreparedCallRequest(_message.Message):
     __slots__ = ("prepared_call_id",)
@@ -1641,6 +1809,34 @@ class DeleteKeptStateRequest(_message.Message):
 class DeleteKeptStateReply(_message.Message):
     __slots__ = ()
     def __init__(self) -> None: ...
+
+class ListKeptStateRequest(_message.Message):
+    __slots__ = ("prefix", "cursor")
+    PREFIX_FIELD_NUMBER: _ClassVar[int]
+    CURSOR_FIELD_NUMBER: _ClassVar[int]
+    prefix: str
+    cursor: str
+    def __init__(self, prefix: _Optional[str] = ..., cursor: _Optional[str] = ...) -> None: ...
+
+class ListKeptStateReply(_message.Message):
+    __slots__ = ("entries", "next_cursor")
+    ENTRIES_FIELD_NUMBER: _ClassVar[int]
+    NEXT_CURSOR_FIELD_NUMBER: _ClassVar[int]
+    entries: _containers.RepeatedCompositeFieldContainer[KeptStateEntry]
+    next_cursor: str
+    def __init__(self, entries: _Optional[_Iterable[_Union[KeptStateEntry, _Mapping]]] = ..., next_cursor: _Optional[str] = ...) -> None: ...
+
+class KeptStateEntry(_message.Message):
+    __slots__ = ("name", "version", "written_before_this_start", "written_before_a_restore")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    VERSION_FIELD_NUMBER: _ClassVar[int]
+    WRITTEN_BEFORE_THIS_START_FIELD_NUMBER: _ClassVar[int]
+    WRITTEN_BEFORE_A_RESTORE_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    version: int
+    written_before_this_start: bool
+    written_before_a_restore: bool
+    def __init__(self, name: _Optional[str] = ..., version: _Optional[int] = ..., written_before_this_start: bool = ..., written_before_a_restore: bool = ...) -> None: ...
 
 class NowRequest(_message.Message):
     __slots__ = ()

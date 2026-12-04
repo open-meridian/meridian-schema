@@ -210,14 +210,16 @@ message MessageMeta {
   uint64 previous_sequence = 27;
 
   // Stamped by the sidecar on a command sent for a person, never set by a
-  // plugin: the act assertion's bytes, as the dashboard sent
-  // them beside the page assertion, so a store believes the act's fields
-  // only against the dashboard's signature.
+  // plugin: the act assertion's bytes, a serialised CallerAssertion
+  // carrying ActClaims, as the dashboard sent them beside the page
+  // assertion, so a store believes the act's fields only against the
+  // dashboard's signature.
   bytes acting_for_assertion = 28;
 
   // Stamped by the sidecar beside account_scope, never set by a plugin: the
-  // scope statement's bytes, as the conductor signed them, so a store
-  // believes the scope only against that signature.
+  // scope statement's bytes, a serialised CallerAssertion carrying a
+  // ScopeStatement, as the conductor signed them, so a store believes the
+  // scope only against that signature.
   bytes scope_statement = 29;
 }
 
@@ -226,6 +228,8 @@ message MessageMeta {
 message RoutedToken {
   uint32 generation = 1;
   uint64 epoch = 2;
+  // The item, in the owner map's form (P0, control, <dataset>/<lo>-<hi>).
+  string item = 3;
 }
 
 // The kind of user a subject is (contract v21): in the claims, whom the

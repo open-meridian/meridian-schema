@@ -247,25 +247,30 @@ pub struct MessageMeta {
     #[prost(uint64, tag = "27")]
     pub previous_sequence: u64,
     /// Stamped by the sidecar on a command sent for a person, never set by a
-    /// plugin: the act assertion's bytes, as the dashboard sent
-    /// them beside the page assertion, so a store believes the act's fields
-    /// only against the dashboard's signature.
+    /// plugin: the act assertion's bytes, a serialised CallerAssertion
+    /// carrying ActClaims, as the dashboard sent them beside the page
+    /// assertion, so a store believes the act's fields only against the
+    /// dashboard's signature.
     #[prost(bytes = "vec", tag = "28")]
     pub acting_for_assertion: ::prost::alloc::vec::Vec<u8>,
     /// Stamped by the sidecar beside account_scope, never set by a plugin: the
-    /// scope statement's bytes, as the conductor signed them, so a store
-    /// believes the scope only against that signature.
+    /// scope statement's bytes, a serialised CallerAssertion carrying a
+    /// ScopeStatement, as the conductor signed them, so a store believes the
+    /// scope only against that signature.
     #[prost(bytes = "vec", tag = "29")]
     pub scope_statement: ::prost::alloc::vec::Vec<u8>,
 }
 /// One item's token as the asker's owner map held it. Both halves 0 is no
 /// token.
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RoutedToken {
     #[prost(uint32, tag = "1")]
     pub generation: u32,
     #[prost(uint64, tag = "2")]
     pub epoch: u64,
+    /// The item, in the owner map's form (P0, control, <dataset>/<lo>-<hi>).
+    #[prost(string, tag = "3")]
+    pub item: ::prost::alloc::string::String,
 }
 /// The kind of user a subject is (contract v21): in the claims, whom the
 /// dashboard vouched for; on the envelope, whom a command was sent for.
@@ -1470,11 +1475,12 @@ pub struct SettingValue {
 /// person.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CallerAssertion {
-    /// A serialised CallerClaims.
+    /// A serialised CallerClaims, ActClaims or ScopeStatement.
     #[prost(bytes = "vec", tag = "1")]
     pub claims: ::prost::alloc::vec::Vec<u8>,
-    /// Ed25519 over `claims`, by the dashboard's own key -- never the
-    /// deployment's, which only the conductor holds.
+    /// Ed25519 over `claims`, by the dashboard's own key, or for a scope
+    /// statement the conductor's statement key -- never the deployment's,
+    /// which only the conductor holds.
     #[prost(bytes = "vec", tag = "2")]
     pub signature: ::prost::alloc::vec::Vec<u8>,
     /// Which dashboard key signed, so the key can be rotated.
@@ -1721,6 +1727,32 @@ pub struct ActClaims {
     pub expires_at_ns: i64,
     #[prost(string, tag = "21")]
     pub assertion_id: ::prost::alloc::string::String,
+}
+/// A scope statement: the conductor's statement of the accounts a plugin
+/// instance may read and write, carried serialised in a CallerAssertion
+/// signed by the conductor's statement key. The sidecar stamps its bytes on
+/// the envelope as MessageMeta.scope_statement.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ScopeStatement {
+    /// STATEMENT_KIND_SCOPE, the first signed field.
+    #[prost(enumeration = "StatementKind", tag = "1")]
+    pub statement_kind: i32,
+    /// The plugin instance; a store requires it to be the sender.
+    #[prost(string, tag = "2")]
+    pub audience_instance_id: ::prost::alloc::string::String,
+    /// A digest of the read set and of the write set, each 32 raw bytes.
+    #[prost(bytes = "vec", tag = "3")]
+    pub read_scope_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "4")]
+    pub write_scope_digest: ::prost::alloc::vec::Vec<u8>,
+    /// Moves on any change to the instance's access. Data only: nothing
+    /// compares it.
+    #[prost(uint64, tag = "5")]
+    pub scope_position: u64,
+    #[prost(int64, tag = "6")]
+    pub issued_at_ns: i64,
+    #[prost(int64, tag = "7")]
+    pub expires_at_ns: i64,
 }
 /// A level on one role of a plugin, and the accounts it reaches there
 /// (contract v15; decisions/033): in the claims, the person's within the
@@ -2122,6 +2154,180 @@ pub struct Refusal {
     /// retry_after_seconds is; never a wait the sidecar does for the plugin.
     #[prost(uint32, tag = "3")]
     pub retry_after_seconds: u32,
+    /// What the refusal found, for a plugin to act on without reading the
+    /// words; unset where its reason carries none. A refusal with no reason
+    /// may carry ownership facts.
+    #[prost(message, optional, tag = "4")]
+    pub facts: ::core::option::Option<RefusalFacts>,
+}
+/// A refusal's facts: one group, chosen by the reason.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RefusalFacts {
+    #[prost(
+        oneof = "refusal_facts::Kind",
+        tags = "1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13"
+    )]
+    pub kind: ::core::option::Option<refusal_facts::Kind>,
+}
+/// Nested message and enum types in `RefusalFacts`.
+pub mod refusal_facts {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Kind {
+        #[prost(message, tag = "1")]
+        Ownership(super::OwnershipFacts),
+        #[prost(message, tag = "2")]
+        OutOfSequence(super::OutOfSequenceFacts),
+        #[prost(message, tag = "3")]
+        TooWide(super::TooWideFacts),
+        #[prost(message, tag = "4")]
+        Database(super::DatabaseFacts),
+        #[prost(message, tag = "5")]
+        OutcomeNotKnown(super::OutcomeNotKnownFacts),
+        #[prost(message, tag = "6")]
+        BeforeRetention(super::BeforeRetentionFacts),
+        #[prost(message, tag = "7")]
+        KeptStateChanged(super::KeptStateChangedFacts),
+        #[prost(message, tag = "8")]
+        IdempotencyConflict(super::IdempotencyConflictFacts),
+        /// 9 is left for trading_instruction (TradingInstructionFacts), written
+        /// once the trading instruction's value, target and setter-level enums
+        /// move into meridian-schema.
+        #[prost(message, tag = "10")]
+        SendUnresolved(super::SendUnresolvedFacts),
+        #[prost(message, tag = "11")]
+        RestoreNotChecked(super::RestoreNotCheckedFacts),
+        #[prost(message, tag = "12")]
+        DelegationRequired(super::DelegationRequiredFacts),
+        #[prost(message, tag = "13")]
+        DeadlinePassed(super::DeadlinePassedFacts),
+    }
+}
+/// REFUSAL_REASON_NOT_THE_OWNER's facts, and an owner's refusal of a writer
+/// it has fenced. Both halves of a token 0 is no token; an empty
+/// owner_segment is an owner not known.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct OwnershipFacts {
+    /// The item the request was routed by, in the owner map's form.
+    #[prost(string, tag = "1")]
+    pub item: ::prost::alloc::string::String,
+    /// The token the member asked holds for the item.
+    #[prost(uint32, tag = "2")]
+    pub held_generation: u32,
+    #[prost(uint64, tag = "3")]
+    pub held_epoch: u64,
+    /// The owner as the member asked knows it, and its token.
+    #[prost(string, tag = "4")]
+    pub owner_segment: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "5")]
+    pub owner_generation: u32,
+    #[prost(uint64, tag = "6")]
+    pub owner_epoch: u64,
+    /// The owner map's position the answer was read at.
+    #[prost(uint64, tag = "7")]
+    pub map_position: u64,
+    /// The shape the answer was read under.
+    #[prost(uint64, tag = "8")]
+    pub shape_number: u64,
+}
+/// REFUSAL_REASON_OUT_OF_SEQUENCE's facts.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct OutOfSequenceFacts {
+    /// The previous_sequence the owner would accept next on the chain.
+    #[prost(uint64, tag = "1")]
+    pub expected_previous_sequence: u64,
+}
+/// REFUSAL_REASON_TOO_WIDE's facts. The field refused is named in
+/// Refusal.fields.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TooWideFacts {
+    /// What was asked.
+    #[prost(uint64, tag = "1")]
+    pub asked: u64,
+    /// The budget it is held to.
+    #[prost(uint64, tag = "2")]
+    pub budget: u64,
+    /// The name of the contract constant that sets the budget.
+    #[prost(string, tag = "3")]
+    pub rule: ::prost::alloc::string::String,
+}
+/// REFUSAL_REASON_DATABASE_UNAVAILABLE's and
+/// REFUSAL_REASON_NOT_ENOUGH_STANDBYS's facts.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DatabaseFacts {
+    /// The database that refused.
+    #[prost(string, tag = "1")]
+    pub database: ::prost::alloc::string::String,
+    /// It is checking a restore, and takes no write until that is done.
+    #[prost(bool, tag = "2")]
+    pub restore_checking: bool,
+}
+/// REFUSAL_REASON_OUTCOME_NOT_KNOWN's facts.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct OutcomeNotKnownFacts {
+    /// The item the write was for.
+    #[prost(string, tag = "1")]
+    pub item: ::prost::alloc::string::String,
+    /// The database the writer could not learn the outcome from.
+    #[prost(string, tag = "2")]
+    pub database: ::prost::alloc::string::String,
+}
+/// REFUSAL_REASON_BEFORE_RETENTION's facts.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BeforeRetentionFacts {
+    /// The earliest watermark the store still holds whole.
+    #[prost(message, optional, tag = "1")]
+    pub earliest_watermark: ::core::option::Option<Watermark>,
+}
+/// REFUSAL_REASON_KEPT_STATE_CHANGED's facts.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct KeptStateChangedFacts {
+    /// The name's current version.
+    #[prost(uint64, tag = "1")]
+    pub version: u64,
+}
+/// REFUSAL_REASON_IDEMPOTENCY_CONFLICT's facts: which differed from the
+/// request first recorded under the key.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct IdempotencyConflictFacts {
+    #[prost(bool, tag = "1")]
+    pub request_differs: bool,
+    #[prost(bool, tag = "2")]
+    pub actor_differs: bool,
+}
+/// REFUSAL_REASON_SEND_UNRESOLVED's facts: the token the open intent was
+/// recorded under, and the restore it predates, if any.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SendUnresolvedFacts {
+    #[prost(uint32, tag = "1")]
+    pub generation: u32,
+    #[prost(uint64, tag = "2")]
+    pub epoch: u64,
+    #[prost(string, tag = "3")]
+    pub restore_id: ::prost::alloc::string::String,
+}
+/// REFUSAL_REASON_RESTORE_NOT_CHECKED's facts.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RestoreNotCheckedFacts {
+    /// The stores the restore has not yet checked.
+    #[prost(string, repeated, tag = "1")]
+    pub not_checked_stores: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// The mismatches not yet acknowledged, by ID.
+    #[prost(string, repeated, tag = "2")]
+    pub not_acknowledged_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// REFUSAL_REASON_DELEGATION_REQUIRED's facts.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DelegationRequiredFacts {
+    /// Where the person connects the client.
+    #[prost(string, tag = "1")]
+    pub connect_url: ::prost::alloc::string::String,
+}
+/// REFUSAL_REASON_DEADLINE_PASSED's facts.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct DeadlinePassedFacts {
+    /// The check that found the deadline passed.
+    #[prost(enumeration = "DeadlineCheck", tag = "1")]
+    pub check: i32,
 }
 /// The person is the assertion's, the instance the envelope's: neither is a
 /// field.
@@ -2311,6 +2517,37 @@ pub struct DeleteKeptStateRequest {
 }
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct DeleteKeptStateReply {}
+/// The names the shard keeps, a page at a time.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListKeptStateRequest {
+    /// Only names that start with it; empty lists every name.
+    #[prost(string, tag = "1")]
+    pub prefix: ::prost::alloc::string::String,
+    /// The previous page's next_cursor; empty for the first page.
+    #[prost(string, tag = "2")]
+    pub cursor: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListKeptStateReply {
+    #[prost(message, repeated, tag = "1")]
+    pub entries: ::prost::alloc::vec::Vec<KeptStateEntry>,
+    /// Empty: the last page.
+    #[prost(string, tag = "2")]
+    pub next_cursor: ::prost::alloc::string::String,
+}
+/// One kept name, without its value: ReadKeptState answers the value.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct KeptStateEntry {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub version: u64,
+    /// As on ReadKeptStateReply.
+    #[prost(bool, tag = "3")]
+    pub written_before_this_start: bool,
+    #[prost(bool, tag = "4")]
+    pub written_before_a_restore: bool,
+}
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct NowRequest {}
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
@@ -3556,6 +3793,54 @@ impl TicketNoteKind {
         }
     }
 }
+/// The check at which a store found a request's deadline passed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum DeadlineCheck {
+    Unspecified = 0,
+    /// At admission, before the request's handler.
+    Admission = 1,
+    /// As the request was taken from the store's lane.
+    Dequeue = 2,
+    /// While it waited for a database connection.
+    PoolWait = 3,
+    /// At a statement's bound, before COMMIT.
+    Statement = 4,
+    /// At the last statement before COMMIT.
+    BeforeCommit = 5,
+    /// On the lane's own expiry, while the request was queued.
+    LaneExpiry = 6,
+}
+impl DeadlineCheck {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "DEADLINE_CHECK_UNSPECIFIED",
+            Self::Admission => "DEADLINE_CHECK_ADMISSION",
+            Self::Dequeue => "DEADLINE_CHECK_DEQUEUE",
+            Self::PoolWait => "DEADLINE_CHECK_POOL_WAIT",
+            Self::Statement => "DEADLINE_CHECK_STATEMENT",
+            Self::BeforeCommit => "DEADLINE_CHECK_BEFORE_COMMIT",
+            Self::LaneExpiry => "DEADLINE_CHECK_LANE_EXPIRY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "DEADLINE_CHECK_UNSPECIFIED" => Some(Self::Unspecified),
+            "DEADLINE_CHECK_ADMISSION" => Some(Self::Admission),
+            "DEADLINE_CHECK_DEQUEUE" => Some(Self::Dequeue),
+            "DEADLINE_CHECK_POOL_WAIT" => Some(Self::PoolWait),
+            "DEADLINE_CHECK_STATEMENT" => Some(Self::Statement),
+            "DEADLINE_CHECK_BEFORE_COMMIT" => Some(Self::BeforeCommit),
+            "DEADLINE_CHECK_LANE_EXPIRY" => Some(Self::LaneExpiry),
+            _ => None,
+        }
+    }
+}
 /// The typed-operations refusal catalogue (spec/typed-sidecar-operations):
 /// each reason, and the status it is sent beside.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -4534,6 +4819,30 @@ pub mod sidecar_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn list_kept_state(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListKeptStateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListKeptStateReply>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.v1.SidecarService/ListKeptState",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("meridian.v1.SidecarService", "ListKeptState"));
+            self.inner.unary(req, path, codec).await
+        }
         /// The time group: the time as the sidecar's clock reads it,
         /// the recorded one in replay.
         pub async fn now(
@@ -4737,6 +5046,13 @@ pub mod sidecar_service_server {
             request: tonic::Request<super::DeleteKeptStateRequest>,
         ) -> std::result::Result<
             tonic::Response<super::DeleteKeptStateReply>,
+            tonic::Status,
+        >;
+        async fn list_kept_state(
+            &self,
+            request: tonic::Request<super::ListKeptStateRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListKeptStateReply>,
             tonic::Status,
         >;
         /// The time group: the time as the sidecar's clock reads it,
@@ -5504,6 +5820,52 @@ pub mod sidecar_service_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = DeleteKeptStateSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/meridian.v1.SidecarService/ListKeptState" => {
+                    #[allow(non_camel_case_types)]
+                    struct ListKeptStateSvc<T: SidecarService>(pub Arc<T>);
+                    impl<
+                        T: SidecarService,
+                    > tonic::server::UnaryService<super::ListKeptStateRequest>
+                    for ListKeptStateSvc<T> {
+                        type Response = super::ListKeptStateReply;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::ListKeptStateRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as SidecarService>::list_kept_state(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = ListKeptStateSvc(inner);
                         let codec = tonic::codec::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(

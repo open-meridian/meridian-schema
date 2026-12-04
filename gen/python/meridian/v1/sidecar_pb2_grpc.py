@@ -109,6 +109,11 @@ class SidecarServiceStub(object):
                 request_serializer=meridian_dot_v1_dot_sidecar__pb2.DeleteKeptStateRequest.SerializeToString,
                 response_deserializer=meridian_dot_v1_dot_sidecar__pb2.DeleteKeptStateReply.FromString,
                 _registered_method=True)
+        self.ListKeptState = channel.unary_unary(
+                '/meridian.v1.SidecarService/ListKeptState',
+                request_serializer=meridian_dot_v1_dot_sidecar__pb2.ListKeptStateRequest.SerializeToString,
+                response_deserializer=meridian_dot_v1_dot_sidecar__pb2.ListKeptStateReply.FromString,
+                _registered_method=True)
         self.Now = channel.unary_unary(
                 '/meridian.v1.SidecarService/Now',
                 request_serializer=meridian_dot_v1_dot_sidecar__pb2.NowRequest.SerializeToString,
@@ -250,6 +255,12 @@ class SidecarServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ListKeptState(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def Now(self, request, context):
         """The time group: the time as the sidecar's clock reads it,
         the recorded one in replay.
@@ -344,6 +355,11 @@ def add_SidecarServiceServicer_to_server(servicer, server):
                     servicer.DeleteKeptState,
                     request_deserializer=meridian_dot_v1_dot_sidecar__pb2.DeleteKeptStateRequest.FromString,
                     response_serializer=meridian_dot_v1_dot_sidecar__pb2.DeleteKeptStateReply.SerializeToString,
+            ),
+            'ListKeptState': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListKeptState,
+                    request_deserializer=meridian_dot_v1_dot_sidecar__pb2.ListKeptStateRequest.FromString,
+                    response_serializer=meridian_dot_v1_dot_sidecar__pb2.ListKeptStateReply.SerializeToString,
             ),
             'Now': grpc.unary_unary_rpc_method_handler(
                     servicer.Now,
@@ -761,6 +777,33 @@ class SidecarService(object):
             '/meridian.v1.SidecarService/DeleteKeptState',
             meridian_dot_v1_dot_sidecar__pb2.DeleteKeptStateRequest.SerializeToString,
             meridian_dot_v1_dot_sidecar__pb2.DeleteKeptStateReply.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListKeptState(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/meridian.v1.SidecarService/ListKeptState',
+            meridian_dot_v1_dot_sidecar__pb2.ListKeptStateRequest.SerializeToString,
+            meridian_dot_v1_dot_sidecar__pb2.ListKeptStateReply.FromString,
             options,
             channel_credentials,
             insecure,
