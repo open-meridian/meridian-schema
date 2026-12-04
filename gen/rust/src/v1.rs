@@ -545,7 +545,8 @@ pub struct PluginDeclaration {
     /// the vendor's terms are the deployment's to keep.
     #[prost(uint32, tag = "13")]
     pub most_shards: u32,
-    /// Set where the version declares an agent: the deployment registers a client named for each instance launched from it.
+    /// Set where the version declares an agent: the deployment registers a
+    /// client named for each instance launched from it.
     #[prost(message, optional, tag = "14")]
     pub agent: ::core::option::Option<AgentDeclaration>,
     /// The outside hosts it calls, each with its ports. Unset or empty: it
@@ -1655,8 +1656,9 @@ pub struct CallerClaims {
     pub demo_connectivity_instance_ids: ::prost::alloc::vec::Vec<
         ::prost::alloc::string::String,
     >,
-    /// The kind of statement these claims are: a page assertion's. Unset is read as a page's. A verifier refuses a statement
-    /// whose kind is not the one the field carrying it asks for.
+    /// The kind of statement these claims are: a page assertion's. Unset is
+    /// read as a page's. A verifier refuses a statement whose kind is not the
+    /// one the field carrying it asks for.
     #[prost(enumeration = "StatementKind", tag = "24")]
     pub statement_kind: i32,
 }
@@ -2189,9 +2191,6 @@ pub mod refusal_facts {
         KeptStateChanged(super::KeptStateChangedFacts),
         #[prost(message, tag = "8")]
         IdempotencyConflict(super::IdempotencyConflictFacts),
-        /// 9 is left for trading_instruction (TradingInstructionFacts), written
-        /// once the trading instruction's value, target and setter-level enums
-        /// move into meridian-schema.
         #[prost(message, tag = "10")]
         SendUnresolved(super::SendUnresolvedFacts),
         #[prost(message, tag = "11")]
@@ -2568,8 +2567,9 @@ pub struct IssueAgentTokenRequest {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct IssueAgentTokenReply {
-    /// The bearer access token for the deployment's `/mcp`. Held in memory
-    /// only; never logged, stored, or put where a model reads.
+    /// The bearer access token for the deployment's `/mcp`. The plugin holds
+    /// it in memory only: it never logs it, stores it, or puts it where a
+    /// model reads.
     #[prost(string, tag = "1")]
     pub access_token: ::prost::alloc::string::String,
     /// Seconds from the dashboard's answer until it lapses.

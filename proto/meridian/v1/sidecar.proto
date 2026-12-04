@@ -351,7 +351,8 @@ message PluginDeclaration {
   // the vendor's terms are the deployment's to keep.
   uint32 most_shards = 13;
 
-  // Set where the version declares an agent: the deployment registers a client named for each instance launched from it.
+  // Set where the version declares an agent: the deployment registers a
+  // client named for each instance launched from it.
   AgentDeclaration agent = 14;
 
   // The outside hosts it calls, each with its ports. Unset or empty: it
@@ -1701,8 +1702,9 @@ message CallerClaims {
   // it. Empty for any other plugin, and where none is demo.
   repeated string demo_connectivity_instance_ids = 23;
 
-  // The kind of statement these claims are: a page assertion's. Unset is read as a page's. A verifier refuses a statement
-  // whose kind is not the one the field carrying it asks for.
+  // The kind of statement these claims are: a page assertion's. Unset is
+  // read as a page's. A verifier refuses a statement whose kind is not the
+  // one the field carrying it asks for.
   StatementKind statement_kind = 24;
 }
 
@@ -2229,9 +2231,9 @@ message RefusalFacts {
     BeforeRetentionFacts before_retention = 6;
     KeptStateChangedFacts kept_state_changed = 7;
     IdempotencyConflictFacts idempotency_conflict = 8;
-    // 9 is left for trading_instruction (TradingInstructionFacts), written
-    // once the trading instruction's value, target and setter-level enums
-    // move into meridian-schema.
+
+    // 9 is not used.
+
     SendUnresolvedFacts send_unresolved = 10;
     RestoreNotCheckedFacts restore_not_checked = 11;
     DelegationRequiredFacts delegation_required = 12;
@@ -2926,8 +2928,9 @@ message IssueAgentTokenRequest {
 }
 
 message IssueAgentTokenReply {
-  // The bearer access token for the deployment's `/mcp`. Held in memory
-  // only; never logged, stored, or put where a model reads.
+  // The bearer access token for the deployment's `/mcp`. The plugin holds
+  // it in memory only: it never logs it, stores it, or puts it where a
+  // model reads.
   string access_token = 1;
   // Seconds from the dashboard's answer until it lapses.
   uint32 expires_in_seconds = 2;
