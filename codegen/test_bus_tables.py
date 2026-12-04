@@ -104,6 +104,11 @@ def self_test(contract: pathlib.Path, boundaries: pathlib.Path) -> int:
              "are both on platform.store.command.record-trade"),
         "a routing key outside the grammar":
             (lambda b: b.requests[0].update(routing_key="account-id"), "routing_key 'account-id'"),
+        "a sender's instance in another case":
+            (lambda b: b.requests[1].update(routing_key="one-item:sender-Instance"),
+             "routing_key 'one-item:sender-Instance'"),
+        "a sender's instance with no one-item":
+            (lambda b: b.requests[1].update(routing_key="sender-instance"), "routing_key 'sender-instance'"),
         "a routing key naming another partition":
             (lambda b: b.requests[2].update(routing_key="partition:data"), "routing_key 'partition:data'"),
         "an owner form outside the grammar":
@@ -115,6 +120,15 @@ def self_test(contract: pathlib.Path, boundaries: pathlib.Path) -> int:
         "an event directed to a name not a role":
             (lambda b: b.directed[0].update(role="store"), "directed to store, not a role"),
     }
+    # A request routed by the item its sender's instance names, which no
+    # field of the request carries, is accepted and keeps its word.
+    try:
+        routed = tables(changed(lambda b: b.requests[1].update(routing_key="one-item:sender-instance")))
+        if {row[0]: row[3] for row in routed.requests}.get("ReadTrades") != "one-item:sender-instance":
+            failures.append("a request routed one-item:sender-instance does not keep its routing")
+    except Refused as refused:
+        failures.append(f"a request routed one-item:sender-instance is refused: {refused}")
+
     for label, (edit, words) in refusals.items():
         try:
             tables(changed(edit))

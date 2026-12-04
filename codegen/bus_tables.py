@@ -23,8 +23,9 @@ contents and never on their order.
 
 It refuses rather than guessing: a request whose topic is not found, a
 topic that is no topics.json request row, two requests on one topic, a
-routing key outside the grammar (one-item:<field>, several-items,
-every-owner, none, partition:control, account:~control), an owner form
+routing key outside the grammar (one-item:<field>,
+one-item:sender-instance, several-items, every-owner, none,
+partition:control, account:~control), an owner form
 other than g<n>, r<n> and any, a request no one sends or sent by a name
 neither `instance` nor a component, and an event directed to a name that
 is not a role.
@@ -53,7 +54,9 @@ REQUEST_FORM = "request"
 REQUEST_KINDS = ("command", "query")
 # A plugin instance, sending through its sidecar.
 INSTANCE = "instance"
-ROUTING_KEY = re.compile(r"\A(one-item:[a-z][a-z0-9_]*|several-items|every-owner|none"
+# one-item:sender-instance: the one item the sending instance's identifier
+# names, which no field of the request carries.
+ROUTING_KEY = re.compile(r"\A(one-item:[a-z][a-z0-9_]*|one-item:sender-instance|several-items|every-owner|none"
                          r"|partition:control|account:~control)\Z")
 OWNER_FORMS = ("g<n>", "r<n>", "any")
 
@@ -170,8 +173,9 @@ def render(t: Tables) -> str:
            "    pub topic: &'static str,",
            "    /// The queue group its topic is served by, if any.",
            "    pub queue_group: Option<&'static str>,",
-           "    /// What its owner is found by: `one-item:<field>`, `several-items`,",
-           "    /// `every-owner`, `none`, `partition:control` or `account:~control`.",
+           "    /// What its owner is found by: `one-item:<field>`,",
+           "    /// `one-item:sender-instance`, `several-items`, `every-owner`, `none`,",
+           "    /// `partition:control` or `account:~control`.",
            "    pub routing_key: &'static str,",
            "    /// Who answers it: `g<n>`, group n's writer; `r<n>`, any member serving",
            "    /// reads from group n's database; `any`, any member.",
