@@ -277,8 +277,8 @@ pub struct RoutedToken {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum SubjectKind {
-    /// A person, or nobody where the subject is empty: every subject before
-    /// v21.
+    /// Nobody: the subject is empty. A record written before contract 31 that
+    /// names a subject with this kind names a person.
     Unspecified = 0,
     /// A service account, a user of the deployment that is not a person
     /// (W6.32): the subject is its `SA-` ID, and its owner is named beside it.
@@ -2052,7 +2052,7 @@ pub struct TicketSubject {
     pub kind: ::prost::alloc::string::String,
     /// The plugin instance, when the kind is `plugin`.
     #[prost(string, tag = "2")]
-    pub instance: ::prost::alloc::string::String,
+    pub instance_id: ::prost::alloc::string::String,
     /// That plugin's version at filing, set by the deployment, never the filer.
     #[prost(string, tag = "3")]
     pub version: ::prost::alloc::string::String,
@@ -2089,7 +2089,7 @@ pub struct FileTicketReply {
 /// ticket this plugin filed since the cursor (from the first when it is empty).
 /// Answered for the instance the envelope names and no other.
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReadFiledTicketsRequest {
+pub struct ListFiledTicketsRequest {
     #[prost(string, repeated, tag = "1")]
     pub ticket_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(string, repeated, tag = "2")]
@@ -2098,7 +2098,7 @@ pub struct ReadFiledTicketsRequest {
     pub cursor: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReadFiledTicketsReply {
+pub struct ListFiledTicketsReply {
     #[prost(message, repeated, tag = "1")]
     pub tickets: ::prost::alloc::vec::Vec<FiledTicket>,
     /// Where the next read starts; empty when there is nothing further.
@@ -2327,6 +2327,27 @@ pub struct DeadlinePassedFacts {
     /// The check that found the deadline passed.
     #[prost(enumeration = "DeadlineCheck", tag = "1")]
     pub check: i32,
+}
+/// What a trading instruction names: a deployment admin's an account, All
+/// accounts, a plugin, a person, a service account or a user group; a plugin
+/// admin's their plugin, or a person, service account or account within it,
+/// naming the plugin beside it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TradingInstructionTarget {
+    #[prost(bool, tag = "1")]
+    pub all_accounts: bool,
+    #[prost(string, tag = "2")]
+    pub account_id: ::prost::alloc::string::String,
+    /// A plugin, by its instance.
+    #[prost(string, tag = "3")]
+    pub instance_id: ::prost::alloc::string::String,
+    /// A person, by the deployment-local subject.
+    #[prost(string, tag = "4")]
+    pub subject: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub service_account_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub user_group_id: ::prost::alloc::string::String,
 }
 /// The person is the assertion's, the instance the envelope's: neither is a
 /// field.
@@ -3841,6 +3862,75 @@ impl DeadlineCheck {
         }
     }
 }
+/// A trading instruction's value (W11.15): a convention each plugin honours;
+/// the book refuses and cancels nothing for any. The most restrictive in
+/// force governs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum TradingInstructionValue {
+    Unspecified = 0,
+    Active = 1,
+    /// No new orders.
+    Pause = 2,
+    /// No new orders, and working orders cancelled; a connectivity plugin
+    /// cancels at its venue at once (W11.9).
+    Stop = 3,
+}
+impl TradingInstructionValue {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "TRADING_INSTRUCTION_VALUE_UNSPECIFIED",
+            Self::Active => "TRADING_INSTRUCTION_VALUE_ACTIVE",
+            Self::Pause => "TRADING_INSTRUCTION_VALUE_PAUSE",
+            Self::Stop => "TRADING_INSTRUCTION_VALUE_STOP",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "TRADING_INSTRUCTION_VALUE_UNSPECIFIED" => Some(Self::Unspecified),
+            "TRADING_INSTRUCTION_VALUE_ACTIVE" => Some(Self::Active),
+            "TRADING_INSTRUCTION_VALUE_PAUSE" => Some(Self::Pause),
+            "TRADING_INSTRUCTION_VALUE_STOP" => Some(Self::Stop),
+            _ => None,
+        }
+    }
+}
+/// The level a trading instruction was set at, from the claims; an entry is
+/// lifted only at the level that set it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SetterLevel {
+    Unspecified = 0,
+    DeploymentAdmin = 1,
+    PluginAdmin = 2,
+}
+impl SetterLevel {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SETTER_LEVEL_UNSPECIFIED",
+            Self::DeploymentAdmin => "SETTER_LEVEL_DEPLOYMENT_ADMIN",
+            Self::PluginAdmin => "SETTER_LEVEL_PLUGIN_ADMIN",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SETTER_LEVEL_UNSPECIFIED" => Some(Self::Unspecified),
+            "SETTER_LEVEL_DEPLOYMENT_ADMIN" => Some(Self::DeploymentAdmin),
+            "SETTER_LEVEL_PLUGIN_ADMIN" => Some(Self::PluginAdmin),
+            _ => None,
+        }
+    }
+}
 /// The typed-operations refusal catalogue (spec/typed-sidecar-operations):
 /// each reason, and the status it is sent beside.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -4599,11 +4689,11 @@ pub mod sidecar_service_client {
         /// W4.12, contract v13. What became of the tickets this plugin filed: their
         /// state, resolution and how often each was seen, never people's notes.
         /// Acting for a person, as filing is.
-        pub async fn filed_tickets(
+        pub async fn list_filed_tickets(
             &mut self,
-            request: impl tonic::IntoRequest<super::ReadFiledTicketsRequest>,
+            request: impl tonic::IntoRequest<super::ListFiledTicketsRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::ReadFiledTicketsReply>,
+            tonic::Response<super::ListFiledTicketsReply>,
             tonic::Status,
         > {
             self.inner
@@ -4616,11 +4706,13 @@ pub mod sidecar_service_client {
                 })?;
             let codec = tonic::codec::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/meridian.v1.SidecarService/FiledTickets",
+                "/meridian.v1.SidecarService/ListFiledTickets",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("meridian.v1.SidecarService", "FiledTickets"));
+                .insert(
+                    GrpcMethod::new("meridian.v1.SidecarService", "ListFiledTickets"),
+                );
             self.inner.unary(req, path, codec).await
         }
         /// W4.13, contract v16. Report one unit of a kind of raw record archived,
@@ -4973,11 +5065,11 @@ pub mod sidecar_service_server {
         /// W4.12, contract v13. What became of the tickets this plugin filed: their
         /// state, resolution and how often each was seen, never people's notes.
         /// Acting for a person, as filing is.
-        async fn filed_tickets(
+        async fn list_filed_tickets(
             &self,
-            request: tonic::Request<super::ReadFiledTicketsRequest>,
+            request: tonic::Request<super::ListFiledTicketsRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::ReadFiledTicketsReply>,
+            tonic::Response<super::ListFiledTicketsReply>,
             tonic::Status,
         >;
         /// W4.13, contract v16. Report one unit of a kind of raw record archived,
@@ -5466,25 +5558,26 @@ pub mod sidecar_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/meridian.v1.SidecarService/FiledTickets" => {
+                "/meridian.v1.SidecarService/ListFiledTickets" => {
                     #[allow(non_camel_case_types)]
-                    struct FiledTicketsSvc<T: SidecarService>(pub Arc<T>);
+                    struct ListFiledTicketsSvc<T: SidecarService>(pub Arc<T>);
                     impl<
                         T: SidecarService,
-                    > tonic::server::UnaryService<super::ReadFiledTicketsRequest>
-                    for FiledTicketsSvc<T> {
-                        type Response = super::ReadFiledTicketsReply;
+                    > tonic::server::UnaryService<super::ListFiledTicketsRequest>
+                    for ListFiledTicketsSvc<T> {
+                        type Response = super::ListFiledTicketsReply;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<super::ReadFiledTicketsRequest>,
+                            request: tonic::Request<super::ListFiledTicketsRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
-                                <T as SidecarService>::filed_tickets(&inner, request).await
+                                <T as SidecarService>::list_filed_tickets(&inner, request)
+                                    .await
                             };
                             Box::pin(fut)
                         }
@@ -5495,7 +5588,7 @@ pub mod sidecar_service_server {
                     let max_encoding_message_size = self.max_encoding_message_size;
                     let inner = self.inner.clone();
                     let fut = async move {
-                        let method = FiledTicketsSvc(inner);
+                        let method = ListFiledTicketsSvc(inner);
                         let codec = tonic::codec::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(

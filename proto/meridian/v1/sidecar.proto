@@ -63,7 +63,7 @@ service SidecarService {
   // W4.12, contract v13. What became of the tickets this plugin filed: their
   // state, resolution and how often each was seen, never people's notes.
   // Acting for a person, as filing is.
-  rpc FiledTickets(ReadFiledTicketsRequest) returns (ReadFiledTicketsReply);
+  rpc ListFiledTickets(ListFiledTicketsRequest) returns (ListFiledTicketsReply);
 
   // W4.13, contract v16. Report one unit of a kind of raw record archived,
   // restored, returned or deleted, before anything is removed. As the
@@ -2079,7 +2079,7 @@ message TicketSubject {
   string kind = 1;
 
   // The plugin instance, when the kind is `plugin`.
-  string instance = 2;
+  string instance_id = 2;
 
   // That plugin's version at filing, set by the deployment, never the filer.
   string version = 3;
@@ -2114,13 +2114,13 @@ message FileTicketReply {
 // One of: the tickets named, the tickets filed under the keys named, or every
 // ticket this plugin filed since the cursor (from the first when it is empty).
 // Answered for the instance the envelope names and no other.
-message ReadFiledTicketsRequest {
+message ListFiledTicketsRequest {
   repeated string ticket_ids = 1;
   repeated string idempotency_keys = 2;
   string cursor = 3;
 }
 
-message ReadFiledTicketsReply {
+message ListFiledTicketsReply {
   repeated FiledTicket tickets = 1;
 
   // Where the next read starts; empty when there is nothing further.
@@ -2356,6 +2356,42 @@ enum DeadlineCheck {
   DEADLINE_CHECK_BEFORE_COMMIT = 5;
   // On the lane's own expiry, while the request was queued.
   DEADLINE_CHECK_LANE_EXPIRY = 6;
+}
+
+// A trading instruction's value (W11.15): a convention each plugin honours;
+// the book refuses and cancels nothing for any. The most restrictive in
+// force governs.
+enum TradingInstructionValue {
+  TRADING_INSTRUCTION_VALUE_UNSPECIFIED = 0;
+  TRADING_INSTRUCTION_VALUE_ACTIVE = 1;
+  // No new orders.
+  TRADING_INSTRUCTION_VALUE_PAUSE = 2;
+  // No new orders, and working orders cancelled; a connectivity plugin
+  // cancels at its venue at once (W11.9).
+  TRADING_INSTRUCTION_VALUE_STOP = 3;
+}
+
+// The level a trading instruction was set at, from the claims; an entry is
+// lifted only at the level that set it.
+enum SetterLevel {
+  SETTER_LEVEL_UNSPECIFIED = 0;
+  SETTER_LEVEL_DEPLOYMENT_ADMIN = 1;
+  SETTER_LEVEL_PLUGIN_ADMIN = 2;
+}
+
+// What a trading instruction names: a deployment admin's an account, All
+// accounts, a plugin, a person, a service account or a user group; a plugin
+// admin's their plugin, or a person, service account or account within it,
+// naming the plugin beside it.
+message TradingInstructionTarget {
+  bool all_accounts = 1;
+  string account_id = 2;
+  // A plugin, by its instance.
+  string instance_id = 3;
+  // A person, by the deployment-local subject.
+  string subject = 4;
+  string service_account_id = 5;
+  string user_group_id = 6;
 }
 
 // The typed-operations refusal catalogue (spec/typed-sidecar-operations):

@@ -69,10 +69,10 @@ class SidecarServiceStub(object):
                 request_serializer=meridian_dot_v1_dot_sidecar__pb2.FileTicketRequest.SerializeToString,
                 response_deserializer=meridian_dot_v1_dot_sidecar__pb2.FileTicketReply.FromString,
                 _registered_method=True)
-        self.FiledTickets = channel.unary_unary(
-                '/meridian.v1.SidecarService/FiledTickets',
-                request_serializer=meridian_dot_v1_dot_sidecar__pb2.ReadFiledTicketsRequest.SerializeToString,
-                response_deserializer=meridian_dot_v1_dot_sidecar__pb2.ReadFiledTicketsReply.FromString,
+        self.ListFiledTickets = channel.unary_unary(
+                '/meridian.v1.SidecarService/ListFiledTickets',
+                request_serializer=meridian_dot_v1_dot_sidecar__pb2.ListFiledTicketsRequest.SerializeToString,
+                response_deserializer=meridian_dot_v1_dot_sidecar__pb2.ListFiledTicketsReply.FromString,
                 _registered_method=True)
         self.RecordMove = channel.unary_unary(
                 '/meridian.v1.SidecarService/RecordMove',
@@ -182,7 +182,7 @@ class SidecarServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
-    def FiledTickets(self, request, context):
+    def ListFiledTickets(self, request, context):
         """W4.12, contract v13. What became of the tickets this plugin filed: their
         state, resolution and how often each was seen, never people's notes.
         Acting for a person, as filing is.
@@ -316,10 +316,10 @@ def add_SidecarServiceServicer_to_server(servicer, server):
                     request_deserializer=meridian_dot_v1_dot_sidecar__pb2.FileTicketRequest.FromString,
                     response_serializer=meridian_dot_v1_dot_sidecar__pb2.FileTicketReply.SerializeToString,
             ),
-            'FiledTickets': grpc.unary_unary_rpc_method_handler(
-                    servicer.FiledTickets,
-                    request_deserializer=meridian_dot_v1_dot_sidecar__pb2.ReadFiledTicketsRequest.FromString,
-                    response_serializer=meridian_dot_v1_dot_sidecar__pb2.ReadFiledTicketsReply.SerializeToString,
+            'ListFiledTickets': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListFiledTickets,
+                    request_deserializer=meridian_dot_v1_dot_sidecar__pb2.ListFiledTicketsRequest.FromString,
+                    response_serializer=meridian_dot_v1_dot_sidecar__pb2.ListFiledTicketsReply.SerializeToString,
             ),
             'RecordMove': grpc.unary_unary_rpc_method_handler(
                     servicer.RecordMove,
@@ -572,7 +572,7 @@ class SidecarService(object):
             _registered_method=True)
 
     @staticmethod
-    def FiledTickets(request,
+    def ListFiledTickets(request,
             target,
             options=(),
             channel_credentials=None,
@@ -585,9 +585,9 @@ class SidecarService(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/meridian.v1.SidecarService/FiledTickets',
-            meridian_dot_v1_dot_sidecar__pb2.ReadFiledTicketsRequest.SerializeToString,
-            meridian_dot_v1_dot_sidecar__pb2.ReadFiledTicketsReply.FromString,
+            '/meridian.v1.SidecarService/ListFiledTickets',
+            meridian_dot_v1_dot_sidecar__pb2.ListFiledTicketsRequest.SerializeToString,
+            meridian_dot_v1_dot_sidecar__pb2.ListFiledTicketsReply.FromString,
             options,
             channel_credentials,
             insecure,
