@@ -307,6 +307,9 @@ message AcceptExecutionParams {
   // Kept on the accept's entry.
   string note = 4;
 
+  // The key for this command.
+  string idempotency_key = 5;
+
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
   // acts as itself. Set, the sidecar admits a command on an account only
@@ -336,6 +339,9 @@ message AcknowledgeAlertParams {
   string alert_id = 1;
 
   string reason = 2;
+
+  // The key for this command.
+  string idempotency_key = 3;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
@@ -429,6 +435,9 @@ message BookOrderParams {
   // Handed off in the same act where the check passes, and booked where it
   // does not, as FIX's Ready-To-Book (AllocType, 626) in one step.
   bool hand_off = 4;
+
+  // The key for this command.
+  string idempotency_key = 5;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
@@ -551,6 +560,9 @@ message CorrectBookingParams {
 
   // As FIX's AllocCancReplaceReason (796) records why.
   string reason = 5;
+
+  // The key for this command.
+  string idempotency_key = 6;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
@@ -717,6 +729,9 @@ message DontKnowExecutionParams {
 
   string text = 3;
 
+  // The key for this command.
+  string idempotency_key = 4;
+
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
   // acts as itself. Set, the sidecar admits a command on an account only
@@ -744,6 +759,9 @@ message HandOffBookingParams {
   // The client's allocations close, any error-account allocation on it
   // handed off to the firm's operations in the same act.
   bool close = 2;
+
+  // The key for this command.
+  string idempotency_key = 3;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
@@ -2462,6 +2480,9 @@ message ProposeLifecycleEventsParams {
   // Each in its account, recorded as proposed. Never empty.
   repeated LifecycleEvent events = 1;
 
+  // The key for this command.
+  string idempotency_key = 2;
+
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
   // acts as itself. Set, the sidecar admits a command on an account only
@@ -2704,6 +2725,9 @@ message RaiseAlertParams {
   string reason = 3;
 
   AlertSubject subject = 4;
+
+  // The key for this command.
+  string idempotency_key = 5;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
@@ -3101,6 +3125,10 @@ message RecordBarsResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // W9.4. A new break, or an open one brought up to date.
@@ -3246,6 +3274,10 @@ message RecordCorporateActionsResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // Contract v28 (W10.4): RecordDerivedSeries's request.
@@ -3279,6 +3311,10 @@ message RecordDerivedSeriesResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // W9.15. A finding, so the plugin may send it as itself.
@@ -3362,6 +3398,10 @@ message RecordFactorsResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // Contract v28 (W10.4): RecordFilings's request.
@@ -3398,6 +3438,10 @@ message RecordFilingsResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // One holding, for one account, at one instrument, on one side.
@@ -3584,6 +3628,10 @@ message RecordHoldingsResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // Contract v28 (W10.4): RecordHoldingsReports's request.
@@ -3620,6 +3668,10 @@ message RecordHoldingsReportsResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // Open one statement: the connector's snapshot of one account, at one moment.
@@ -3777,6 +3829,12 @@ message RecordLivenessParams {
 message RecordLivenessResult {
   // The items kept, each the latest for its dataset and venue.
   uint32 kept = 1;
+
+  // The sequence reached once the write committed.
+  Watermark watermark = 2;
+
+  // True: the write was a repeat, so nothing was recorded.
+  bool already_recorded = 3;
 }
 
 // W11.18. By the fund's connectivity plugin; the answer later on the same
@@ -3990,6 +4048,10 @@ message RecordOutcomesResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // A batch of prices, recorded whole or refused naming the item and field:
@@ -4026,6 +4088,10 @@ message RecordPricesResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // Contract v28 (W10.12): RecordQualityAssessments's request.
@@ -4050,6 +4116,12 @@ message RecordQualityAssessmentsParams {
 message RecordQualityAssessmentsResult {
   // Each its own record. 0: none recorded.
   uint32 recorded = 1;
+
+  // The sequence reached once the write committed.
+  Watermark watermark = 2;
+
+  // True: the write was a repeat, so nothing was recorded.
+  bool already_recorded = 3;
 }
 
 // A batch of quotes, recorded whole or refused naming the item and field:
@@ -4086,6 +4158,10 @@ message RecordQuotesResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // A batch of rates, recorded whole or refused naming the item and field:
@@ -4122,6 +4198,10 @@ message RecordRatesResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // Contract v28 (W10.4): RecordRatingActions's request.
@@ -4158,6 +4238,10 @@ message RecordRatingActionsResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // Contract v28 (W10.4): RecordReportedFacts's request.
@@ -4194,6 +4278,10 @@ message RecordReportedFactsResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // Contract v28 (W12.8): RecordScenarios's request.
@@ -4227,6 +4315,10 @@ message RecordScenariosResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // Contract v28 (W10.4): RecordSeries's request.
@@ -4263,12 +4355,19 @@ message RecordSeriesResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // W11.33: a cross between two sleeves of one account, the `oms`'s.
 // The params of RecordSleeveCross: meridian.v1.RecordSleeveCrossRequest, less what the sidecar sets.
 message RecordSleeveCrossParams {
   SleeveCross sleeve_cross = 1;
+
+  // The key for this command.
+  string idempotency_key = 2;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
@@ -4321,6 +4420,10 @@ message RecordStatisticsResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // A batch of trades, recorded whole or refused naming the item and field:
@@ -4357,6 +4460,10 @@ message RecordTradesResult {
 
   // The dataset's sequence once the batch committed.
   Watermark watermark = 4;
+
+  // True: the batch was a repeat, so nothing was recorded; watermark is the
+  // sequence the dataset had reached.
+  bool already_recorded = 5;
 }
 
 // Contract v28 (W9.18): ReleaseLifecycleEvent's request.
@@ -4369,6 +4476,9 @@ message ReleaseLifecycleEventParams {
   // Kept on the release's entry (decisions/031). Never empty: refused
   // REFUSAL_REASON_REASON_REQUIRED.
   string note = 2;
+
+  // The key for this command.
+  string idempotency_key = 3;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
@@ -4695,6 +4805,12 @@ message ReportExecutionParams {
   // market, or hedged. Unspecified: none.
   TreasuryTradeModifier treasury_trade_modifier = 57;
 
+  // Where venue_execution_id came from.
+  ExecutionIdSource execution_id_source = 58;
+
+  // On a leg's fill: the package fill's venue_execution_id. Empty otherwise.
+  string package_venue_execution_id = 59;
+
   // Retired in the domain message, and never reused.
   reserved 22;
   reserved "derivative_terms";
@@ -4757,6 +4873,9 @@ message ReportGiveUpParams {
   string reason = 5;
 
   RawRecordRef raw_record = 6;
+
+  // The key for this command.
+  string idempotency_key = 7;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
@@ -4900,6 +5019,15 @@ message ReportPlacementParams {
   optional Money limit_price = 12;
 
   RawRecordRef raw_record = 13;
+
+  // On a send intent for a replace: the change request it sends.
+  string change_request_id = 14;
+
+  // On a send intent: the client order ID the venue will see (FIX 11).
+  string venue_client_order_id = 15;
+
+  // The key for this command.
+  string idempotency_key = 16;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
@@ -5448,6 +5576,9 @@ message SetAllocationInstructionParams {
 
   string reason = 3;
 
+  // The key for this command.
+  string idempotency_key = 4;
+
   // W4.9: the person this is sent for, as the assertion the plugin was
   // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
   // acts as itself. Set, the sidecar admits a command on an account only
@@ -5974,6 +6105,12 @@ message Execution {
   // LIFECYCLE_EVENT_KIND_FACTOR_REVISION). Empty where final.
   string factor_month_awaited = 65;
 
+  // Where venue_execution_id came from.
+  ExecutionIdSource execution_id_source = 66;
+
+  // On a leg's fill: the package fill's venue_execution_id. Empty otherwise.
+  string package_venue_execution_id = 67;
+
   // Retired in the domain message, and never reused.
   reserved 25;
   reserved "derivative_terms";
@@ -6480,6 +6617,9 @@ message EntryMeta {
   // The key the plugin sent the command with, where it sent one (Q12 of the
   // sample operations plugin, ruled 2026-10-01).
   string idempotency_key = 11;
+
+  // Who prepared the act, where another prepared it; unset otherwise.
+  Actor preparer = 12;
 }
 
 // A mirror of meridian.v1.ReferenceVersion.
@@ -6745,6 +6885,16 @@ enum TreasuryTradeModifier {
   TREASURY_TRADE_MODIFIER_NON_MARKET_SERIES = 2;
   // Hedged (TRACE's H).
   TREASURY_TRADE_MODIFIER_HEDGED = 3;
+}
+
+// Where a fill's venue_execution_id came from. Fixed for a placement.
+// A mirror of meridian.v1.ExecutionIdSource.
+enum ExecutionIdSource {
+  EXECUTION_ID_SOURCE_UNSPECIFIED = 0;
+  // The venue stated it.
+  EXECUTION_ID_SOURCE_VENUE = 1;
+  // Derived from the fill, where the venue states none.
+  EXECUTION_ID_SOURCE_DERIVED = 2;
 }
 
 // An order (W11.1, W11.2): its identity (account, instrument, side) never
@@ -8548,6 +8698,12 @@ message PartitionSequence {
   string partition = 1;
 
   uint64 sequence = 2;
+
+  // The token of the partition's owner when the sequence was reached: its
+  // generation and epoch, both 0 where none was known.
+  uint32 generation = 3;
+
+  uint64 epoch = 4;
 }
 
 // A mirror of meridian.v1.BreakState.
@@ -9497,6 +9653,9 @@ message Unanswered {
   string field = 3;
 
   UnansweredReason reason = 4;
+
+  // True: the asker may register a want for it. Set on a first page only.
+  bool askable = 5;
 }
 
 // What a dataset in an answer is, once per answer rather than on every row
@@ -11388,6 +11547,12 @@ message ReportExecutionRequest {
   // market, or hedged. Unspecified: none.
   TreasuryTradeModifier treasury_trade_modifier = 57;
 
+  // Where venue_execution_id came from.
+  ExecutionIdSource execution_id_source = 58;
+
+  // On a leg's fill: the package fill's venue_execution_id. Empty otherwise.
+  string package_venue_execution_id = 59;
+
   // Retired in the domain message, and never reused.
   reserved 22;
   reserved "derivative_terms";
@@ -11422,6 +11587,15 @@ message ReportPlacementRequest {
   optional Money limit_price = 12;
 
   RawRecordRef raw_record = 13;
+
+  // On a send intent for a replace: the change request it sends.
+  string change_request_id = 14;
+
+  // On a send intent: the client order ID the venue will see (FIX 11).
+  string venue_client_order_id = 15;
+
+  // The key for this command.
+  string idempotency_key = 16;
 }
 
 // A mirror of meridian.v1.PlacementEvent.
@@ -11444,6 +11618,9 @@ enum PlacementEvent {
   PLACEMENT_EVENT_OUTCOME_UNKNOWN = 11;
   // An unknown outcome resolved by asking the venue, never by resending.
   PLACEMENT_EVENT_OUTCOME_RESOLVED = 12;
+  // The intent to send a new order or a replace to the venue, recorded
+  // before it is sent. Never sent for a cancel.
+  PLACEMENT_EVENT_SEND_INTENDED = 13;
 }
 
 // A restatement's reason, after FIX's; one beyond the order's intent sets
@@ -11551,6 +11728,9 @@ message ReportGiveUpRequest {
   string reason = 5;
 
   RawRecordRef raw_record = 6;
+
+  // The key for this command.
+  string idempotency_key = 7;
 }
 
 // An event contract's outcome, as its venue determined it, at one stage

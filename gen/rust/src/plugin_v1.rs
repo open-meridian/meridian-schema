@@ -17,6 +17,9 @@ pub struct AcceptExecutionParams {
     /// Kept on the accept's entry.
     #[prost(string, tag = "4")]
     pub note: ::prost::alloc::string::String,
+    /// The key for this command.
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -64,6 +67,9 @@ pub struct AcknowledgeAlertParams {
     pub alert_id: ::prost::alloc::string::String,
     #[prost(string, tag = "2")]
     pub reason: ::prost::alloc::string::String,
+    /// The key for this command.
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -159,6 +165,9 @@ pub struct BookOrderParams {
     /// does not, as FIX's Ready-To-Book (AllocType, 626) in one step.
     #[prost(bool, tag = "4")]
     pub hand_off: bool,
+    /// The key for this command.
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -297,6 +306,9 @@ pub struct CorrectBookingParams {
     /// As FIX's AllocCancReplaceReason (796) records why.
     #[prost(string, tag = "5")]
     pub reason: ::prost::alloc::string::String,
+    /// The key for this command.
+    #[prost(string, tag = "6")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -464,6 +476,9 @@ pub struct DontKnowExecutionParams {
     pub reason: i32,
     #[prost(string, tag = "3")]
     pub text: ::prost::alloc::string::String,
+    /// The key for this command.
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -494,6 +509,9 @@ pub struct HandOffBookingParams {
     /// handed off to the firm's operations in the same act.
     #[prost(bool, tag = "2")]
     pub close: bool,
+    /// The key for this command.
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -2289,6 +2307,9 @@ pub struct ProposeLifecycleEventsParams {
     /// Each in its account, recorded as proposed. Never empty.
     #[prost(message, repeated, tag = "1")]
     pub events: ::prost::alloc::vec::Vec<LifecycleEvent>,
+    /// The key for this command.
+    #[prost(string, tag = "2")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -2534,6 +2555,9 @@ pub struct RaiseAlertParams {
     pub reason: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "4")]
     pub subject: ::core::option::Option<AlertSubject>,
+    /// The key for this command.
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -2943,6 +2967,10 @@ pub struct RecordBarsResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// W9.4. A new break, or an open one brought up to date.
 /// The params of RecordBreak: meridian.v1.RecordBreakRequest, less what the sidecar sets.
@@ -3101,6 +3129,10 @@ pub struct RecordCorporateActionsResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// Contract v28 (W10.4): RecordDerivedSeries's request.
 /// The params of RecordDerivedSeries: meridian.v1.RecordDerivedSeriesRequest, less what the sidecar sets.
@@ -3136,6 +3168,10 @@ pub struct RecordDerivedSeriesResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// W9.15. A finding, so the plugin may send it as itself.
 /// The params of RecordEncumbrances: meridian.v1.RecordEncumbrancesRequest, less what the sidecar sets.
@@ -3223,6 +3259,10 @@ pub struct RecordFactorsResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// Contract v28 (W10.4): RecordFilings's request.
 /// The params of RecordFilings: meridian.v1.RecordFilingsRequest, less what the sidecar sets.
@@ -3261,6 +3301,10 @@ pub struct RecordFilingsResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// One holding, for one account, at one instrument, on one side.
 ///
@@ -3443,6 +3487,10 @@ pub struct RecordHoldingsResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// Contract v28 (W10.4): RecordHoldingsReports's request.
 /// The params of RecordHoldingsReports: meridian.v1.RecordHoldingsReportsRequest, less what the sidecar sets.
@@ -3481,6 +3529,10 @@ pub struct RecordHoldingsReportsResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// Open one statement: the connector's snapshot of one account, at one moment.
 ///
@@ -3635,11 +3687,17 @@ pub struct RecordLivenessParams {
     pub acting_for: ::core::option::Option<super::super::v1::CallerAssertion>,
 }
 /// The result of RecordLiveness: meridian.v1.RecordLivenessReply.
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RecordLivenessResult {
     /// The items kept, each the latest for its dataset and venue.
     #[prost(uint32, tag = "1")]
     pub kept: u32,
+    /// The sequence reached once the write committed.
+    #[prost(message, optional, tag = "2")]
+    pub watermark: ::core::option::Option<Watermark>,
+    /// True: the write was a repeat, so nothing was recorded.
+    #[prost(bool, tag = "3")]
+    pub already_recorded: bool,
 }
 /// W11.18. By the fund's connectivity plugin; the answer later on the same
 /// record as its own entry.
@@ -3855,6 +3913,10 @@ pub struct RecordOutcomesResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// A batch of prices, recorded whole or refused naming the item and field:
 /// 1 to 500.
@@ -3893,6 +3955,10 @@ pub struct RecordPricesResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// Contract v28 (W10.12): RecordQualityAssessments's request.
 /// The params of RecordQualityAssessments: meridian.v1.RecordQualityAssessmentsRequest, less what the sidecar sets.
@@ -3914,11 +3980,17 @@ pub struct RecordQualityAssessmentsParams {
 }
 /// Contract v28 (W10.12): RecordQualityAssessments's answer.
 /// The result of RecordQualityAssessments: meridian.v1.RecordQualityAssessmentsReply.
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RecordQualityAssessmentsResult {
     /// Each its own record. 0: none recorded.
     #[prost(uint32, tag = "1")]
     pub recorded: u32,
+    /// The sequence reached once the write committed.
+    #[prost(message, optional, tag = "2")]
+    pub watermark: ::core::option::Option<Watermark>,
+    /// True: the write was a repeat, so nothing was recorded.
+    #[prost(bool, tag = "3")]
+    pub already_recorded: bool,
 }
 /// A batch of quotes, recorded whole or refused naming the item and field:
 /// 1 to 500 (contract v19).
@@ -3957,6 +4029,10 @@ pub struct RecordQuotesResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// A batch of rates, recorded whole or refused naming the item and field:
 /// 1 to 500.
@@ -3995,6 +4071,10 @@ pub struct RecordRatesResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// Contract v28 (W10.4): RecordRatingActions's request.
 /// The params of RecordRatingActions: meridian.v1.RecordRatingActionsRequest, less what the sidecar sets.
@@ -4033,6 +4113,10 @@ pub struct RecordRatingActionsResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// Contract v28 (W10.4): RecordReportedFacts's request.
 /// The params of RecordReportedFacts: meridian.v1.RecordReportedFactsRequest, less what the sidecar sets.
@@ -4071,6 +4155,10 @@ pub struct RecordReportedFactsResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// Contract v28 (W12.8): RecordScenarios's request.
 /// The params of RecordScenarios: meridian.v1.RecordScenariosRequest, less what the sidecar sets.
@@ -4106,6 +4194,10 @@ pub struct RecordScenariosResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// Contract v28 (W10.4): RecordSeries's request.
 /// The params of RecordSeries: meridian.v1.RecordSeriesRequest, less what the sidecar sets.
@@ -4144,6 +4236,10 @@ pub struct RecordSeriesResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// W11.33: a cross between two sleeves of one account, the `oms`'s.
 /// The params of RecordSleeveCross: meridian.v1.RecordSleeveCrossRequest, less what the sidecar sets.
@@ -4151,6 +4247,9 @@ pub struct RecordSeriesResult {
 pub struct RecordSleeveCrossParams {
     #[prost(message, optional, tag = "1")]
     pub sleeve_cross: ::core::option::Option<SleeveCross>,
+    /// The key for this command.
+    #[prost(string, tag = "2")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -4206,6 +4305,10 @@ pub struct RecordStatisticsResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// A batch of trades, recorded whole or refused naming the item and field:
 /// 1 to 500 (contract v19).
@@ -4244,6 +4347,10 @@ pub struct RecordTradesResult {
     /// The dataset's sequence once the batch committed.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+    /// True: the batch was a repeat, so nothing was recorded; watermark is the
+    /// sequence the dataset had reached.
+    #[prost(bool, tag = "5")]
+    pub already_recorded: bool,
 }
 /// Contract v28 (W9.18): ReleaseLifecycleEvent's request.
 /// The params of ReleaseLifecycleEvent: meridian.v1.ReleaseLifecycleEventRequest, less what the sidecar sets.
@@ -4257,6 +4364,9 @@ pub struct ReleaseLifecycleEventParams {
     /// REFUSAL_REASON_REASON_REQUIRED.
     #[prost(string, tag = "2")]
     pub note: ::prost::alloc::string::String,
+    /// The key for this command.
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -4586,6 +4696,12 @@ pub struct ReportExecutionParams {
     /// market, or hedged. Unspecified: none.
     #[prost(enumeration = "TreasuryTradeModifier", tag = "57")]
     pub treasury_trade_modifier: i32,
+    /// Where venue_execution_id came from.
+    #[prost(enumeration = "ExecutionIdSource", tag = "58")]
+    pub execution_id_source: i32,
+    /// On a leg's fill: the package fill's venue_execution_id. Empty otherwise.
+    #[prost(string, tag = "59")]
+    pub package_venue_execution_id: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -4648,6 +4764,9 @@ pub struct ReportGiveUpParams {
     pub reason: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "6")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// The key for this command.
+    #[prost(string, tag = "7")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -4785,6 +4904,15 @@ pub struct ReportPlacementParams {
     pub limit_price: ::core::option::Option<Money>,
     #[prost(message, optional, tag = "13")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// On a send intent for a replace: the change request it sends.
+    #[prost(string, tag = "14")]
+    pub change_request_id: ::prost::alloc::string::String,
+    /// On a send intent: the client order ID the venue will see (FIX 11).
+    #[prost(string, tag = "15")]
+    pub venue_client_order_id: ::prost::alloc::string::String,
+    /// The key for this command.
+    #[prost(string, tag = "16")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -5355,6 +5483,9 @@ pub struct SetAllocationInstructionParams {
     pub allocation_instruction: ::core::option::Option<AllocationInstruction>,
     #[prost(string, tag = "3")]
     pub reason: ::prost::alloc::string::String,
+    /// The key for this command.
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -5943,6 +6074,12 @@ pub struct Execution {
     /// LIFECYCLE_EVENT_KIND_FACTOR_REVISION). Empty where final.
     #[prost(string, tag = "65")]
     pub factor_month_awaited: ::prost::alloc::string::String,
+    /// Where venue_execution_id came from.
+    #[prost(enumeration = "ExecutionIdSource", tag = "66")]
+    pub execution_id_source: i32,
+    /// On a leg's fill: the package fill's venue_execution_id. Empty otherwise.
+    #[prost(string, tag = "67")]
+    pub package_venue_execution_id: ::prost::alloc::string::String,
 }
 /// A number: a 128-bit two's-complement integer and its scale. The value is the
 /// integer times 10^-scale, so 1.50 is 150 at scale 2 and stays 1.50.
@@ -6332,6 +6469,9 @@ pub struct EntryMeta {
     /// sample operations plugin, ruled 2026-10-01).
     #[prost(string, tag = "11")]
     pub idempotency_key: ::prost::alloc::string::String,
+    /// Who prepared the act, where another prepared it; unset otherwise.
+    #[prost(message, optional, tag = "12")]
+    pub preparer: ::core::option::Option<Actor>,
 }
 /// A mirror of meridian.v1.ReferenceVersion.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -7711,6 +7851,12 @@ pub struct PartitionSequence {
     pub partition: ::prost::alloc::string::String,
     #[prost(uint64, tag = "2")]
     pub sequence: u64,
+    /// The token of the partition's owner when the sequence was reached: its
+    /// generation and epoch, both 0 where none was known.
+    #[prost(uint32, tag = "3")]
+    pub generation: u32,
+    #[prost(uint64, tag = "4")]
+    pub epoch: u64,
 }
 /// The item found to cause a break, linked by value (Q23's target).
 /// A mirror of meridian.v1.BreakCause.
@@ -8427,6 +8573,9 @@ pub struct Unanswered {
     pub field: ::prost::alloc::string::String,
     #[prost(enumeration = "UnansweredReason", tag = "4")]
     pub reason: i32,
+    /// True: the asker may register a want for it. Set on a first page only.
+    #[prost(bool, tag = "5")]
+    pub askable: bool,
 }
 /// What a dataset in an answer is, once per answer rather than on every row
 /// (spec/the-lake, requirement 6).
@@ -9866,6 +10015,12 @@ pub struct ReportExecutionRequest {
     /// market, or hedged. Unspecified: none.
     #[prost(enumeration = "TreasuryTradeModifier", tag = "57")]
     pub treasury_trade_modifier: i32,
+    /// Where venue_execution_id came from.
+    #[prost(enumeration = "ExecutionIdSource", tag = "58")]
+    pub execution_id_source: i32,
+    /// On a leg's fill: the package fill's venue_execution_id. Empty otherwise.
+    #[prost(string, tag = "59")]
+    pub package_venue_execution_id: ::prost::alloc::string::String,
 }
 /// W11.10. A fact, each with the raw record it was converted from.
 /// A mirror of meridian.v1.ReportPlacementRequest.
@@ -9898,6 +10053,15 @@ pub struct ReportPlacementRequest {
     pub limit_price: ::core::option::Option<Money>,
     #[prost(message, optional, tag = "13")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// On a send intent for a replace: the change request it sends.
+    #[prost(string, tag = "14")]
+    pub change_request_id: ::prost::alloc::string::String,
+    /// On a send intent: the client order ID the venue will see (FIX 11).
+    #[prost(string, tag = "15")]
+    pub venue_client_order_id: ::prost::alloc::string::String,
+    /// The key for this command.
+    #[prost(string, tag = "16")]
+    pub idempotency_key: ::prost::alloc::string::String,
 }
 /// W11.12.
 /// A mirror of meridian.v1.ReportChargeRequest.
@@ -9993,6 +10157,9 @@ pub struct ReportGiveUpRequest {
     pub reason: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "6")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// The key for this command.
+    #[prost(string, tag = "7")]
+    pub idempotency_key: ::prost::alloc::string::String,
 }
 /// An event contract's outcome, as its venue determined it, at one stage
 /// (W10.4; the lake plan's "vL1c"). One row key per contract: each change of
@@ -14358,6 +14525,39 @@ impl TreasuryTradeModifier {
         }
     }
 }
+/// Where a fill's venue_execution_id came from. Fixed for a placement.
+/// A mirror of meridian.v1.ExecutionIdSource.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ExecutionIdSource {
+    Unspecified = 0,
+    /// The venue stated it.
+    Venue = 1,
+    /// Derived from the fill, where the venue states none.
+    Derived = 2,
+}
+impl ExecutionIdSource {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EXECUTION_ID_SOURCE_UNSPECIFIED",
+            Self::Venue => "EXECUTION_ID_SOURCE_VENUE",
+            Self::Derived => "EXECUTION_ID_SOURCE_DERIVED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EXECUTION_ID_SOURCE_UNSPECIFIED" => Some(Self::Unspecified),
+            "EXECUTION_ID_SOURCE_VENUE" => Some(Self::Venue),
+            "EXECUTION_ID_SOURCE_DERIVED" => Some(Self::Derived),
+            _ => None,
+        }
+    }
+}
 /// A mirror of meridian.v1.OrderType.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -18232,6 +18432,9 @@ pub enum PlacementEvent {
     OutcomeUnknown = 11,
     /// An unknown outcome resolved by asking the venue, never by resending.
     OutcomeResolved = 12,
+    /// The intent to send a new order or a replace to the venue, recorded
+    /// before it is sent. Never sent for a cancel.
+    SendIntended = 13,
 }
 impl PlacementEvent {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -18253,6 +18456,7 @@ impl PlacementEvent {
             Self::Rejected => "PLACEMENT_EVENT_REJECTED",
             Self::OutcomeUnknown => "PLACEMENT_EVENT_OUTCOME_UNKNOWN",
             Self::OutcomeResolved => "PLACEMENT_EVENT_OUTCOME_RESOLVED",
+            Self::SendIntended => "PLACEMENT_EVENT_SEND_INTENDED",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -18271,6 +18475,7 @@ impl PlacementEvent {
             "PLACEMENT_EVENT_REJECTED" => Some(Self::Rejected),
             "PLACEMENT_EVENT_OUTCOME_UNKNOWN" => Some(Self::OutcomeUnknown),
             "PLACEMENT_EVENT_OUTCOME_RESOLVED" => Some(Self::OutcomeResolved),
+            "PLACEMENT_EVENT_SEND_INTENDED" => Some(Self::SendIntended),
             _ => None,
         }
     }
