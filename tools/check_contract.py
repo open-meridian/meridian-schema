@@ -30,8 +30,13 @@ as built into descriptors.binpb. This fails when:
     is not null on a read and a list on an act;
   - a constants.json row's wire_compared is not true or false;
   - a refusals.json row's retry_after is neither null, per-refusal, nor a
-    whole number of seconds of at least 1 (a JSON true is not one), or its
-    is_refusal is not true or false;
+    whole number of seconds of at least 1 (a JSON true is not one), its
+    is_refusal is not true or false, its carries is not a list of field
+    names, or its retried_by_sdk is not yes, no or same-key;
+  - an envelope.json row's trust_class is not broker-bound, record-checked,
+    signed, core-only, data or data-checked; a signed field's statement is
+    not a non-empty list of act and scope, or another field's is not null;
+    or its believed_from is neither null nor a name;
   - a database-rights.json row's default_privileges is not true or false;
   - a topic boundaries/operations.json gives an operation carries a kind or
     message, which boundaries/ holds;
@@ -92,7 +97,7 @@ ROLE_SIDES = {"publishes": "publisher", "reads": "publisher", "hears": "subscrib
 KEYS = {
     "topics.json": ("topic",), "components.json": ("component",),
     "credential-classes.json": ("credential", "direction", "grant"), "refusals.json": ("reason",),
-    "tools.json": ("tool",), "constants.json": ("name",), "reserved.json": ("name",),
+    "tools.json": ("tool",), "constants.json": ("name",), "reserved.json": ("name",), "envelope.json": ("field",),
     "stamped.json": ("message", "field"), "scoped.json": ("message",), "directed.json": ("message", "role"),
     "requests.json": ("name",), "connections.json": ("component", "database"),
     "database-rights.json": ("login", "database", "object"),
@@ -106,6 +111,12 @@ AREA = re.compile(r"\A[a-z]+(?:-[a-z]+)*(?::[a-z]+(?:-[a-z]+)*)?\Z")
 # What a refusal's retry-after may be, beside a fixed figure of whole seconds;
 # null where the refusal carries none.
 RETRY_AFTER = ("per-refusal",)
+# Whether an SDK sends an act again on a refusal's answer.
+RETRIED = ("yes", "no", "same-key")
+# An envelope field's trust class, and the statements a signed one is
+# believed against.
+TRUST_CLASSES = ("broker-bound", "record-checked", "signed", "core-only", "data", "data-checked")
+STATEMENTS = ("act", "scope")
 REQUEST_FORM = "request"
 
 
@@ -371,8 +382,9 @@ def retry_after_shaped(value) -> bool:
 
 def column_problems(documents: dict) -> list[str]:
     """The shapes of the columns the generators read: interim, a tool's area,
-    sends and records, a constant's wire_compared, a refusal's retry_after and
-    is_refusal, and a database right's default_privileges."""
+    sends and records, a constant's wire_compared, a refusal's retry_after,
+    is_refusal, carries and retried_by_sdk, an envelope field's trust_class,
+    statement and believed_from, and a database right's default_privileges."""
     found = []
 
     def rows(name: str) -> list:
@@ -419,6 +431,32 @@ def column_problems(documents: dict) -> list[str]:
         if not isinstance(entry.get("is_refusal"), bool):
             found.append(f"contract/refusals.json: {entry.get('reason')}'s is_refusal "
                          f"{entry.get('is_refusal', 'missing')!r} is not true or false")
+        carries = entry.get("carries", "missing")
+        if not isinstance(carries, list) or not all(isinstance(name, str) and name for name in carries):
+            found.append(f"contract/refusals.json: {entry.get('reason')}'s carries {carries!r} is not a list "
+                         f"of field names")
+        retried = entry.get("retried_by_sdk", "missing")
+        if not isinstance(retried, str) or retried not in RETRIED:
+            found.append(f"contract/refusals.json: {entry.get('reason')}'s retried_by_sdk {retried!r} is none "
+                         f"of {', '.join(RETRIED)}")
+    for entry in rows("envelope.json"):
+        field, trust = entry.get("field"), entry.get("trust_class", "missing")
+        if not isinstance(trust, str) or trust not in TRUST_CLASSES:
+            found.append(f"contract/envelope.json: {field}'s trust_class {trust!r} is none of "
+                         f"{', '.join(TRUST_CLASSES)}")
+        statement = entry.get("statement")
+        if trust == "signed":
+            if not isinstance(statement, list) or not statement \
+                    or not all(isinstance(word, str) and word in STATEMENTS for word in statement):
+                found.append(f"contract/envelope.json: {field}'s statement {statement!r} is not a list of "
+                             f"act and scope")
+        elif statement is not None:
+            found.append(f"contract/envelope.json: {field} is {trust}, and its statement {statement!r} "
+                         f"is not null")
+        believed = entry.get("believed_from")
+        if believed is not None and not isinstance(believed, str):
+            found.append(f"contract/envelope.json: {field}'s believed_from {believed!r} is neither null "
+                         f"nor a name")
     for entry in rows("database-rights.json"):
         if not isinstance(entry.get("default_privileges"), bool):
             found.append(f"contract/database-rights.json: {entry.get('login')}'s {entry.get('object')} "
@@ -572,9 +610,18 @@ TOPICS = [{"topic": "t", "subject_form": "request", "queue_group": "bor", "publi
            "queue_group": "bor", "publisher": ["dashboard"], "subscriber": ["bor"], "delivery": None,
            "interim": None}]
 REQUESTED = [{"name": "RecordTrade", "routing_key": "none"}, {"name": "Reconcile", "topic": "x"}]
-REFUSALS = [{"reason": "R", "status": ["ABORTED"], "retry_after": None, "is_refusal": True},
-            {"reason": "S", "status": ["RESOURCE_EXHAUSTED"], "retry_after": "per-refusal", "is_refusal": True},
-            {"reason": "U", "status": ["UNKNOWN"], "retry_after": None, "is_refusal": False}]
+REFUSALS = [{"reason": "R", "status": ["ABORTED"], "retry_after": None, "is_refusal": True, "carries": [],
+             "retried_by_sdk": "no"},
+            {"reason": "S", "status": ["RESOURCE_EXHAUSTED"], "retry_after": "per-refusal", "is_refusal": True,
+             "carries": [], "retried_by_sdk": "yes"},
+            {"reason": "U", "status": ["UNKNOWN"], "retry_after": None, "is_refusal": False,
+             "carries": ["database", "item"], "retried_by_sdk": "same-key"}]
+ENVELOPE = [{"field": "acting_for_subject", "trust_class": "signed", "statement": ["act"], "believed_from": None},
+            {"field": "account_scope", "trust_class": "signed", "statement": ["act", "scope"],
+             "believed_from": None},
+            {"field": "message_id", "trust_class": "data", "statement": None, "believed_from": None},
+            {"field": "on_behalf_of_instance_id", "trust_class": "core-only", "statement": None,
+             "believed_from": "analytics"}]
 TOOLS = [{"tool": "read_trades", "area": "trading", "read_only": True, "sends": [], "records": None},
          {"tool": "record_trade", "area": "plugins:deployment-admin", "read_only": False,
           "sends": ["RecordTrade", "Reconcile"], "records": ["trade_id"]},
@@ -740,6 +787,27 @@ SHAPED = [
      "S's is_refusal None is not true or false"),
     ("an is_refusal written 0", _changed("refusals.json", REFUSALS, 2, is_refusal=0),
      "U's is_refusal 0 is not true or false"),
+    ("a refusal with no carries", _changed("refusals.json", REFUSALS, 2, carries=None),
+     "U's carries 'missing' is not a list of field names"),
+    ("carries written as one text", _changed("refusals.json", REFUSALS, 2, carries="database|item"),
+     "U's carries 'database|item' is not a list of field names"),
+    ("a refusal with no retried_by_sdk", _changed("refusals.json", REFUSALS, 0, retried_by_sdk=None),
+     "R's retried_by_sdk 'missing' is none of"),
+    ("a retried_by_sdk written true", _changed("refusals.json", REFUSALS, 1, retried_by_sdk=True),
+     "S's retried_by_sdk True is none of"),
+    ("an envelope field with no trust_class", _changed("envelope.json", ENVELOPE, 2, trust_class=None),
+     "message_id's trust_class 'missing' is none of"),
+    ("an envelope field's trust class as its letter", _changed("envelope.json", ENVELOPE, 2, trust_class="D"),
+     "message_id's trust_class 'D' is none of"),
+    ("a signed field with no statement", _set("envelope.json", ENVELOPE, 0, "statement", None),
+     "acting_for_subject's statement None is not a list of act and scope"),
+    ("a statement written as one text", _changed("envelope.json", ENVELOPE, 1, statement="act|scope"),
+     "account_scope's statement 'act|scope' is not a list of act and scope"),
+    ("a statement on a field that is not signed", _changed("envelope.json", ENVELOPE, 2, statement=["act"]),
+     "message_id is data, and its statement ['act'] is not null"),
+    ("a core-only field's believed_from as a list",
+     _changed("envelope.json", ENVELOPE, 3, believed_from=["analytics"]),
+     "on_behalf_of_instance_id's believed_from ['analytics'] is neither null nor a name"),
     ("a database right with no default_privileges",
      _changed("database-rights.json", RIGHTS, 1, default_privileges=None),
      "meridian_bor's database default_privileges 'missing' is not true or false"),
@@ -759,6 +827,8 @@ ACCEPTED = [
     ("a command naming no delivery", _delivery("t", None)),
     ("database rights each with default_privileges true or false", _rows("database-rights.json", RIGHTS)),
     ("a refusal with a fixed retry_after of 1 second", _changed("refusals.json", REFUSALS, 0, retry_after=1)),
+    ("refusals each with carries and retried_by_sdk", _rows("refusals.json", REFUSALS)),
+    ("an envelope of signed, data and core-only fields", _rows("envelope.json", ENVELOPE)),
 ]
 
 
