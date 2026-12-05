@@ -3862,9 +3862,9 @@ impl DeadlineCheck {
         }
     }
 }
-/// A trading instruction's value (W11.15): a convention each plugin honours;
-/// the book refuses and cancels nothing for any. The most restrictive in
-/// force governs.
+/// A trading instruction's value: a convention each plugin honours; the
+/// book refuses and cancels nothing for any. The most restrictive in force
+/// governs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum TradingInstructionValue {

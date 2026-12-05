@@ -308,7 +308,7 @@
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.AcknowledgeFlagRequest",
+      "message": "meridian.v1.AcknowledgeOrderConditionRequest",
       "parameters": [
         {
           "name": "order_id",
@@ -587,7 +587,7 @@
         ]
       },
       "stability": "preview",
-      "message": "meridian.v1.PriceBatchReply",
+      "message": "meridian.v1.AnswerPriceBatchRequest",
       "parameters": [
         {
           "name": "batch_id",
@@ -1952,7 +1952,7 @@
           "bounds": {}
         },
         {
-          "name": "record_time_ns",
+          "name": "recorded_at_ns",
           "type": "int64",
           "repeated": false,
           "required": false,
@@ -2626,7 +2626,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -2746,7 +2746,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -2847,7 +2847,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -2959,7 +2959,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -3213,7 +3213,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -3318,7 +3318,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -3575,7 +3575,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -4636,7 +4636,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -4723,7 +4723,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -4855,7 +4855,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -5064,7 +5064,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -6334,7 +6334,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -6617,7 +6617,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -6948,7 +6948,7 @@
           "bounds": {}
         },
         {
-          "name": "as_of",
+          "name": "watermark",
           "type": "message Watermark",
           "repeated": false,
           "required": false,
@@ -8739,7 +8739,7 @@
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.AccountsRequest",
+      "message": "meridian.v1.ListAccountsRequest",
       "parameters": [],
       "result": "meridian.v1.Accounts",
       "result_fields": [
@@ -9082,7 +9082,7 @@
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.OrderHistoryRequest",
+      "message": "meridian.v1.ReadOrderHistoryRequest",
       "parameters": [
         {
           "name": "account_id",
@@ -9123,7 +9123,7 @@
           "bounds": {}
         }
       ],
-      "result": "meridian.v1.OrderHistoryReply",
+      "result": "meridian.v1.ReadOrderHistoryReply",
       "result_fields": [
         {
           "name": "entries",

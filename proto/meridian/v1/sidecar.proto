@@ -2358,9 +2358,9 @@ enum DeadlineCheck {
   DEADLINE_CHECK_LANE_EXPIRY = 6;
 }
 
-// A trading instruction's value (W11.15): a convention each plugin honours;
-// the book refuses and cancels nothing for any. The most restrictive in
-// force governs.
+// A trading instruction's value: a convention each plugin honours; the
+// book refuses and cancels nothing for any. The most restrictive in force
+// governs.
 enum TradingInstructionValue {
   TRADING_INSTRUCTION_VALUE_UNSPECIFIED = 0;
   TRADING_INSTRUCTION_VALUE_ACTIVE = 1;

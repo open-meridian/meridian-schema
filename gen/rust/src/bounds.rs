@@ -137,8 +137,8 @@ pub const DONT_KNOW_EXECUTION_REQUEST_EXECUTION_IDS_COUNT: Count = Count { least
 /// meridian.v1.ListOrdersRequest.page_size: bounds a page
 pub const LIST_ORDERS_REQUEST_PAGE_SIZE_RANGE: Range = Range { least: 0, most: 500, capped: true };
 
-/// meridian.v1.OrderHistoryRequest.page_size: bounds a page
-pub const ORDER_HISTORY_REQUEST_PAGE_SIZE_RANGE: Range = Range { least: 0, most: 500, capped: true };
+/// meridian.v1.ReadOrderHistoryRequest.page_size: bounds a page
+pub const READ_ORDER_HISTORY_REQUEST_PAGE_SIZE_RANGE: Range = Range { least: 0, most: 500, capped: true };
 
 /// meridian.v1.ListTradingInstructionsRequest.page_size: bounds a page
 pub const LIST_TRADING_INSTRUCTIONS_REQUEST_PAGE_SIZE_RANGE: Range = Range { least: 0, most: 500, capped: true };
@@ -784,9 +784,13 @@ pub const SOURCE_SWITCHED_SUBJECTS_COUNT: Count = Count { least: 0, most: 500 };
 /// (W10.6; approved 2026-11-09)
 pub const LIST_SOURCE_SWITCHES_REQUEST_PAGE_SIZE_RANGE: Range = Range { least: 0, most: 500, capped: true };
 
-/// meridian.v1.MovePartitionRequest.reason: says why a partition is moved
-/// (W6.39; approved 2026-11-09)
-pub const MOVE_PARTITION_REQUEST_REASON_LENGTH: Length = Length { least: 1, most: 2000 };
+/// meridian.v1.MoveLakePartitionRequest.reason: says why the partition is
+/// moved
+pub const MOVE_LAKE_PARTITION_REQUEST_REASON_LENGTH: Length = Length { least: 1, most: 2000 };
+
+/// meridian.v1.MoveBookPartitionRequest.reason: says why the partition is
+/// moved
+pub const MOVE_BOOK_PARTITION_REQUEST_REASON_LENGTH: Length = Length { least: 1, most: 2000 };
 
 /// meridian.v1.SplitPartitionRequest.reason: says why a lake range is split
 /// (W6.39; the act approved 2026-11-12)
@@ -1087,8 +1091,8 @@ pub const SIDECAR_SUBSCRIBE_LIMIT_RANGE: Range = Range { least: 0, most: 256, ca
 /// subscription dropped (amended 2026-10-30)
 pub const UNSUBSCRIBE_REQUEST_SUBSCRIPTION_ID_LENGTH: Length = Length { least: 1, most: 64 };
 
-/// meridian.v1.PluginCatalogueRequest.page_size: bounds a page
-pub const PLUGIN_CATALOGUE_REQUEST_PAGE_SIZE_RANGE: Range = Range { least: 0, most: 500, capped: true };
+/// meridian.v1.ReadPluginCatalogueRequest.page_size: bounds a page
+pub const READ_PLUGIN_CATALOGUE_REQUEST_PAGE_SIZE_RANGE: Range = Range { least: 0, most: 500, capped: true };
 
 /// meridian.v1.ToolDeclaration.checked_by: names the read tool that checks an
 /// act without changing anything (W6.26)

@@ -813,7 +813,7 @@ def caught_up(declared: dict[str, Declared], item: Delivered, query: Operation) 
         item.account_param = query.account[0]
     assert query.reply is not None
     reply = declared[query.reply].proto
-    for name, wanted in (("as_of", WATERMARK), ("next_cursor", None)):
+    for name, wanted in (("watermark", WATERMARK), ("next_cursor", None)):
         f = field_of(declared, query.reply, name)
         if f is None or (wanted and f.type_name.lstrip(".") != wanted):
             raise Refused(f"{query.name} catches {item.name} up, and {query.reply} has no "

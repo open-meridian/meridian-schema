@@ -314,10 +314,6 @@
       "name": "meridian.v1.AccessRecords.venue_account_maps"
     },
     {
-      "comment": " The dashboard's refresh of everything it evaluates access from, at least\n every 30 seconds (decisions/015).\n",
-      "name": "meridian.v1.AccessRecordsRequest"
-    },
-    {
       "comment": " Contract v24 (W9.13; the order-path plan's v24 item 7): a block order's\n account, with no statement to reconcile against, flat once booked; a\n balance left after booking holds the booking (W11.28).\n",
       "name": "meridian.v1.AccountAttributes.allocation_account"
     },
@@ -446,10 +442,6 @@
       "name": "meridian.v1.Accounts.accounts"
     },
     {
-      "comment": " The deployment's accounts, read by a plugin acting for its admin\n in a session opened by Manage, to offer the accounts an external account\n can be linked to (W4.9, W6.4): from contract v20 every account the\n deployment admin granted the asking instance (W6.30), the instance the\n envelope's; every account before v20. Its identity alone.\n",
-      "name": "meridian.v1.AccountsRequest"
-    },
-    {
       "comment": " W11.34: an alert acknowledged, for a person, with a reason.\n",
       "name": "meridian.v1.AcknowledgeAlertRequest"
     },
@@ -459,7 +451,7 @@
     },
     {
       "comment": " W11.14. Late fact only; does not tie out is never acknowledged.\n",
-      "name": "meridian.v1.AcknowledgeFlagRequest"
+      "name": "meridian.v1.AcknowledgeOrderConditionRequest"
     },
     {
       "comment": " A deployment admin keeps an instance whose version was pulled (W8.12).\n",
@@ -902,6 +894,18 @@
       "name": "meridian.v1.AmendVenueRequest.lifecycle_state"
     },
     {
+      "comment": " A `pricing` plugin's answer to a batch (W12.3).\n",
+      "name": "meridian.v1.AnswerPriceBatchRequest"
+    },
+    {
+      "comment": " Stamped by the sidecar: the answering instance.\n",
+      "name": "meridian.v1.AnswerPriceBatchRequest.pricing_instance_id"
+    },
+    {
+      "comment": " Sensitivities its model declares: empty until v28 (the first\n release, §3 rule 4), so a v26 plugin stays valid when they arrive.\n",
+      "name": "meridian.v1.AnswerPriceBatchRequest.sensitivities"
+    },
+    {
       "comment": " What an answer was computed from (requirements 4 and 35; Q7). Named so it\n is not mistaken for meridian.v1.Provenance, a value's source.\n",
       "name": "meridian.v1.AnswerProvenance"
     },
@@ -948,6 +952,34 @@
     {
       "comment": " 1 to 500.\n",
       "name": "meridian.v1.AnswerWantRequest.subjects"
+    },
+    {
+      "comment": " What the Job did, step by step. Applying the same configuration again\n completes a partial one.\n",
+      "name": "meridian.v1.ApplyFirstRunConfigurationReply"
+    },
+    {
+      "comment": " Why it stopped, when it did.\n",
+      "name": "meridian.v1.ApplyFirstRunConfigurationReply.refusal_reason"
+    },
+    {
+      "comment": " Whether the Job has deleted its own binding. Only after every step\n succeeded; until then the dashboard shows that the rights are still held.\n",
+      "name": "meridian.v1.ApplyFirstRunConfigurationReply.rights_released"
+    },
+    {
+      "comment": " Each step taken, in order: \"secrets\" (the database), \"identity\" (how\n people sign in), \"addresses\", \"restart\", \"rights released\".\n",
+      "name": "meridian.v1.ApplyFirstRunConfigurationReply.steps"
+    },
+    {
+      "comment": " Every answer at once, each already tested. The Job tests them again before\n writing anything, because a test and an apply are separate moments.\n",
+      "name": "meridian.v1.ApplyFirstRunConfigurationRequest"
+    },
+    {
+      "comment": " Required. A configuration that names nobody produces a deployment nobody\n can administer, which is recoverable only with a claim code, so the Job\n refuses it rather than writing it.\n",
+      "name": "meridian.v1.ApplyFirstRunConfigurationRequest.administrator"
+    },
+    {
+      "comment": " Contract v26 (W7.5, W6.35): the deployment's time zone, an IANA\n time-zone ID; empty takes the default, `America/New_York`.\n",
+      "name": "meridian.v1.ApplyFirstRunConfigurationRequest.deployment_time_zone"
     },
     {
       "comment": " W3.26: the deployment admin makes the migration's lines -- the exact lines\n as one change, each uncertain line its own -- from the Instruments page's\n provisional records, a prepared change made (W6.26, W6.27). Each record in\n instrument_ids is replaced by the INS- record its line answered (W3.8,\n REPLACEMENT_CAUSE_RESOLVED); each in held_back_ids keeps its LCL- ID,\n provisional with PROVISIONAL_REASON_HELD_BACK, and nothing is minted for\n it. Made together or refused whole, naming each line by its path. Answered\n with the run's counts after (MigrationCounts).\n",
@@ -1851,7 +1883,7 @@
     },
     {
       "comment": " When the platform recorded it; never back-dated, never accepted from a\n caller.\n",
-      "name": "meridian.v1.CalendarRecord.record_time_ns"
+      "name": "meridian.v1.CalendarRecord.recorded_at_ns"
     },
     {
       "comment": " Contract v27: a trading-sessions calendar's sessions; unset on every\n other kind.\n",
@@ -2234,7 +2266,7 @@
       "name": "meridian.v1.ChangelogEntry.proposal_id"
     },
     {
-      "comment": " When the change became true, beside when the store recorded it\n (record_time_ns): when it took effect, or, for an entry backfilled\n after the event, the event's own time. Filled by the platform on every\n entry; never 0.\n",
+      "comment": " When the change became true, beside when the store recorded it\n (recorded_at_ns): when it took effect, or, for an entry backfilled\n after the event, the event's own time. Filled by the platform on every\n entry; never 0.\n",
       "name": "meridian.v1.ChangelogEntry.valid_from_ns"
     },
     {
@@ -2260,6 +2292,10 @@
     {
       "comment": " On a check of a placement before it is sent.\n",
       "name": "meridian.v1.Check.placement_id"
+    },
+    {
+      "comment": " A pass, or what failed. Each finding names the check and the fix, and never\n repeats a credential.\n",
+      "name": "meridian.v1.CheckFirstRunAnswerReply"
     },
     {
       "comment": " Staff check an organisation's LEI against GLEIF (W5.28).\n",
@@ -3215,7 +3251,7 @@
     },
     {
       "comment": " The plugin instance entitled.\n",
-      "name": "meridian.v1.DatasetEntitlement.instance"
+      "name": "meridian.v1.DatasetEntitlement.instance_id"
     },
     {
       "comment": " The prepared change it was made from, where a person made it from one\n (W6.27, W4.9; contract v20): empty otherwise, and before v20.\n",
@@ -3335,7 +3371,7 @@
     },
     {
       "comment": " The recording instance, stamped by its sidecar.\n",
-      "name": "meridian.v1.DatasetLiveness.instance"
+      "name": "meridian.v1.DatasetLiveness.instance_id"
     },
     {
       "comment": " The venue it is for, the venue master's ID; empty for the dataset's\n consolidated view.\n",
@@ -3359,7 +3395,7 @@
     },
     {
       "comment": " The instance that serves it.\n",
-      "name": "meridian.v1.DatasetRef.instance"
+      "name": "meridian.v1.DatasetRef.instance_id"
     },
     {
       "comment": " Contract v29: rows in force left out of default reads as invalid, counted\n by the lake as of the listing. 0 where the dataset holds no invalid rows,\n and in a read's answer and an entitlements change.\n",
@@ -3443,7 +3479,7 @@
     },
     {
       "comment": " When the platform recorded it; never back-dated.\n",
-      "name": "meridian.v1.DateRuleVersion.record_time_ns"
+      "name": "meridian.v1.DateRuleVersion.recorded_at_ns"
     },
     {
       "comment": " The accrual basis (contract v27; widened at v29 to FIX CouponDayCount\n (1950)'s values, ruling 678), each mapped to CDM's DayCountFractionEnum\n where it has the value.\n",
@@ -4255,7 +4291,7 @@
     },
     {
       "comment": " Stamped by the store.\n",
-      "name": "meridian.v1.EventGroup.record_time_ns"
+      "name": "meridian.v1.EventGroup.recorded_at_ns"
     },
     {
       "comment": " Its place in the store's sequence of event groups, which a read after\n a sequence catches up by.\n",
@@ -4942,38 +4978,6 @@
       "name": "meridian.v1.FinalityLevel"
     },
     {
-      "comment": " What the Job did, step by step. Applying the same configuration again\n completes a partial one.\n",
-      "name": "meridian.v1.FirstRunApplied"
-    },
-    {
-      "comment": " Why it stopped, when it did.\n",
-      "name": "meridian.v1.FirstRunApplied.refusal_reason"
-    },
-    {
-      "comment": " Whether the Job has deleted its own binding. Only after every step\n succeeded; until then the dashboard shows that the rights are still held.\n",
-      "name": "meridian.v1.FirstRunApplied.rights_released"
-    },
-    {
-      "comment": " Each step taken, in order: \"secrets\" (the database), \"identity\" (how\n people sign in), \"addresses\", \"restart\", \"rights released\".\n",
-      "name": "meridian.v1.FirstRunApplied.steps"
-    },
-    {
-      "comment": " A pass, or what failed. Each finding names the check and the fix, and never\n repeats a credential.\n",
-      "name": "meridian.v1.FirstRunCheckReply"
-    },
-    {
-      "comment": " Every answer at once, each already tested. The Job tests them again before\n writing anything, because a test and an apply are separate moments.\n",
-      "name": "meridian.v1.FirstRunConfiguration"
-    },
-    {
-      "comment": " Required. A configuration that names nobody produces a deployment nobody\n can administer, which is recoverable only with a claim code, so the Job\n refuses it rather than writing it.\n",
-      "name": "meridian.v1.FirstRunConfiguration.administrator"
-    },
-    {
-      "comment": " Contract v26 (W7.5, W6.35): the deployment's time zone, an IANA\n time-zone ID; empty takes the default, `America/New_York`.\n",
-      "name": "meridian.v1.FirstRunConfiguration.deployment_time_zone"
-    },
-    {
       "comment": " Made in memory when the Job starts, and never stored. A Job that restarts\n has a new one, and a credential sealed to the old one is refused, so the\n dashboard asks again and seals again.\n",
       "name": "meridian.v1.FirstRunSealingKey"
     },
@@ -5595,7 +5599,7 @@
     },
     {
       "comment": " Its source time: the `event` time where present, else the earliest.\n",
-      "name": "meridian.v1.InputPrice.source_ns"
+      "name": "meridian.v1.InputPrice.source_time_ns"
     },
     {
       "comment": " A job's inputs, by reference (requirement 3): one watermark and one as-of\n for the whole job (requirements 7, 8).\n",
@@ -5790,7 +5794,7 @@
       "name": "meridian.v1.InstrumentLifecycleState"
     },
     {
-      "comment": " The canonical instrument record.\n\n Three time axes, and conflating any two of them produces a resolution bug\n that only appears when an identifier is reused:\n\n   reference time  the as-of a resolution is FOR. A query parameter, never a\n                   field here.\n   effective time  valid_from_ns -- when this mapping became true in the world.\n   record time     record_time_ns -- when the authority knew it.\n\n Identifiers get reused: a ticker freed by a delisting is later reassigned to\n a different instrument. A consumer resolving a historical date must key on\n effective time, not on when it happened to learn the mapping.\n",
+      "comment": " The canonical instrument record.\n\n Three time axes, and conflating any two of them produces a resolution bug\n that only appears when an identifier is reused:\n\n   reference time  the as-of a resolution is FOR. A query parameter, never a\n                   field here.\n   effective time  valid_from_ns -- when this mapping became true in the world.\n   record time     recorded_at_ns -- when the authority knew it.\n\n Identifiers get reused: a ticker freed by a delisting is later reassigned to\n a different instrument. A consumer resolving a historical date must key on\n effective time, not on when it happened to learn the mapping.\n",
       "name": "meridian.v1.InstrumentRecord"
     },
     {
@@ -5863,7 +5867,7 @@
     },
     {
       "comment": " Record time. Stamped by the store, never accepted from a caller: knowledge\n cannot be back-dated.\n",
-      "name": "meridian.v1.InstrumentRecord.record_time_ns"
+      "name": "meridian.v1.InstrumentRecord.recorded_at_ns"
     },
     {
       "comment": " In a deployment (contract v10): where each value in force came from --\n the asset class, the currency, the description and each identifier --\n with the person who set or accepted it, or the plugin that reported it\n (W3, requirement 1). Empty on the platform's master, whose changelog\n says it (W1.7).\n",
@@ -6790,12 +6794,12 @@
       "name": "meridian.v1.ListAccountFiguresRequest.from_date"
     },
     {
-      "comment": " Each as it was announced (W2.12), by trade date.\n",
-      "name": "meridian.v1.ListActivitiesReply.activities"
+      "comment": " The deployment's accounts, read by a plugin acting for its admin\n in a session opened by Manage, to offer the accounts an external account\n can be linked to (W4.9, W6.4): from contract v20 every account the\n deployment admin granted the asking instance (W6.30), the instance the\n envelope's; every account before v20. Its identity alone.\n",
+      "name": "meridian.v1.ListAccountsRequest"
     },
     {
-      "comment": " The point in the store's record the page was read at.\n",
-      "name": "meridian.v1.ListActivitiesReply.as_of"
+      "comment": " Each as it was announced (W2.12), by trade date.\n",
+      "name": "meridian.v1.ListActivitiesReply.activities"
     },
     {
       "comment": " The first date the source can read the named account's activity from,\n as its sync status last said (W2.1): an opening balance older than it\n has no activity to explain it. Empty where the request names no account\n or the source has not said.\n",
@@ -6804,6 +6808,10 @@
     {
       "comment": " The re-resolutions of the activities answered (W2.16, contract v15),\n each naming its activity and account, in the order recorded; on a read\n since a watermark, every re-resolution recorded after it, whether or not\n its activity was. The activities above stay as first recorded: an\n activity's instrument is its latest re-resolution's, or its own where\n there is none. Empty where none was re-resolved, and before v15.\n",
       "name": "meridian.v1.ListActivitiesReply.re_resolutions"
+    },
+    {
+      "comment": " The point in the store's record the page was read at.\n",
+      "name": "meridian.v1.ListActivitiesReply.watermark"
     },
     {
       "comment": " Read an account's activity (W2.11), by trade date, paged.\n",
@@ -6974,12 +6982,12 @@
       "name": "meridian.v1.ListCorporateActionsRequest.to_date"
     },
     {
-      "comment": " The point in the store's record the page was read at.\n",
-      "name": "meridian.v1.ListCustodialPositionsReply.as_of"
-    },
-    {
       "comment": " Populated only when include_unresolved was set.\n",
       "name": "meridian.v1.ListCustodialPositionsReply.unresolved"
+    },
+    {
+      "comment": " The point in the store's record the page was read at.\n",
+      "name": "meridian.v1.ListCustodialPositionsReply.watermark"
     },
     {
       "comment": " Read custodial positions, and the unresolved holdings beside them (W2.7).\n",
@@ -7230,6 +7238,14 @@
       "name": "meridian.v1.ListFactorsRequest.to_date"
     },
     {
+      "comment": " Where the next read starts; empty when there is nothing further.\n",
+      "name": "meridian.v1.ListFiledTicketsReply.next_cursor"
+    },
+    {
+      "comment": " One of: the tickets named, the tickets filed under the keys named, or every\n ticket this plugin filed since the cursor (from the first when it is empty).\n Answered for the instance the envelope names and no other.\n",
+      "name": "meridian.v1.ListFiledTicketsRequest"
+    },
+    {
       "comment": " Contract v28 (W10.6): ListFilings's answer.\n",
       "name": "meridian.v1.ListFilingsReply"
     },
@@ -7378,6 +7394,18 @@
       "name": "meridian.v1.ListIdentifierUsageRequest.period_start"
     },
     {
+      "comment": " The schemes the deployment declares it is licensed for (contract v25).\n",
+      "name": "meridian.v1.ListInstrumentUsageReportsReply.licensed_schemes"
+    },
+    {
+      "comment": " The setting in force (`reports_usage`), so the page says whether the\n report is on.\n",
+      "name": "meridian.v1.ListInstrumentUsageReportsReply.reports_usage"
+    },
+    {
+      "comment": " The reports the conductor sent.\n",
+      "name": "meridian.v1.ListInstrumentUsageReportsRequest"
+    },
+    {
       "comment": " Empty when the listing is exhausted.\n",
       "name": "meridian.v1.ListInstrumentsReply.next_cursor"
     },
@@ -7442,16 +7470,16 @@
       "name": "meridian.v1.ListLifecycleEventsReply"
     },
     {
-      "comment": " The head of each partition the read saw, at one snapshot. Never empty.\n",
-      "name": "meridian.v1.ListLifecycleEventsReply.as_of"
-    },
-    {
       "comment": " Each with its state, in the account's sequence. None in the window.\n",
       "name": "meridian.v1.ListLifecycleEventsReply.events"
     },
     {
       "comment": " Opaque. Empty when nothing follows.\n",
       "name": "meridian.v1.ListLifecycleEventsReply.next_cursor"
+    },
+    {
+      "comment": " The head of each partition the read saw, at one snapshot. Never empty.\n",
+      "name": "meridian.v1.ListLifecycleEventsReply.watermark"
     },
     {
       "comment": " Contract v28 (W9.19): ListLifecycleEvents's request.\n",
@@ -7500,6 +7528,30 @@
     {
       "comment": " The table's version, which each answer's provenance names.\n",
       "name": "meridian.v1.ListModelRoutingReply.version"
+    },
+    {
+      "comment": " Whether a deployment admin allowed the instance an archive, and its\n bound (W8.7); unset when never allowed.\n",
+      "name": "meridian.v1.ListMovesReply.archive"
+    },
+    {
+      "comment": " Per kind, what the archive holds: the units archived and not deleted,\n summed from the moves.\n",
+      "name": "meridian.v1.ListMovesReply.archived"
+    },
+    {
+      "comment": " A page of the instance's moves, newest first, each as recorded.\n",
+      "name": "meridian.v1.ListMovesReply.moves"
+    },
+    {
+      "comment": " Empty when there is no older page.\n",
+      "name": "meridian.v1.ListMovesReply.next_cursor"
+    },
+    {
+      "comment": " The dashboard reads an edge plugin's moves for its Summary, newest first.\n",
+      "name": "meridian.v1.ListMovesRequest"
+    },
+    {
+      "comment": " Empty for the newest page; the reply's `next_cursor` for the next.\n",
+      "name": "meridian.v1.ListMovesRequest.cursor"
     },
     {
       "comment": " Each kind of record the order path delivers, in its own list, so a\n catch-up after a gap or a loss reads the records its row carries: an\n order's (OrderUpdated), a placement's (PlacementUpdated), an execution's\n (ExecutionRecorded), an unplaced fact's (UnplacedFactRecorded).\n",
@@ -8006,12 +8058,12 @@
       "name": "meridian.v1.ListSourceSwitchesRequest.page_size"
     },
     {
-      "comment": " The point in the store's record the page was read at.\n",
-      "name": "meridian.v1.ListStatementsReply.as_of"
-    },
-    {
       "comment": " Completed statements only, each as it was announced (W2.5).\n",
       "name": "meridian.v1.ListStatementsReply.statements"
+    },
+    {
+      "comment": " The point in the store's record the page was read at.\n",
+      "name": "meridian.v1.ListStatementsReply.watermark"
     },
     {
       "comment": " Read completed statements and their figures (W2.9).\n\n How a reconciliation, or a plugin seeding after a restart, reads the\n figures without having heard W2.5: they are on the statement and on no\n position. An open statement is not listed.\n",
@@ -8118,12 +8170,12 @@
       "name": "meridian.v1.ListStatisticsRequest.to_date"
     },
     {
-      "comment": " The point in the store's record the page was read at.\n",
-      "name": "meridian.v1.ListSyncStatusesReply.as_of"
-    },
-    {
       "comment": " Each as it was announced (W2.13).\n",
       "name": "meridian.v1.ListSyncStatusesReply.statuses"
+    },
+    {
+      "comment": " The point in the store's record the page was read at.\n",
+      "name": "meridian.v1.ListSyncStatusesReply.watermark"
     },
     {
       "comment": " Read the latest sync status of each account in scope, or those recorded\n since a watermark (W2.14), paged.\n",
@@ -8198,7 +8250,7 @@
       "name": "meridian.v1.ListTradesRequest.subjects"
     },
     {
-      "comment": " The control partition's sequence they were read at. Kept (the product\n owner, 2026-10-12) with an invariant: it equals the control partition's\n head in the reply's `as_of`, so a reader may take either.\n",
+      "comment": " The control partition's sequence they were read at. Kept (the product\n owner, 2026-10-12) with an invariant: it equals the control partition's\n head in the reply's `watermark`, so a reader may take either.\n",
       "name": "meridian.v1.ListTradingInstructionsReply.control_sequence"
     },
     {
@@ -8220,18 +8272,6 @@
     {
       "comment": " W1.14. The records with no asset class, for a delegation that assigns\n asset classes (W1.12) and refused for any other. What deployments reported\n in them is a lead, never a source.\n",
       "name": "meridian.v1.ListUnclassifiedRequest"
-    },
-    {
-      "comment": " The schemes the deployment declares it is licensed for (contract v25).\n",
-      "name": "meridian.v1.ListUsageReportsReply.licensed_schemes"
-    },
-    {
-      "comment": " The setting in force (`reports_usage`), so the page says whether the\n report is on.\n",
-      "name": "meridian.v1.ListUsageReportsReply.reports_usage"
-    },
-    {
-      "comment": " The reports the conductor sent.\n",
-      "name": "meridian.v1.ListUsageReportsRequest"
     },
     {
       "comment": " Empty when the listing is exhausted.\n",
@@ -9178,32 +9218,56 @@
       "name": "meridian.v1.MoveAccountRequest.target_partition"
     },
     {
-      "comment": " What became of a unit.\n",
-      "name": "meridian.v1.MoveOutcome"
-    },
-    {
       "comment": " The group that owned the partition when the move began.\n",
-      "name": "meridian.v1.MovePartitionReply.from_group"
+      "name": "meridian.v1.MoveBookPartitionReply.from_group"
     },
     {
       "comment": " When the target began following the partition's log; the move's record,\n PartitionMoved, is written when the target owns it, or\n PartitionMoveAborted when the move does not switch.\n",
-      "name": "meridian.v1.MovePartitionReply.started_at_ns"
+      "name": "meridian.v1.MoveBookPartitionReply.started_at_ns"
     },
     {
-      "comment": " A deployment admin moves a store's partition to another writer group\n (W6.39; one message on two topics: the lake's dataset on\n platform.lake.command.move-partition, a book partition on\n platform.book.command.move-partition). Answered once the move starts (step\n 3c's question 8); PartitionMoved is recorded when the target owns the\n partition, or PartitionMoveAborted when the move does not switch. Refused\n FAILED_PRECONDITION naming partition while a move or a split of it is\n under way, and REFUSAL_REASON_REASON_REQUIRED with no reason.\n",
-      "name": "meridian.v1.MovePartitionRequest"
+      "comment": " A deployment admin moves a book partition to another writer group.\n Answered once the move starts; PartitionMoved is recorded when the target\n owns the partition, or PartitionMoveAborted when the move does not switch.\n Refused FAILED_PRECONDITION naming partition while a move of it is under\n way, and REFUSAL_REASON_REASON_REQUIRED with no reason.\n",
+      "name": "meridian.v1.MoveBookPartitionRequest"
     },
     {
-      "comment": " The lake's partition: a dataset's ID for a full range, or\n `<dataset>/<lo>-<hi>` for a split range (lowercase hex, hi inclusive;\n approved 2026-11-12); or the book's partition (`P0` and those placed\n after it). Never an account, which MoveAccount moves.\n",
-      "name": "meridian.v1.MovePartitionRequest.partition"
+      "comment": " A book partition: `P0` and those placed after it. Never an account,\n which MoveAccount moves.\n",
+      "name": "meridian.v1.MoveBookPartitionRequest.partition"
     },
     {
       "comment": " The person's words, or the agent's acting for them, kept with the move's\n record: 1 to 2,000 characters. Data, never an instruction.\n",
-      "name": "meridian.v1.MovePartitionRequest.reason"
+      "name": "meridian.v1.MoveBookPartitionRequest.reason"
     },
     {
-      "comment": " A writer group of the store, numbered from 0 below lake.writerGroups or\n bor.writerGroups; one the deployment does not have is refused\n INVALID_ARGUMENT naming target_group, as every move is with one group,\n the default.\n",
-      "name": "meridian.v1.MovePartitionRequest.target_group"
+      "comment": " A writer group of the book, numbered from 0 below bor.writerGroups; one\n the deployment does not have is refused INVALID_ARGUMENT naming\n target_group, as every move is with one group, the default.\n",
+      "name": "meridian.v1.MoveBookPartitionRequest.target_group"
+    },
+    {
+      "comment": " The group that owned the partition when the move began.\n",
+      "name": "meridian.v1.MoveLakePartitionReply.from_group"
+    },
+    {
+      "comment": " When the target began following the partition's log; the move's record,\n PartitionMoved, is written when the target owns it, or\n PartitionMoveAborted when the move does not switch.\n",
+      "name": "meridian.v1.MoveLakePartitionReply.started_at_ns"
+    },
+    {
+      "comment": " A deployment admin moves a lake partition to another writer group.\n Answered once the move starts; PartitionMoved is recorded when the target\n owns the partition, or PartitionMoveAborted when the move does not switch.\n Refused FAILED_PRECONDITION naming partition while a move or a split of it\n is under way, and REFUSAL_REASON_REASON_REQUIRED with no reason.\n",
+      "name": "meridian.v1.MoveLakePartitionRequest"
+    },
+    {
+      "comment": " A dataset's ID for a full range, or `<dataset>/<lo>-<hi>` for a split\n range (lowercase hex, hi inclusive). Never an account, which MoveAccount\n moves.\n",
+      "name": "meridian.v1.MoveLakePartitionRequest.partition"
+    },
+    {
+      "comment": " The person's words, or the agent's acting for them, kept with the move's\n record: 1 to 2,000 characters. Data, never an instruction.\n",
+      "name": "meridian.v1.MoveLakePartitionRequest.reason"
+    },
+    {
+      "comment": " A writer group of the lake, numbered from 0 below lake.writerGroups; one\n the deployment does not have is refused INVALID_ARGUMENT naming\n target_group, as every move is with one group, the default.\n",
+      "name": "meridian.v1.MoveLakePartitionRequest.target_group"
+    },
+    {
+      "comment": " What became of a unit.\n",
+      "name": "meridian.v1.MoveOutcome"
     },
     {
       "comment": " One move as the conductor recorded it (W4.13): the move the sidecar\n reported, and who and when.\n",
@@ -9994,14 +10058,6 @@
       "name": "meridian.v1.OrderDirection"
     },
     {
-      "comment": " Each with its actor, its times, and the prepared change it was made\n from where one was.\n",
-      "name": "meridian.v1.OrderHistoryReply.entries"
-    },
-    {
-      "comment": " One order's journal from its first entry; the history never changes.\n",
-      "name": "meridian.v1.OrderHistoryRequest"
-    },
-    {
       "comment": " The link on a child order (W11.1; Q41), or, from contract v27, on a\n member of a net order, naming the net as its parent.\n",
       "name": "meridian.v1.OrderLink"
     },
@@ -10148,6 +10204,10 @@
     {
       "comment": " An outcome the lake recorded, on its dataset's subject (contract v23).\n Never conflated: every version is delivered, and a reader that lost some\n catches up from the lake by the watermark it last saw (ListOutcomes).\n",
       "name": "meridian.v1.OutcomesRecordedEvent"
+    },
+    {
+      "comment": " One entry of the owner map, published after its change commits. A missed\n one is caught up by ReadOwnerMap, never inferred.\n",
+      "name": "meridian.v1.OwnerMapChangedEvent"
     },
     {
       "comment": " One entry of the owner map: an item of a store and the segment that owns\n it, with its token.\n",
@@ -10754,7 +10814,7 @@
       "name": "meridian.v1.PartitionMoved"
     },
     {
-      "comment": " True: a deployment admin's MovePartition, its reason kept beside it.\n False: a changed group count moved it.\n",
+      "comment": " True: a deployment admin's MoveLakePartition or MoveBookPartition, its\n reason kept beside it.\n False: a changed group count moved it.\n",
       "name": "meridian.v1.PartitionMoved.by_hand"
     },
     {
@@ -10766,7 +10826,7 @@
       "name": "meridian.v1.PartitionMoved.epoch"
     },
     {
-      "comment": " As MovePartitionReply.from_group.\n",
+      "comment": " As MoveLakePartitionReply.from_group or\n MoveBookPartitionReply.from_group.\n",
       "name": "meridian.v1.PartitionMoved.from_group"
     },
     {
@@ -11034,18 +11094,6 @@
       "name": "meridian.v1.PlacementUpdatedEvent"
     },
     {
-      "comment": " For shaping an interface -- which actions to show, whom a task can go to.\n Nothing here is an access decision; the sidecar checks each command itself.\n",
-      "name": "meridian.v1.PluginAccessReply"
-    },
-    {
-      "comment": " People who have signed in to the deployment, with the user groups they\n were in at their last sign-in. Nobody who has not signed in is here: the\n deployment holds no directory.\n",
-      "name": "meridian.v1.PluginAccessReply.people"
-    },
-    {
-      "comment": " The sidecar knows which plugin is asking.\n",
-      "name": "meridian.v1.PluginAccessRequest"
-    },
-    {
       "comment": " An instance's archive, as the conductor records it.\n",
       "name": "meridian.v1.PluginArchive"
     },
@@ -11118,30 +11166,6 @@
       "name": "meridian.v1.PluginCatalogue.next_cursor"
     },
     {
-      "comment": " Contract v28's amendment (ruling 696, 2026-10-26): the catalogue answered\n in pages, so its answer never outgrows what the broker carries -- on dev\n it reached 1,050,251 bytes past the broker's 1 MiB and every read of it\n timed out. A request naming nothing is answered as before, up to the\n page's budget.\n",
-      "name": "meridian.v1.PluginCatalogueRequest"
-    },
-    {
-      "comment": " next_cursor from the page before; empty for the first page.\n",
-      "name": "meridian.v1.PluginCatalogueRequest.cursor"
-    },
-    {
-      "comment": " The launches alone, no version: what the lake, the instrument store and\n the dashboard's home page read, none of them needing a declaration.\n",
-      "name": "meridian.v1.PluginCatalogueRequest.launches_only"
-    },
-    {
-      "comment": " One plugin's versions and launches alone; empty for every plugin's.\n",
-      "name": "meridian.v1.PluginCatalogueRequest.name"
-    },
-    {
-      "comment": " How many records -- versions and launches together -- a page holds at\n most; 0 for as many as the page's budget takes, and past 500 answered\n at 500. Whatever it says, the\n conductor ends a page at about 512 KiB, and says so with next_cursor.\n",
-      "name": "meridian.v1.PluginCatalogueRequest.page_size"
-    },
-    {
-      "comment": " One version of `name` alone, with the launches of it; empty for every\n version. Refused without a name.\n",
-      "name": "meridian.v1.PluginCatalogueRequest.version"
-    },
-    {
       "comment": " Contract v22 (W4.11, W11.21, W11.22): for a connectivity plugin, its\n link to its one `ems`, its scope the accounts that `ems` mapped on it;\n for an `ems`, the connectivity plugins linked to it, who may route\n through each, and its venue account map. The sidecar hands them to the\n plugin beside its scope (AccountScopeDelivery).\n",
       "name": "meridian.v1.PluginConfiguration.connectivity_link"
     },
@@ -11184,10 +11208,6 @@
     {
       "comment": " Something in a plugin's configuration changed; its sidecar asks again.\n Carries no setting, so every sidecar may hear it.\n",
       "name": "meridian.v1.PluginConfigurationChangedEvent"
-    },
-    {
-      "comment": " Answered for the instance the envelope names, and no other. Secrets travel\n only on this reply, never on a broadcast, because the broker narrows\n publishing to an instance and not subscribing.\n",
-      "name": "meridian.v1.PluginConfigurationRequest"
     },
     {
       "comment": " What a version declares beside its roles (W8.1, contract v11;\n spec/vendor-differences-have-a-place-in-the-contract, requirements 16, 19\n and 30, Q6 and Q15). Nothing about what it supports: its roles say that,\n and a plugin that falls short of one is not verified, never declared\n short. No value, account or identifier is ever in it.\n",
@@ -11730,18 +11750,6 @@
       "name": "meridian.v1.PriceBasis"
     },
     {
-      "comment": " A `pricing` plugin's answer to a batch (W12.3).\n",
-      "name": "meridian.v1.PriceBatchReply"
-    },
-    {
-      "comment": " Stamped by the sidecar: the answering instance.\n",
-      "name": "meridian.v1.PriceBatchReply.pricing_instance_id"
-    },
-    {
-      "comment": " Sensitivities its model declares: empty until v28 (the first\n release, §3 rule 4), so a v26 plugin stays valid when they arrive.\n",
-      "name": "meridian.v1.PriceBatchReply.sensitivities"
-    },
-    {
       "comment": " A batch the component hands the `pricing` instance a model id is routed\n to (W12.3), delivered to that instance alone and caught up by sequence.\n",
       "name": "meridian.v1.PriceBatchRequest"
     },
@@ -12099,7 +12107,7 @@
     },
     {
       "comment": " Stamped by the sidecar. Never empty on a record; a plugin leaves it empty.\n",
-      "name": "meridian.v1.QualityAssessment.assessed_by_instance"
+      "name": "meridian.v1.QualityAssessment.assessed_by_instance_id"
     },
     {
       "comment": " Contract v29: the row's message by its full name, as a want names it:\n meridian.v1.Price, meridian.v1.Bar; so a day's close and its bar, sharing a\n key, escalate apart. Never empty from v29; empty on an assessment recorded\n before it, read as the row key's only kind.\n",
@@ -12898,6 +12906,10 @@
       "name": "meridian.v1.ReResolveActivityRequest.source"
     },
     {
+      "comment": " The dashboard's refresh of everything it evaluates access from, at least\n every 30 seconds (decisions/015).\n",
+      "name": "meridian.v1.ReadAccessRecordsRequest"
+    },
+    {
       "comment": " W11.39: the guard read.\n",
       "name": "meridian.v1.ReadAgentOrdersDemoOnlyRequest"
     },
@@ -12990,14 +13002,6 @@
       "name": "meridian.v1.ReadDeploymentTimeZoneRequest"
     },
     {
-      "comment": " Where the next read starts; empty when there is nothing further.\n",
-      "name": "meridian.v1.ReadFiledTicketsReply.next_cursor"
-    },
-    {
-      "comment": " One of: the tickets named, the tickets filed under the keys named, or every\n ticket this plugin filed since the cursor (from the first when it is empty).\n Answered for the instance the envelope names and no other.\n",
-      "name": "meridian.v1.ReadFiledTicketsRequest"
-    },
-    {
       "comment": " W6.36: the pivots read, by the analytics component as it converts a job's\n legs (W12.2) and by the dashboard.\n",
       "name": "meridian.v1.ReadFxPivotCurrenciesRequest"
     },
@@ -13042,32 +13046,80 @@
       "name": "meridian.v1.ReadLocalRecordOrdersRequest"
     },
     {
-      "comment": " Whether a deployment admin allowed the instance an archive, and its\n bound (W8.7); unset when never allowed.\n",
-      "name": "meridian.v1.ReadMovesReply.archive"
+      "comment": " Each with its actor, its times, and the prepared change it was made\n from where one was.\n",
+      "name": "meridian.v1.ReadOrderHistoryReply.entries"
     },
     {
-      "comment": " Per kind, what the archive holds: the units archived and not deleted,\n summed from the moves.\n",
-      "name": "meridian.v1.ReadMovesReply.archived"
+      "comment": " One order's journal from its first entry; the history never changes.\n",
+      "name": "meridian.v1.ReadOrderHistoryRequest"
     },
     {
-      "comment": " A page of the instance's moves, newest first, each as recorded.\n",
-      "name": "meridian.v1.ReadMovesReply.moves"
+      "comment": " The ownership record's change sequence the reply was read at.\n",
+      "name": "meridian.v1.ReadOwnerMapReply.map_position"
     },
     {
-      "comment": " Empty when there is no older page.\n",
-      "name": "meridian.v1.ReadMovesReply.next_cursor"
+      "comment": " Each store's shape number the reply was read under.\n",
+      "name": "meridian.v1.ReadOwnerMapReply.shapes"
     },
     {
-      "comment": " The dashboard reads an edge plugin's moves for its Summary, newest first.\n",
-      "name": "meridian.v1.ReadMovesRequest"
+      "comment": " The owner map, read from the conductor by an asker with no login to the\n control database: the entries changed after a position, one item's entry\n looked up alone, or the entry of the partition holding an account. An\n account's entry is only looked up, never listed.\n",
+      "name": "meridian.v1.ReadOwnerMapRequest"
     },
     {
-      "comment": " Empty for the newest page; the reply's `next_cursor` for the next.\n",
-      "name": "meridian.v1.ReadMovesRequest.cursor"
+      "comment": " One account looked up alone, with `store`: the reply holds the entry of\n the partition that holds it.\n",
+      "name": "meridian.v1.ReadOwnerMapRequest.account_id"
+    },
+    {
+      "comment": " The map position the asker holds; the reply holds each entry changed\n after it. 0 asks from the first.\n",
+      "name": "meridian.v1.ReadOwnerMapRequest.after_map_position"
+    },
+    {
+      "comment": " One item looked up alone: its store and item. Empty reads the entries\n changed after `after_map_position`.\n",
+      "name": "meridian.v1.ReadOwnerMapRequest.store"
     },
     {
       "comment": " W8.19: a pack's page.\n",
       "name": "meridian.v1.ReadPackRequest"
+    },
+    {
+      "comment": " For shaping an interface -- which actions to show, whom a task can go to.\n Nothing here is an access decision; the sidecar checks each command itself.\n",
+      "name": "meridian.v1.ReadPluginAccessReply"
+    },
+    {
+      "comment": " People who have signed in to the deployment, with the user groups they\n were in at their last sign-in. Nobody who has not signed in is here: the\n deployment holds no directory.\n",
+      "name": "meridian.v1.ReadPluginAccessReply.people"
+    },
+    {
+      "comment": " The sidecar knows which plugin is asking.\n",
+      "name": "meridian.v1.ReadPluginAccessRequest"
+    },
+    {
+      "comment": " Contract v28's amendment (ruling 696, 2026-10-26): the catalogue answered\n in pages, so its answer never outgrows what the broker carries -- on dev\n it reached 1,050,251 bytes past the broker's 1 MiB and every read of it\n timed out. A request naming nothing is answered as before, up to the\n page's budget.\n",
+      "name": "meridian.v1.ReadPluginCatalogueRequest"
+    },
+    {
+      "comment": " next_cursor from the page before; empty for the first page.\n",
+      "name": "meridian.v1.ReadPluginCatalogueRequest.cursor"
+    },
+    {
+      "comment": " The launches alone, no version: what the lake, the instrument store and\n the dashboard's home page read, none of them needing a declaration.\n",
+      "name": "meridian.v1.ReadPluginCatalogueRequest.launches_only"
+    },
+    {
+      "comment": " One plugin's versions and launches alone; empty for every plugin's.\n",
+      "name": "meridian.v1.ReadPluginCatalogueRequest.name"
+    },
+    {
+      "comment": " How many records -- versions and launches together -- a page holds at\n most; 0 for as many as the page's budget takes, and past 500 answered\n at 500. Whatever it says, the\n conductor ends a page at about 512 KiB, and says so with next_cursor.\n",
+      "name": "meridian.v1.ReadPluginCatalogueRequest.page_size"
+    },
+    {
+      "comment": " One version of `name` alone, with the launches of it; empty for every\n version. Refused without a name.\n",
+      "name": "meridian.v1.ReadPluginCatalogueRequest.version"
+    },
+    {
+      "comment": " Answered for the instance the envelope names, and no other. Secrets travel\n only on this reply, never on a broadcast, because the broker narrows\n publishing to an instance and not subscribing.\n",
+      "name": "meridian.v1.ReadPluginConfigurationRequest"
     },
     {
       "comment": " The version's declaration, from which the Reference is drawn.\n",
@@ -14802,6 +14854,14 @@
       "name": "meridian.v1.RevokeInvitationReply.revoked"
     },
     {
+      "comment": " Refused for the last permission to deployment admin, so a deployment is\n never left without an administrator. Any permission to All plugins (admin)\n may be withdrawn, so a firm that separates the duties has deployment admins\n who configure no plugin (W6.7).\n",
+      "name": "meridian.v1.RevokePermissionRequest"
+    },
+    {
+      "comment": " Contract v28 (W6.7; sdk-contract/withdrawing-a-permission-request-carries-a-note):\n why, required, on the withdrawal's own record (decisions/031).\n",
+      "name": "meridian.v1.RevokePermissionRequest.note"
+    },
+    {
       "comment": " Nothing built after it is trusted; at most now.\n",
       "name": "meridian.v1.RevokeSigningKeyRequest.not_trusted_after_ns"
     },
@@ -15246,7 +15306,7 @@
       "name": "meridian.v1.SUBJECT_KIND_SERVICE_ACCOUNT"
     },
     {
-      "comment": " A person, or nobody where the subject is empty: every subject before\n v21.\n",
+      "comment": " Nobody: the subject is empty. A record written before contract 31 that\n names a subject with this kind names a person.\n",
       "name": "meridian.v1.SUBJECT_KIND_UNSPECIFIED"
     },
     {
@@ -15858,12 +15918,12 @@
       "name": "meridian.v1.SetPublisherStatusRequest.reason"
     },
     {
-      "comment": " The plugin usage report's setting (W5.19): on by default.\n",
-      "name": "meridian.v1.SetReportsPluginUsageRequest"
+      "comment": " A deployment admin turns the report on or off, with a reason.\n",
+      "name": "meridian.v1.SetReportsInstrumentUsageRequest"
     },
     {
-      "comment": " A deployment admin turns the report on or off, with a reason.\n",
-      "name": "meridian.v1.SetReportsUsageRequest"
+      "comment": " The plugin usage report's setting (W5.19): on by default.\n",
+      "name": "meridian.v1.SetReportsPluginUsageRequest"
     },
     {
       "comment": " W1.12.\n",
@@ -15930,7 +15990,7 @@
       "name": "meridian.v1.SetWorkingConditionRequest.set"
     },
     {
-      "comment": " The level an instruction was set at, from the claims; an entry is lifted\n only at the level that set it.\n",
+      "comment": " The level a trading instruction was set at, from the claims; an entry is\n lifted only at the level that set it.\n",
       "name": "meridian.v1.SetterLevel"
     },
     {
@@ -16315,7 +16375,7 @@
     },
     {
       "comment": " The instance that recorded it, stamped by its sidecar.\n",
-      "name": "meridian.v1.Source.instance"
+      "name": "meridian.v1.Source.instance_id"
     },
     {
       "comment": " That plugin's version when it recorded it: decided by the lake from the\n version the deployment launched the instance at, never the plugin's word.\n",
@@ -16708,6 +16768,10 @@
     {
       "comment": " How long it keeps a raw record, in days, from when it received it: the\n reach of a backfill, and what the deployment keeps the storage for. At\n least one. From contract v16 the default of a version declaring no\n kinds; with kinds, each kind's window says it.\n",
       "name": "meridian.v1.StorageDeclaration.retention_days"
+    },
+    {
+      "comment": " A store and the shape number its owner map was read under.\n",
+      "name": "meridian.v1.StoreShape"
     },
     {
       "comment": " What a plugin keeps of one kind of raw record (W4.5, contract v16): what\n its storage holds, a count and a span, and the bytes the kind uses of the\n instance's archive; never a record, an account or a key.\n",
@@ -17227,7 +17291,7 @@
     },
     {
       "comment": " The plugin instance, when the kind is `plugin`.\n",
-      "name": "meridian.v1.TicketSubject.instance"
+      "name": "meridian.v1.TicketSubject.instance_id"
     },
     {
       "comment": " `plugin`, a part of core (`dashboard`, `bor`, `street`, `instrument`,\n `conductor`, `chart`, `cli`, `sdk`), or `platform`.\n",
@@ -17418,7 +17482,7 @@
       "name": "meridian.v1.TradingInstructionChangedEvent"
     },
     {
-      "comment": " What an instruction names: a deployment admin's an account, All accounts,\n a plugin, a person, a service account or a user group; a plugin admin's\n their plugin, or a person, service account or account within it, naming\n the plugin beside it.\n",
+      "comment": " What a trading instruction names: a deployment admin's an account, All\n accounts, a plugin, a person, a service account or a user group; a plugin\n admin's their plugin, or a person, service account or account within it,\n naming the plugin beside it.\n",
       "name": "meridian.v1.TradingInstructionTarget"
     },
     {
@@ -17430,7 +17494,7 @@
       "name": "meridian.v1.TradingInstructionTarget.subject"
     },
     {
-      "comment": " Conventions each plugin honours; the book refuses and cancels nothing for\n any (Q1, Q18). The most restrictive in force governs.\n",
+      "comment": " A trading instruction's value: a convention each plugin honours; the\n book refuses and cancels nothing for any. The most restrictive in force\n governs.\n",
       "name": "meridian.v1.TradingInstructionValue"
     },
     {
@@ -17803,7 +17867,7 @@
     },
     {
       "comment": " When the platform recorded it. Stamped by the platform, never accepted\n from a caller.\n",
-      "name": "meridian.v1.VenueRecord.record_time_ns"
+      "name": "meridian.v1.VenueRecord.recorded_at_ns"
     },
     {
       "comment": " An IANA time zone: the venue's local time, which its sessions and a\n business date at it are in.\n",
@@ -17886,6 +17950,10 @@
       "name": "meridian.v1.WantsChangedEvent"
     },
     {
+      "comment": " The instance the change is sent to.\n",
+      "name": "meridian.v1.WantsChangedEvent.instance_id"
+    },
+    {
       "comment": " This change's sequence, and the one before it for this instance; 0\n where that is not known.\n",
       "name": "meridian.v1.WantsChangedEvent.sequence"
     },
@@ -17916,14 +17984,6 @@
     {
       "comment": " Why, kept with the change's record (decisions/031; contract v17).\n Through /mcp every change carries one (W6.20).\n",
       "name": "meridian.v1.WithdrawArchiveRequest.note"
-    },
-    {
-      "comment": " Refused for the last permission to deployment admin, so a deployment is\n never left without an administrator. Any permission to All plugins (admin)\n may be withdrawn, so a firm that separates the duties has deployment admins\n who configure no plugin (W6.7).\n",
-      "name": "meridian.v1.WithdrawPermissionRequest"
-    },
-    {
-      "comment": " Contract v28 (W6.7; sdk-contract/withdrawing-a-permission-request-carries-a-note):\n why, required, on the withdrawal's own record (decisions/031).\n",
-      "name": "meridian.v1.WithdrawPermissionRequest.note"
     },
     {
       "comment": " W8.17: staff withdraw a pack, or restore one withdrawn.\n",

@@ -89,7 +89,7 @@ pub struct AcknowledgeAlertResult {
     pub journal: ::core::option::Option<JournalRef>,
 }
 /// W11.14. Late fact only; does not tie out is never acknowledged.
-/// The params of AcknowledgeFlag: meridian.v1.AcknowledgeFlagRequest, less what the sidecar sets.
+/// The params of AcknowledgeFlag: meridian.v1.AcknowledgeOrderConditionRequest, less what the sidecar sets.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct AcknowledgeFlagParams {
     #[prost(string, tag = "1")]
@@ -124,7 +124,7 @@ pub struct AcknowledgeFlagResult {
     pub change_request_id: ::prost::alloc::string::String,
 }
 /// A `pricing` plugin's answer to a batch (W12.3).
-/// The params of AnswerPriceBatch: meridian.v1.PriceBatchReply, less what the sidecar sets.
+/// The params of AnswerPriceBatch: meridian.v1.AnswerPriceBatchRequest, less what the sidecar sets.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct AnswerPriceBatchParams {
     #[prost(string, tag = "1")]
@@ -652,7 +652,7 @@ pub struct ListAccountAttributesResult {
     #[prost(string, tag = "2")]
     pub next_cursor: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "3")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
 }
 /// The params of ListAccountFigures: meridian.v1.ListAccountFiguresRequest, less what the sidecar sets.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -684,7 +684,7 @@ pub struct ListAccountFiguresResult {
     #[prost(string, tag = "2")]
     pub next_cursor: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "3")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
 }
 /// Read an account's activity (W2.11), by trade date, paged.
 /// The params of ListActivities: meridian.v1.ListActivitiesRequest, less what the sidecar sets.
@@ -717,7 +717,7 @@ pub struct ListActivitiesResult {
     pub next_cursor: ::prost::alloc::string::String,
     /// The point in the store's record the page was read at.
     #[prost(message, optional, tag = "3")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
     /// The first date the source can read the named account's activity from,
     /// as its sync status last said (W2.1): an opening balance older than it
     /// has no activity to explain it. Empty where the request names no account
@@ -761,7 +761,7 @@ pub struct ListAlertsResult {
     #[prost(message, repeated, tag = "1")]
     pub alerts: ::prost::alloc::vec::Vec<Alert>,
     #[prost(message, optional, tag = "2")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
     #[prost(string, tag = "3")]
     pub next_cursor: ::prost::alloc::string::String,
 }
@@ -833,7 +833,7 @@ pub struct ListBookingsResult {
     #[prost(message, repeated, tag = "1")]
     pub bookings: ::prost::alloc::vec::Vec<Booking>,
     #[prost(message, optional, tag = "2")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
     #[prost(string, tag = "3")]
     pub next_cursor: ::prost::alloc::string::String,
 }
@@ -860,7 +860,7 @@ pub struct ListBreaksResult {
     #[prost(string, tag = "2")]
     pub next_cursor: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "3")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
 }
 /// Contract v28 (W10.6): ListCorporateActions's request.
 /// The params of ListCorporateActions: meridian.v1.ListCorporateActionsRequest, less what the sidecar sets.
@@ -964,7 +964,7 @@ pub struct ListCustodialPositionsResult {
     pub next_cursor: ::prost::alloc::string::String,
     /// The point in the store's record the page was read at.
     #[prost(message, optional, tag = "4")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
 }
 /// The datasets a reader may read, with their catalogue entries; and, to the
 /// dashboard, every dataset with its licence and entitlements.
@@ -1357,7 +1357,7 @@ pub struct ListLifecycleEventsResult {
     pub events: ::prost::alloc::vec::Vec<LifecycleEvent>,
     /// The head of each partition the read saw, at one snapshot. Never empty.
     #[prost(message, optional, tag = "2")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
     /// Opaque. Empty when nothing follows.
     #[prost(string, tag = "3")]
     pub next_cursor: ::prost::alloc::string::String,
@@ -1381,7 +1381,7 @@ pub struct ListLocatesResult {
     #[prost(message, repeated, tag = "1")]
     pub locates: ::prost::alloc::vec::Vec<Locate>,
     #[prost(message, optional, tag = "2")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
     #[prost(string, tag = "3")]
     pub next_cursor: ::prost::alloc::string::String,
 }
@@ -1426,7 +1426,7 @@ pub struct ListOrdersResult {
     #[prost(message, repeated, tag = "1")]
     pub orders: ::prost::alloc::vec::Vec<Order>,
     #[prost(message, optional, tag = "2")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
     #[prost(string, tag = "3")]
     pub next_cursor: ::prost::alloc::string::String,
     #[prost(message, repeated, tag = "4")]
@@ -1492,7 +1492,7 @@ pub struct ListPositionsResult {
     #[prost(string, tag = "2")]
     pub next_cursor: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "3")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
 }
 /// The batches waiting for the asking instance after a sequence (W12.3).
 /// The params of ListPriceBatches: meridian.v1.ListPriceBatchesRequest, less what the sidecar sets.
@@ -1954,7 +1954,7 @@ pub struct ListStatementsResult {
     pub next_cursor: ::prost::alloc::string::String,
     /// The point in the store's record the page was read at.
     #[prost(message, optional, tag = "3")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
 }
 /// Contract v28 (W10.6): ListStatistics's request.
 /// The params of ListStatistics: meridian.v1.ListStatisticsRequest, less what the sidecar sets.
@@ -2070,7 +2070,7 @@ pub struct ListSyncStatusesResult {
     pub next_cursor: ::prost::alloc::string::String,
     /// The point in the store's record the page was read at.
     #[prost(message, optional, tag = "3")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
 }
 /// W3.24: the templates the store holds, unscoped reference data.
 /// The params of ListTemplates: meridian.v1.ListTemplatesRequest, less what the sidecar sets.
@@ -2187,11 +2187,11 @@ pub struct ListTradingInstructionsResult {
     pub instructions: ::prost::alloc::vec::Vec<TradingInstruction>,
     /// The control partition's sequence they were read at. Kept (the product
     /// owner, 2026-10-12) with an invariant: it equals the control partition's
-    /// head in the reply's `as_of`, so a reader may take either.
+    /// head in the reply's `watermark`, so a reader may take either.
     #[prost(uint64, tag = "2")]
     pub control_sequence: u64,
     #[prost(message, optional, tag = "3")]
-    pub as_of: ::core::option::Option<Watermark>,
+    pub watermark: ::core::option::Option<Watermark>,
     #[prost(string, tag = "4")]
     pub next_cursor: ::prost::alloc::string::String,
     /// Set while a restore pauses trading in every account; absent when none
@@ -2638,7 +2638,7 @@ pub struct ReResolveActivityResult {
 /// can be linked to (W4.9, W6.4): from contract v20 every account the
 /// deployment admin granted the asking instance (W6.30), the instance the
 /// envelope's; every account before v20. Its identity alone.
-/// The params of ReadAccountsForLinking: meridian.v1.AccountsRequest, less what the sidecar sets.
+/// The params of ReadAccountsForLinking: meridian.v1.ListAccountsRequest, less what the sidecar sets.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReadAccountsForLinkingParams {
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -2773,7 +2773,7 @@ pub struct ReadLocalRecordOrdersResult {
     pub open_order_count: i64,
 }
 /// One order's journal from its first entry; the history never changes.
-/// The params of ReadOrderHistory: meridian.v1.OrderHistoryRequest, less what the sidecar sets.
+/// The params of ReadOrderHistory: meridian.v1.ReadOrderHistoryRequest, less what the sidecar sets.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReadOrderHistoryParams {
     #[prost(string, tag = "1")]
@@ -2785,7 +2785,7 @@ pub struct ReadOrderHistoryParams {
     #[prost(string, tag = "4")]
     pub cursor: ::prost::alloc::string::String,
 }
-/// The result of ReadOrderHistory: meridian.v1.OrderHistoryReply.
+/// The result of ReadOrderHistory: meridian.v1.ReadOrderHistoryReply.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReadOrderHistoryResult {
     /// Each with its actor, its times, and the prepared change it was made
@@ -8537,7 +8537,7 @@ pub struct ObservationMeta {
 pub struct Source {
     /// The instance that recorded it, stamped by its sidecar.
     #[prost(string, tag = "1")]
-    pub instance: ::prost::alloc::string::String,
+    pub instance_id: ::prost::alloc::string::String,
     /// That plugin's version when it recorded it: decided by the lake from the
     /// version the deployment launched the instance at, never the plugin's word.
     #[prost(string, tag = "2")]
@@ -8590,7 +8590,7 @@ pub struct DatasetRef {
     pub dataset: ::prost::alloc::string::String,
     /// The instance that serves it.
     #[prost(string, tag = "2")]
-    pub instance: ::prost::alloc::string::String,
+    pub instance_id: ::prost::alloc::string::String,
     /// Who originated the data, and who carried it when an aggregator did, as
     /// the catalogue declares them.
     #[prost(string, tag = "3")]
@@ -8760,7 +8760,7 @@ pub struct DatasetLiveness {
     pub alive_at_ns: i64,
     /// The recording instance, stamped by its sidecar.
     #[prost(string, tag = "4")]
-    pub instance: ::prost::alloc::string::String,
+    pub instance_id: ::prost::alloc::string::String,
 }
 /// Contract v28: a corporate action as announced, a declared dividend in v28:
 /// market data, never a servicing event (contract v28).
@@ -9208,7 +9208,7 @@ pub struct DatasetEntitlement {
     pub dataset: ::prost::alloc::string::String,
     /// The plugin instance entitled.
     #[prost(string, tag = "2")]
-    pub instance: ::prost::alloc::string::String,
+    pub instance_id: ::prost::alloc::string::String,
     /// Whether it may read the dataset; false withdraws it.
     #[prost(bool, tag = "3")]
     pub allowed: bool,
@@ -9323,7 +9323,7 @@ pub struct EventGroup {
     pub valid_from_ns: i64,
     /// Stamped by the store.
     #[prost(int64, tag = "11")]
-    pub record_time_ns: i64,
+    pub recorded_at_ns: i64,
     /// True for the deployment's own `LCL-` group, not yet matched or minted.
     #[prost(bool, tag = "12")]
     pub provisional: bool,
@@ -10454,7 +10454,7 @@ pub struct InstrumentReplacedEvent {
 ///    reference time  the as-of a resolution is FOR. A query parameter, never a
 ///                    field here.
 ///    effective time  valid_from_ns -- when this mapping became true in the world.
-///    record time     record_time_ns -- when the authority knew it.
+///    record time     recorded_at_ns -- when the authority knew it.
 ///
 /// Identifiers get reused: a ticker freed by a delisting is later reassigned to
 /// a different instrument. A consumer resolving a historical date must key on
@@ -10503,7 +10503,7 @@ pub struct InstrumentRecord {
     /// Record time. Stamped by the store, never accepted from a caller: knowledge
     /// cannot be back-dated.
     #[prost(int64, tag = "10")]
-    pub record_time_ns: i64,
+    pub recorded_at_ns: i64,
     /// In a deployment (contract v10): where each value in force came from --
     /// the asset class, the currency, the description and each identifier --
     /// with the person who set or accepted it, or the plugin that reported it
@@ -12003,10 +12003,10 @@ pub struct TradingInstruction {
     #[prost(message, optional, tag = "7")]
     pub last_change: ::core::option::Option<JournalRef>,
 }
-/// What an instruction names: a deployment admin's an account, All accounts,
-/// a plugin, a person, a service account or a user group; a plugin admin's
-/// their plugin, or a person, service account or account within it, naming
-/// the plugin beside it.
+/// What a trading instruction names: a deployment admin's an account, All
+/// accounts, a plugin, a person, a service account or a user group; a plugin
+/// admin's their plugin, or a person, service account or account within it,
+/// naming the plugin beside it.
 /// A mirror of meridian.v1.TradingInstructionTarget.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct TradingInstructionTarget {
@@ -12368,7 +12368,7 @@ pub struct InputPrice {
     pub version: u64,
     /// Its source time: the `event` time where present, else the earliest.
     #[prost(int64, tag = "6")]
-    pub source_ns: i64,
+    pub source_time_ns: i64,
 }
 /// One conversion leg (contract v27; ruling 462): from one cash instrument to
 /// another, at a rate, direct from the lake or derived from it.
@@ -12596,7 +12596,7 @@ pub struct QualityAssessment {
     pub reasons: ::prost::alloc::vec::Vec<i32>,
     /// Stamped by the sidecar. Never empty on a record; a plugin leaves it empty.
     #[prost(string, tag = "6")]
-    pub assessed_by_instance: ::prost::alloc::string::String,
+    pub assessed_by_instance_id: ::prost::alloc::string::String,
     /// Contract v29: the row's message by its full name, as a want names it:
     /// meridian.v1.Price, meridian.v1.Bar; so a day's close and its bar, sharing a
     /// key, escalate apart. Never empty from v29; empty on an assessment recorded
@@ -12970,7 +12970,7 @@ pub struct VenueRecord {
     /// When the platform recorded it. Stamped by the platform, never accepted
     /// from a caller.
     #[prost(int64, tag = "10")]
-    pub record_time_ns: i64,
+    pub recorded_at_ns: i64,
     /// Active, or decommissioned: an expired MIC is a decommissioned venue,
     /// which still resolves for a date it was in force. The security master's
     /// lifecycle; a venue is never in its define state.
@@ -20421,8 +20421,9 @@ impl Aggressor {
         }
     }
 }
-/// Conventions each plugin honours; the book refuses and cancels nothing for
-/// any (Q1, Q18). The most restrictive in force governs.
+/// A trading instruction's value: a convention each plugin honours; the
+/// book refuses and cancels nothing for any. The most restrictive in force
+/// governs.
 /// A mirror of meridian.v1.TradingInstructionValue.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -20459,8 +20460,8 @@ impl TradingInstructionValue {
         }
     }
 }
-/// The level an instruction was set at, from the claims; an entry is lifted
-/// only at the level that set it.
+/// The level a trading instruction was set at, from the claims; an entry is
+/// lifted only at the level that set it.
 /// A mirror of meridian.v1.SetterLevel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]

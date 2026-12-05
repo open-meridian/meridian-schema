@@ -3906,7 +3906,7 @@
       "stability": "stable"
     },
     {
-      "name": "PluginAccess",
+      "name": "ReadPluginAccess",
       "step": "W4.10",
       "title": "Learn who may use the plugin",
       "stability": "stable"
@@ -3924,7 +3924,7 @@
       "stability": "preview"
     },
     {
-      "name": "FiledTickets",
+      "name": "ListFiledTickets",
       "step": "W4.12",
       "title": "A plugin files a ticket, and reads what it filed",
       "stability": "preview"

@@ -361,7 +361,7 @@ message AcknowledgeAlertResult {
 }
 
 // W11.14. Late fact only; does not tie out is never acknowledged.
-// The params of AcknowledgeFlag: meridian.v1.AcknowledgeFlagRequest, less what the sidecar sets.
+// The params of AcknowledgeFlag: meridian.v1.AcknowledgeOrderConditionRequest, less what the sidecar sets.
 message AcknowledgeFlagParams {
   string order_id = 1;
 
@@ -394,7 +394,7 @@ message AcknowledgeFlagResult {
 }
 
 // A `pricing` plugin's answer to a batch (W12.3).
-// The params of AnswerPriceBatch: meridian.v1.PriceBatchReply, less what the sidecar sets.
+// The params of AnswerPriceBatch: meridian.v1.AnswerPriceBatchRequest, less what the sidecar sets.
 message AnswerPriceBatchParams {
   string batch_id = 1;
 
@@ -899,7 +899,7 @@ message ListAccountAttributesResult {
 
   string next_cursor = 2;
 
-  Watermark as_of = 3;
+  Watermark watermark = 3;
 }
 
 // The params of ListAccountFigures: meridian.v1.ListAccountFiguresRequest, less what the sidecar sets.
@@ -929,7 +929,7 @@ message ListAccountFiguresResult {
 
   string next_cursor = 2;
 
-  Watermark as_of = 3;
+  Watermark watermark = 3;
 }
 
 // Read an account's activity (W2.11), by trade date, paged.
@@ -960,7 +960,7 @@ message ListActivitiesResult {
   string next_cursor = 2;
 
   // The point in the store's record the page was read at.
-  Watermark as_of = 3;
+  Watermark watermark = 3;
 
   // The first date the source can read the named account's activity from,
   // as its sync status last said (W2.1): an opening balance older than it
@@ -1002,7 +1002,7 @@ message ListAlertsParams {
 message ListAlertsResult {
   repeated Alert alerts = 1;
 
-  Watermark as_of = 2;
+  Watermark watermark = 2;
 
   string next_cursor = 3;
 }
@@ -1070,7 +1070,7 @@ message ListBookingsParams {
 message ListBookingsResult {
   repeated Booking bookings = 1;
 
-  Watermark as_of = 2;
+  Watermark watermark = 2;
 
   string next_cursor = 3;
 }
@@ -1095,7 +1095,7 @@ message ListBreaksResult {
 
   string next_cursor = 2;
 
-  Watermark as_of = 3;
+  Watermark watermark = 3;
 }
 
 // Contract v28 (W10.6): ListCorporateActions's request.
@@ -1195,7 +1195,7 @@ message ListCustodialPositionsResult {
   string next_cursor = 3;
 
   // The point in the store's record the page was read at.
-  Watermark as_of = 4;
+  Watermark watermark = 4;
 }
 
 // The datasets a reader may read, with their catalogue entries; and, to the
@@ -1570,7 +1570,7 @@ message ListLifecycleEventsResult {
   repeated LifecycleEvent events = 1;
 
   // The head of each partition the read saw, at one snapshot. Never empty.
-  Watermark as_of = 2;
+  Watermark watermark = 2;
 
   // Opaque. Empty when nothing follows.
   string next_cursor = 3;
@@ -1592,7 +1592,7 @@ message ListLocatesParams {
 message ListLocatesResult {
   repeated Locate locates = 1;
 
-  Watermark as_of = 2;
+  Watermark watermark = 2;
 
   string next_cursor = 3;
 }
@@ -1635,7 +1635,7 @@ message ListOrdersParams {
 message ListOrdersResult {
   repeated Order orders = 1;
 
-  Watermark as_of = 2;
+  Watermark watermark = 2;
 
   string next_cursor = 3;
 
@@ -1697,7 +1697,7 @@ message ListPositionsResult {
 
   string next_cursor = 2;
 
-  Watermark as_of = 3;
+  Watermark watermark = 3;
 }
 
 // The batches waiting for the asking instance after a sequence (W12.3).
@@ -2139,7 +2139,7 @@ message ListStatementsResult {
   string next_cursor = 2;
 
   // The point in the store's record the page was read at.
-  Watermark as_of = 3;
+  Watermark watermark = 3;
 }
 
 // Contract v28 (W10.6): ListStatistics's request.
@@ -2251,7 +2251,7 @@ message ListSyncStatusesResult {
   string next_cursor = 2;
 
   // The point in the store's record the page was read at.
-  Watermark as_of = 3;
+  Watermark watermark = 3;
 }
 
 // W3.24: the templates the store holds, unscoped reference data.
@@ -2363,10 +2363,10 @@ message ListTradingInstructionsResult {
 
   // The control partition's sequence they were read at. Kept (the product
   // owner, 2026-10-12) with an invariant: it equals the control partition's
-  // head in the reply's `as_of`, so a reader may take either.
+  // head in the reply's `watermark`, so a reader may take either.
   uint64 control_sequence = 2;
 
-  Watermark as_of = 3;
+  Watermark watermark = 3;
 
   string next_cursor = 4;
 
@@ -2810,7 +2810,7 @@ message ReResolveActivityResult {
 // can be linked to (W4.9, W6.4): from contract v20 every account the
 // deployment admin granted the asking instance (W6.30), the instance the
 // envelope's; every account before v20. Its identity alone.
-// The params of ReadAccountsForLinking: meridian.v1.AccountsRequest, less what the sidecar sets.
+// The params of ReadAccountsForLinking: meridian.v1.ListAccountsRequest, less what the sidecar sets.
 message ReadAccountsForLinkingParams {
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -2940,7 +2940,7 @@ message ReadLocalRecordOrdersResult {
 }
 
 // One order's journal from its first entry; the history never changes.
-// The params of ReadOrderHistory: meridian.v1.OrderHistoryRequest, less what the sidecar sets.
+// The params of ReadOrderHistory: meridian.v1.ReadOrderHistoryRequest, less what the sidecar sets.
 message ReadOrderHistoryParams {
   string account_id = 1;
 
@@ -2951,7 +2951,7 @@ message ReadOrderHistoryParams {
   string cursor = 4;
 }
 
-// The result of ReadOrderHistory: meridian.v1.OrderHistoryReply.
+// The result of ReadOrderHistory: meridian.v1.ReadOrderHistoryReply.
 message ReadOrderHistoryResult {
   // Each with its actor, its times, and the prepared change it was made
   // from where one was.
@@ -9563,7 +9563,7 @@ message ObservationMeta {
 // A mirror of meridian.v1.Source.
 message Source {
   // The instance that recorded it, stamped by its sidecar.
-  string instance = 1;
+  string instance_id = 1;
 
   // That plugin's version when it recorded it: decided by the lake from the
   // version the deployment launched the instance at, never the plugin's word.
@@ -9669,7 +9669,7 @@ message DatasetRef {
   string dataset = 1;
 
   // The instance that serves it.
-  string instance = 2;
+  string instance_id = 2;
 
   // Who originated the data, and who carried it when an aggregator did, as
   // the catalogue declares them.
@@ -9888,7 +9888,7 @@ message DatasetLiveness {
   int64 alive_at_ns = 3;
 
   // The recording instance, stamped by its sidecar.
-  string instance = 4;
+  string instance_id = 4;
 }
 
 // A mirror of meridian.v1.CorporateActionKind.
@@ -10524,7 +10524,7 @@ message DatasetEntitlement {
   string dataset = 1;
 
   // The plugin instance entitled.
-  string instance = 2;
+  string instance_id = 2;
 
   // Whether it may read the dataset; false withdraws it.
   bool allowed = 3;
@@ -10636,7 +10636,7 @@ message EventGroup {
   int64 valid_from_ns = 10;
 
   // Stamped by the store.
-  int64 record_time_ns = 11;
+  int64 recorded_at_ns = 11;
 
   // True for the deployment's own `LCL-` group, not yet matched or minted.
   bool provisional = 12;
@@ -12116,7 +12116,7 @@ message InstrumentReplacedEvent {
 //   reference time  the as-of a resolution is FOR. A query parameter, never a
 //                   field here.
 //   effective time  valid_from_ns -- when this mapping became true in the world.
-//   record time     record_time_ns -- when the authority knew it.
+//   record time     recorded_at_ns -- when the authority knew it.
 //
 // Identifiers get reused: a ticker freed by a delisting is later reassigned to
 // a different instrument. A consumer resolving a historical date must key on
@@ -12163,7 +12163,7 @@ message InstrumentRecord {
 
   // Record time. Stamped by the store, never accepted from a caller: knowledge
   // cannot be back-dated.
-  int64 record_time_ns = 10;
+  int64 recorded_at_ns = 10;
 
   // In a deployment (contract v10): where each value in force came from --
   // the asset class, the currency, the description and each identifier --
@@ -14220,10 +14220,10 @@ message TradingInstruction {
   JournalRef last_change = 7;
 }
 
-// What an instruction names: a deployment admin's an account, All accounts,
-// a plugin, a person, a service account or a user group; a plugin admin's
-// their plugin, or a person, service account or account within it, naming
-// the plugin beside it.
+// What a trading instruction names: a deployment admin's an account, All
+// accounts, a plugin, a person, a service account or a user group; a plugin
+// admin's their plugin, or a person, service account or account within it,
+// naming the plugin beside it.
 // A mirror of meridian.v1.TradingInstructionTarget.
 message TradingInstructionTarget {
   bool all_accounts = 1;
@@ -14241,8 +14241,9 @@ message TradingInstructionTarget {
   string user_group_id = 6;
 }
 
-// Conventions each plugin honours; the book refuses and cancels nothing for
-// any (Q1, Q18). The most restrictive in force governs.
+// A trading instruction's value: a convention each plugin honours; the
+// book refuses and cancels nothing for any. The most restrictive in force
+// governs.
 // A mirror of meridian.v1.TradingInstructionValue.
 enum TradingInstructionValue {
   TRADING_INSTRUCTION_VALUE_UNSPECIFIED = 0;
@@ -14254,8 +14255,8 @@ enum TradingInstructionValue {
   TRADING_INSTRUCTION_VALUE_STOP = 3;
 }
 
-// The level an instruction was set at, from the claims; an entry is lifted
-// only at the level that set it.
+// The level a trading instruction was set at, from the claims; an entry is
+// lifted only at the level that set it.
 // A mirror of meridian.v1.SetterLevel.
 enum SetterLevel {
   SETTER_LEVEL_UNSPECIFIED = 0;
@@ -14676,7 +14677,7 @@ message InputPrice {
   uint64 version = 5;
 
   // Its source time: the `event` time where present, else the earliest.
-  int64 source_ns = 6;
+  int64 source_time_ns = 6;
 }
 
 // One conversion leg (contract v27; ruling 462): from one cash instrument to
@@ -14949,7 +14950,7 @@ message QualityAssessment {
   repeated QualityReason reasons = 5;
 
   // Stamped by the sidecar. Never empty on a record; a plugin leaves it empty.
-  string assessed_by_instance = 6;
+  string assessed_by_instance_id = 6;
 
   // Contract v29: the row's message by its full name, as a want names it:
   // meridian.v1.Price, meridian.v1.Bar; so a day's close and its bar, sharing a
@@ -15380,7 +15381,7 @@ message VenueRecord {
 
   // When the platform recorded it. Stamped by the platform, never accepted
   // from a caller.
-  int64 record_time_ns = 10;
+  int64 recorded_at_ns = 10;
 
   // Active, or decommissioned: an expired MIC is a decommissioned venue,
   // which still resolves for a date it was in force. The security master's
