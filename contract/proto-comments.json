@@ -17482,6 +17482,22 @@
       "name": "meridian.v1.TradingInstructionChangedEvent"
     },
     {
+      "comment": " REFUSAL_REASON_TRADING_INSTRUCTION's facts: the instruction in force that\n refused the act. Under a restore's hold, value PAUSE, target All\n accounts, the restore mark's entry and the restore's ID.\n",
+      "name": "meridian.v1.TradingInstructionFacts"
+    },
+    {
+      "comment": " The book entry that set the instruction.\n",
+      "name": "meridian.v1.TradingInstructionFacts.entry"
+    },
+    {
+      "comment": " The restore whose hold refused the act; empty for any other\n instruction.\n",
+      "name": "meridian.v1.TradingInstructionFacts.restore_id"
+    },
+    {
+      "comment": " The level it was set at; it is lifted only there.\n",
+      "name": "meridian.v1.TradingInstructionFacts.setter_level"
+    },
+    {
       "comment": " What a trading instruction names: a deployment admin's an account, All\n accounts, a plugin, a person, a service account or a user group; a plugin\n admin's their plugin, or a person, service account or account within it,\n naming the plugin beside it.\n",
       "name": "meridian.v1.TradingInstructionTarget"
     },
