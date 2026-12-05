@@ -8,6 +8,7 @@ as one Rust file of constants, each typed by its unit:
   nanoseconds   i64
   slot          u16
   contract      u32 (a contract number)
+  count         u32 (a number of things)
 
 and, given --python-out, the same figures as one Python module, each a whole
 number in its unit. ANSWERED_WITHIN is left out of both: its one generated
@@ -52,10 +53,11 @@ UNITS = {
     "nanoseconds": ("i64", -(2**63), 2**63 - 1, "{}"),
     "slot": ("u16", 0, 2**16 - 1, "{}"),
     "contract": ("u32", 0, 2**32 - 1, "{}"),
+    "count": ("u32", 0, 2**32 - 1, "{}"),
 }
 # What each unit's constant is, in its doc line.
 WHAT = {"seconds": "in seconds", "nanoseconds": "in nanoseconds", "slot": "a slot",
-        "contract": "a contract number"}
+        "contract": "a contract number", "count": "a count"}
 # Constants whose one generated home is another generator's file.
 ELSEWHERE = {"ANSWERED_WITHIN": "codegen/broker_tables.py"}
 
