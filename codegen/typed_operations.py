@@ -538,7 +538,7 @@ def operations(inputs: PublishedInputs, declared: dict[str, Declared]) -> Contra
     heard_by: dict[str, set[str]] = {}
     asked_by: dict[str, set[str]] = {}
     # The messages of event rows only the sidecar hears (directed_onto).
-    sidecar_heard: set[str] = set()
+    sidecar_heard = sidecar_heard_messages(inputs.rows("topics.json"), declared)
     for row in inputs.bus_rows():
         delivery = row["delivery"]
         publishers = row["publisher"]
@@ -552,8 +552,6 @@ def operations(inputs: PublishedInputs, declared: dict[str, Declared]) -> Contra
 
         hearing = {name for name in subscribers if name in roles}
         asking = {name for name in publishers if name in roles}
-        if row["kind"] == "event" and set(subscribers) == {SIDECAR}:
-            sidecar_heard.add(request)
         if hearing:
             if delivery not in (RECORD, CONFLATED, UNCONFLATED, SEQUENCED):
                 raise Refused(
@@ -774,6 +772,20 @@ def operations(inputs: PublishedInputs, declared: dict[str, Declared]) -> Contra
                           "carries")
     delivered.sort(key=lambda item: item.arm)
     return Contract(found, delivered, sorted(retired), dates(inputs))
+
+
+def sidecar_heard_messages(topic_rows: list[dict], declared: dict[str, Declared]) -> set[str]:
+    """The messages of event rows whose only hearer is the sidecar
+    (contract/topics.json): no role hears them, so boundaries/operations.json
+    lists none of them. A topic row names its messages without their package;
+    each is the declared message of that name."""
+    out: set[str] = set()
+    for row in topic_rows:
+        if row.get("kind") != "event" or (row.get("subscriber") or []) != [SIDECAR]:
+            continue
+        for short in row.get("message") or []:
+            out |= {name for name in declared if name.rsplit(".", 1)[-1] == short}
+    return out
 
 
 def directed_onto(lines: list[Directed], delivered: list[Delivered], heard_by: dict[str, set[str]],
@@ -2679,6 +2691,14 @@ def self_test(inputs: PublishedInputs) -> int:
             failures.append("a directed line on a row only the sidecar hears generates a delivery")
     except Refused as refused:
         failures.append(f"a directed line is refused: {refused}")
+    heard_rows = [
+        {"kind": "event", "subscriber": [SIDECAR], "message": ["SidecarHeard"]},
+        {"kind": "event", "subscriber": [SIDECAR, "data"], "message": ["Heard"]},
+        {"kind": "command", "subscriber": [SIDECAR], "message": ["Heard"]},
+    ]
+    if sidecar_heard_messages(heard_rows, directed_declared) != {sidecar_event}:
+        failures.append("the messages only the sidecar hears are not the event rows whose only "
+                        "hearer is the sidecar")
     directed_refusals = {
         "on a message no row carries": ((("probe.v1.Unknown", "data", "instance_id"),),
                                          "no row a role hears carries"),
