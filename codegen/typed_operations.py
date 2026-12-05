@@ -537,6 +537,8 @@ def operations(inputs: PublishedInputs, declared: dict[str, Declared]) -> Contra
     delivered: list[Delivered] = []
     heard_by: dict[str, set[str]] = {}
     asked_by: dict[str, set[str]] = {}
+    # The messages of event rows only the sidecar hears (directed_onto).
+    sidecar_heard: set[str] = set()
     for row in inputs.bus_rows():
         delivery = row["delivery"]
         publishers = row["publisher"]
@@ -550,6 +552,8 @@ def operations(inputs: PublishedInputs, declared: dict[str, Declared]) -> Contra
 
         hearing = {name for name in subscribers if name in roles}
         asking = {name for name in publishers if name in roles}
+        if row["kind"] == "event" and set(subscribers) == {SIDECAR}:
+            sidecar_heard.add(request)
         if hearing:
             if delivery not in (RECORD, CONFLATED, UNCONFLATED, SEQUENCED):
                 raise Refused(
@@ -763,9 +767,28 @@ def operations(inputs: PublishedInputs, declared: dict[str, Declared]) -> Contra
             raise Refused(f"{item.name} is heard by {sorted(heard_by[item.name])}, and not all "
                           f"of them may ask {catch_up.name}, which catches it up")
         caught_up(declared, item, catch_up)
+    directed_onto(directed_lines(inputs), delivered, heard_by, sidecar_heard, declared)
+    for line in scoped.values():
+        if line.message not in needed and line.account_field != RETIRED:
+            raise Refused(f"scoped.tsv names {line.message}, which no row a role hears or asks "
+                          "carries")
+    delivered.sort(key=lambda item: item.arm)
+    return Contract(found, delivered, sorted(retired), dates(inputs))
+
+
+def directed_onto(lines: list[Directed], delivered: list[Delivered], heard_by: dict[str, set[str]],
+                  sidecar_heard: set[str], declared: dict[str, Declared]) -> None:
+    """Each directed line onto the delivery it narrows: the role must hear the
+    row, and the field must name one instance. A line on an event row only the
+    sidecar hears (WantsChangedEvent, M3 row 53: the lake's wants reach one
+    data sidecar) is accepted once its field names an instance, and generates
+    no typed delivery: no plugin hears the row."""
     by_message = {item.message: item for item in delivered}
-    for line in directed_lines(inputs):
+    for line in lines:
         item = by_message.get(line.message)
+        if item is None and line.message in sidecar_heard:
+            account_path(declared, line.message, line.instance_field, "directed.tsv", "instance")
+            continue
         if item is None:
             raise Refused(f"directed.tsv names {line.message}, which no row a role hears carries")
         if line.role not in heard_by[item.name]:
@@ -773,12 +796,6 @@ def operations(inputs: PublishedInputs, declared: dict[str, Declared]) -> Contra
                           f"{line.message} cannot reach one {line.role} instance")
         item.directed.append((line.role, account_path(
             declared, line.message, line.instance_field, "directed.tsv", "instance")))
-    for line in scoped.values():
-        if line.message not in needed and line.account_field != RETIRED:
-            raise Refused(f"scoped.tsv names {line.message}, which no row a role hears or asks "
-                          "carries")
-    delivered.sort(key=lambda item: item.arm)
-    return Contract(found, delivered, sorted(retired), dates(inputs))
 
 
 def checked_account(declared: dict[str, Declared], line: Scoped) -> list[str] | None:
@@ -2639,6 +2656,47 @@ def self_test(inputs: PublishedInputs) -> int:
             if "carries a" not in str(refused):
                 failures.append(f"a typed operation {label} is refused for another reason: {refused}")
 
+    # directed.tsv: a line on a row a role hears narrows its delivery; a line
+    # on an event row only the sidecar hears is accepted and generates no
+    # typed delivery; three refusals.
+    heard_event, sidecar_event = "probe.v1.Heard", "probe.v1.SidecarHeard"
+    directed_declared = {
+        heard_event: message(heard_event, [("instance_id", TYPE_STRING, single, "")]),
+        sidecar_event: message(sidecar_event, [("instance_id", TYPE_STRING, single, ""),
+                                               ("count", 3, single, "")]),
+    }
+
+    def directing(*lines):
+        item = Delivered("Heard", "W0.4", "probe.heard", heard_event, 40, None, "")
+        directed_onto([Directed(*line) for line in lines], [item], {"Heard": {"data"}},
+                      {sidecar_event}, directed_declared)
+        return item
+
+    try:
+        if directing((heard_event, "data", "instance_id")).directed != [("data", ["instance_id"])]:
+            failures.append("a directed line on a row a role hears does not narrow its delivery")
+        if directing((sidecar_event, "data", "instance_id")).directed:
+            failures.append("a directed line on a row only the sidecar hears generates a delivery")
+    except Refused as refused:
+        failures.append(f"a directed line is refused: {refused}")
+    directed_refusals = {
+        "on a message no row carries": ((("probe.v1.Unknown", "data", "instance_id"),),
+                                         "no row a role hears carries"),
+        "on a sidecar-heard row whose field is no string": (((sidecar_event, "data", "count"),),
+                                                            "is not a string"),
+        "on a sidecar-heard row whose field is missing": (((sidecar_event, "data", "nobody"),),
+                                                          "has no nobody"),
+        "for a role that does not hear the row": (((heard_event, "signal", "instance_id"),),
+                                                  "does not hear"),
+    }
+    for label, (lines, wanted) in directed_refusals.items():
+        try:
+            directing(*lines)
+            failures.append(f"a directed line {label} is accepted")
+        except Refused as refused:
+            if wanted not in str(refused):
+                failures.append(f"a directed line {label} is refused for another reason: {refused}")
+
     # A role's required events: a case expecting an event heard with no `about` makes
     # it required; `about` or `about_field` makes it optional; a sent row
     # never is one.
@@ -2666,6 +2724,8 @@ def self_test(inputs: PublishedInputs) -> int:
     print(f"typed-operations self-test OK: a sequenced row accepted, {len(refusals)} refusals, "
           f"a {MERIDIAN_CALLER} stamp accepted and {len(caller_refusals)} refused, "
           f"{len(carried_refusals)} typed operations carrying it refused, "
+          f"a directed line on a role's row and one on the sidecar's accepted and "
+          f"{len(directed_refusals)} refused, "
           "the required events by the suites' `about`, the output a fixpoint of the inputs")
     return 0
 
