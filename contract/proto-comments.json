@@ -12594,7 +12594,7 @@
       "name": "meridian.v1.REFUSAL_REASON_NOT_ENOUGH_STANDBYS"
     },
     {
-      "comment": " UNAVAILABLE, retry_after_seconds 1. The member asked does not own the\n item the request is routed by, or owns it under a lower token than the\n request's. Final for the attempt; asked again after the asker's map is\n corrected.\n",
+      "comment": " UNAVAILABLE, retry_after_seconds 1. The member asked does not own the\n item the request is routed by, or owns it under a lower token than the\n request's. Final for the attempt. The asker's bus asks once more: the\n owner the refusal names, its map corrected, where that owner's token is\n not lower than the map's; otherwise the owner its own map names.\n",
       "name": "meridian.v1.REFUSAL_REASON_NOT_THE_OWNER"
     },
     {
