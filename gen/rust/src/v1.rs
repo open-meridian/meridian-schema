@@ -4113,8 +4113,9 @@ pub enum RefusalReason {
     ShardFenced = 34,
     /// UNAVAILABLE, retry_after_seconds 1. The member asked does not own the
     /// item the request is routed by, or owns it under a lower token than the
-    /// request's. Final for the attempt; asked again after the asker's map is
-    /// corrected.
+    /// request's. Final for the attempt. The asker's bus asks once more: the
+    /// owner the refusal names, its map corrected, where that owner's token is
+    /// not lower than the map's; otherwise the owner its own map names.
     NotTheOwner = 35,
     /// UNKNOWN. Not a refusal: the one value that says the writer could not
     /// learn whether the write was recorded. A keyed act is sent again with
