@@ -56,7 +56,7 @@
     {
       "key_source": null,
       "name": "AnswerPriceBatch",
-      "outcome_resolved_by": "same-request-again",
+      "outcome_resolved_by": null,
       "owner_form": "any",
       "routing_key": "none",
       "sender": [
@@ -2045,7 +2045,7 @@
     {
       "key_source": null,
       "name": "ReportLatency",
-      "outcome_resolved_by": null,
+      "outcome_resolved_by": "at-most-once",
       "owner_form": "any",
       "routing_key": "none",
       "sender": [
@@ -2487,7 +2487,7 @@
     {
       "key_source": null,
       "name": "TakeShard",
-      "outcome_resolved_by": null,
+      "outcome_resolved_by": "same-request-again",
       "owner_form": "g<n>",
       "routing_key": "partition:control",
       "sender": [
