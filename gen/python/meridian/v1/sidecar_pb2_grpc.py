@@ -54,10 +54,10 @@ class SidecarServiceStub(object):
                 request_serializer=meridian_dot_v1_dot_sidecar__pb2.WatchSettingsRequest.SerializeToString,
                 response_deserializer=meridian_dot_v1_dot_sidecar__pb2.SettingsDelivery.FromString,
                 _registered_method=True)
-        self.PluginAccess = channel.unary_unary(
-                '/meridian.v1.SidecarService/PluginAccess',
-                request_serializer=meridian_dot_v1_dot_sidecar__pb2.PluginAccessRequest.SerializeToString,
-                response_deserializer=meridian_dot_v1_dot_sidecar__pb2.PluginAccessReply.FromString,
+        self.ReadPluginAccess = channel.unary_unary(
+                '/meridian.v1.SidecarService/ReadPluginAccess',
+                request_serializer=meridian_dot_v1_dot_sidecar__pb2.ReadPluginAccessRequest.SerializeToString,
+                response_deserializer=meridian_dot_v1_dot_sidecar__pb2.ReadPluginAccessReply.FromString,
                 _registered_method=True)
         self.WatchAccountScope = channel.unary_stream(
                 '/meridian.v1.SidecarService/WatchAccountScope',
@@ -156,7 +156,7 @@ class SidecarServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
-    def PluginAccess(self, request, context):
+    def ReadPluginAccess(self, request, context):
         """W4.10. Who may use this plugin, for shaping its interface. Decides nothing.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
@@ -301,10 +301,10 @@ def add_SidecarServiceServicer_to_server(servicer, server):
                     request_deserializer=meridian_dot_v1_dot_sidecar__pb2.WatchSettingsRequest.FromString,
                     response_serializer=meridian_dot_v1_dot_sidecar__pb2.SettingsDelivery.SerializeToString,
             ),
-            'PluginAccess': grpc.unary_unary_rpc_method_handler(
-                    servicer.PluginAccess,
-                    request_deserializer=meridian_dot_v1_dot_sidecar__pb2.PluginAccessRequest.FromString,
-                    response_serializer=meridian_dot_v1_dot_sidecar__pb2.PluginAccessReply.SerializeToString,
+            'ReadPluginAccess': grpc.unary_unary_rpc_method_handler(
+                    servicer.ReadPluginAccess,
+                    request_deserializer=meridian_dot_v1_dot_sidecar__pb2.ReadPluginAccessRequest.FromString,
+                    response_serializer=meridian_dot_v1_dot_sidecar__pb2.ReadPluginAccessReply.SerializeToString,
             ),
             'WatchAccountScope': grpc.unary_stream_rpc_method_handler(
                     servicer.WatchAccountScope,
@@ -491,7 +491,7 @@ class SidecarService(object):
             _registered_method=True)
 
     @staticmethod
-    def PluginAccess(request,
+    def ReadPluginAccess(request,
             target,
             options=(),
             channel_credentials=None,
@@ -504,9 +504,9 @@ class SidecarService(object):
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/meridian.v1.SidecarService/PluginAccess',
-            meridian_dot_v1_dot_sidecar__pb2.PluginAccessRequest.SerializeToString,
-            meridian_dot_v1_dot_sidecar__pb2.PluginAccessReply.FromString,
+            '/meridian.v1.SidecarService/ReadPluginAccess',
+            meridian_dot_v1_dot_sidecar__pb2.ReadPluginAccessRequest.SerializeToString,
+            meridian_dot_v1_dot_sidecar__pb2.ReadPluginAccessReply.FromString,
             options,
             channel_credentials,
             insecure,

@@ -1789,11 +1789,11 @@ pub struct RoleAccess {
 }
 /// The sidecar knows which plugin is asking.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct PluginAccessRequest {}
+pub struct ReadPluginAccessRequest {}
 /// For shaping an interface -- which actions to show, whom a task can go to.
 /// Nothing here is an access decision; the sidecar checks each command itself.
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PluginAccessReply {
+pub struct ReadPluginAccessReply {
     #[prost(message, repeated, tag = "1")]
     pub user_groups: ::prost::alloc::vec::Vec<UserGroupAccess>,
     /// People who have signed in to the deployment, with the user groups they
@@ -4605,11 +4605,11 @@ pub mod sidecar_service_client {
             self.inner.server_streaming(req, path, codec).await
         }
         /// W4.10. Who may use this plugin, for shaping its interface. Decides nothing.
-        pub async fn plugin_access(
+        pub async fn read_plugin_access(
             &mut self,
-            request: impl tonic::IntoRequest<super::PluginAccessRequest>,
+            request: impl tonic::IntoRequest<super::ReadPluginAccessRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::PluginAccessReply>,
+            tonic::Response<super::ReadPluginAccessReply>,
             tonic::Status,
         > {
             self.inner
@@ -4622,11 +4622,13 @@ pub mod sidecar_service_client {
                 })?;
             let codec = tonic::codec::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/meridian.v1.SidecarService/PluginAccess",
+                "/meridian.v1.SidecarService/ReadPluginAccess",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(GrpcMethod::new("meridian.v1.SidecarService", "PluginAccess"));
+                .insert(
+                    GrpcMethod::new("meridian.v1.SidecarService", "ReadPluginAccess"),
+                );
             self.inner.unary(req, path, codec).await
         }
         /// W4.11. The accounts anybody may read or write through this plugin, and
@@ -5031,11 +5033,11 @@ pub mod sidecar_service_server {
             tonic::Status,
         >;
         /// W4.10. Who may use this plugin, for shaping its interface. Decides nothing.
-        async fn plugin_access(
+        async fn read_plugin_access(
             &self,
-            request: tonic::Request<super::PluginAccessRequest>,
+            request: tonic::Request<super::ReadPluginAccessRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::PluginAccessReply>,
+            tonic::Response<super::ReadPluginAccessReply>,
             tonic::Status,
         >;
         /// Server streaming response type for the WatchAccountScope method.
@@ -5420,25 +5422,26 @@ pub mod sidecar_service_server {
                     };
                     Box::pin(fut)
                 }
-                "/meridian.v1.SidecarService/PluginAccess" => {
+                "/meridian.v1.SidecarService/ReadPluginAccess" => {
                     #[allow(non_camel_case_types)]
-                    struct PluginAccessSvc<T: SidecarService>(pub Arc<T>);
+                    struct ReadPluginAccessSvc<T: SidecarService>(pub Arc<T>);
                     impl<
                         T: SidecarService,
-                    > tonic::server::UnaryService<super::PluginAccessRequest>
-                    for PluginAccessSvc<T> {
-                        type Response = super::PluginAccessReply;
+                    > tonic::server::UnaryService<super::ReadPluginAccessRequest>
+                    for ReadPluginAccessSvc<T> {
+                        type Response = super::ReadPluginAccessReply;
                         type Future = BoxFuture<
                             tonic::Response<Self::Response>,
                             tonic::Status,
                         >;
                         fn call(
                             &mut self,
-                            request: tonic::Request<super::PluginAccessRequest>,
+                            request: tonic::Request<super::ReadPluginAccessRequest>,
                         ) -> Self::Future {
                             let inner = Arc::clone(&self.0);
                             let fut = async move {
-                                <T as SidecarService>::plugin_access(&inner, request).await
+                                <T as SidecarService>::read_plugin_access(&inner, request)
+                                    .await
                             };
                             Box::pin(fut)
                         }
@@ -5449,7 +5452,7 @@ pub mod sidecar_service_server {
                     let max_encoding_message_size = self.max_encoding_message_size;
                     let inner = self.inner.clone();
                     let fut = async move {
-                        let method = PluginAccessSvc(inner);
+                        let method = ReadPluginAccessSvc(inner);
                         let codec = tonic::codec::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(

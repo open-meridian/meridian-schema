@@ -1332,11 +1332,11 @@ class RoleAccess(_message.Message):
     write_positions: _containers.RepeatedScalarFieldContainer[int]
     def __init__(self, role: _Optional[str] = ..., level: _Optional[_Union[AccessLevel, str]] = ..., read_positions: _Optional[_Iterable[int]] = ..., write_positions: _Optional[_Iterable[int]] = ...) -> None: ...
 
-class PluginAccessRequest(_message.Message):
+class ReadPluginAccessRequest(_message.Message):
     __slots__ = ()
     def __init__(self) -> None: ...
 
-class PluginAccessReply(_message.Message):
+class ReadPluginAccessReply(_message.Message):
     __slots__ = ("user_groups", "people")
     USER_GROUPS_FIELD_NUMBER: _ClassVar[int]
     PEOPLE_FIELD_NUMBER: _ClassVar[int]

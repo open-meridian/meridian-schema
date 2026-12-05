@@ -47,7 +47,7 @@ service SidecarService {
   rpc WatchSettings(WatchSettingsRequest) returns (stream SettingsDelivery);
 
   // W4.10. Who may use this plugin, for shaping its interface. Decides nothing.
-  rpc PluginAccess(PluginAccessRequest) returns (PluginAccessReply);
+  rpc ReadPluginAccess(ReadPluginAccessRequest) returns (ReadPluginAccessReply);
 
   // W4.11. The accounts anybody may read or write through this plugin, and
   // the plugin's own links beside them.
@@ -1817,11 +1817,11 @@ message RoleAccess {
 // ─────────────────────────────────────────────────────────────────────────────
 
 // The sidecar knows which plugin is asking.
-message PluginAccessRequest {}
+message ReadPluginAccessRequest {}
 
 // For shaping an interface -- which actions to show, whom a task can go to.
 // Nothing here is an access decision; the sidecar checks each command itself.
-message PluginAccessReply {
+message ReadPluginAccessReply {
   repeated UserGroupAccess user_groups = 1;
 
   // People who have signed in to the deployment, with the user groups they

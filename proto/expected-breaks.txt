@@ -1,6 +1,9 @@
 contract 31
 FIELD_SAME_JSON_NAME	meridian/v1/sidecar.proto	"2" "instance_id" "TicketSubject" "json_name" "instance" "instanceId"
 FIELD_SAME_NAME	meridian/v1/sidecar.proto	"2" "TicketSubject" "instance" "instance_id"
+PACKAGE_MESSAGE_NO_DELETE	meridian/v1/sidecar.proto	"PluginAccessReply" "meridian.v1"
+PACKAGE_MESSAGE_NO_DELETE	meridian/v1/sidecar.proto	"PluginAccessRequest" "meridian.v1"
 PACKAGE_MESSAGE_NO_DELETE	meridian/v1/sidecar.proto	"ReadFiledTicketsReply" "meridian.v1"
 PACKAGE_MESSAGE_NO_DELETE	meridian/v1/sidecar.proto	"ReadFiledTicketsRequest" "meridian.v1"
 RPC_NO_DELETE	meridian/v1/sidecar.proto	"FiledTickets" "SidecarService"
+RPC_NO_DELETE	meridian/v1/sidecar.proto	"PluginAccess" "SidecarService"
