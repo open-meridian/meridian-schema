@@ -238,7 +238,7 @@
     {
       "key_source": null,
       "name": "CreatePlugin",
-      "outcome_resolved_by": "same-request-again",
+      "outcome_resolved_by": null,
       "owner_form": "any",
       "routing_key": "none",
       "sender": [
@@ -1055,7 +1055,7 @@
     {
       "key_source": null,
       "name": "MergeInstruments",
-      "outcome_resolved_by": "same-write-again",
+      "outcome_resolved_by": "read-back",
       "owner_form": "any",
       "routing_key": "none",
       "sender": [
@@ -2108,7 +2108,7 @@
     {
       "key_source": null,
       "name": "RequestSeriesRecords",
-      "outcome_resolved_by": "same-request-again",
+      "outcome_resolved_by": null,
       "owner_form": "any",
       "routing_key": "none",
       "sender": [
@@ -2182,7 +2182,7 @@
     {
       "key_source": null,
       "name": "ResumeAfterRestore",
-      "outcome_resolved_by": "same-request-again",
+      "outcome_resolved_by": "key",
       "owner_form": "any",
       "routing_key": "none",
       "sender": [
@@ -2345,7 +2345,7 @@
     {
       "key_source": null,
       "name": "SetLinkableAccounts",
-      "outcome_resolved_by": "same-write-again",
+      "outcome_resolved_by": "read-back",
       "owner_form": "any",
       "routing_key": "none",
       "sender": [
@@ -2487,7 +2487,7 @@
     {
       "key_source": null,
       "name": "TakeShard",
-      "outcome_resolved_by": "same-request-again",
+      "outcome_resolved_by": null,
       "owner_form": "g<n>",
       "routing_key": "partition:control",
       "sender": [
