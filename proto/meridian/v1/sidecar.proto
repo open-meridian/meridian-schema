@@ -2231,9 +2231,7 @@ message RefusalFacts {
     BeforeRetentionFacts before_retention = 6;
     KeptStateChangedFacts kept_state_changed = 7;
     IdempotencyConflictFacts idempotency_conflict = 8;
-
-    // 9 is not used.
-
+    TradingInstructionFacts trading_instruction = 9;
     SendUnresolvedFacts send_unresolved = 10;
     RestoreNotCheckedFacts restore_not_checked = 11;
     DelegationRequiredFacts delegation_required = 12;
@@ -2311,6 +2309,21 @@ message KeptStateChangedFacts {
 message IdempotencyConflictFacts {
   bool request_differs = 1;
   bool actor_differs = 2;
+}
+
+// REFUSAL_REASON_TRADING_INSTRUCTION's facts: the instruction in force that
+// refused the act. Under a restore's hold, value PAUSE, target All
+// accounts, the restore mark's entry and the restore's ID.
+message TradingInstructionFacts {
+  TradingInstructionValue value = 1;
+  TradingInstructionTarget target = 2;
+  // The book entry that set the instruction.
+  JournalRef entry = 3;
+  // The level it was set at; it is lifted only there.
+  SetterLevel setter_level = 4;
+  // The restore whose hold refused the act; empty for any other
+  // instruction.
+  string restore_id = 5;
 }
 
 // REFUSAL_REASON_SEND_UNRESOLVED's facts: the token the open intent was

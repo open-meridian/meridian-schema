@@ -2167,7 +2167,7 @@ pub struct Refusal {
 pub struct RefusalFacts {
     #[prost(
         oneof = "refusal_facts::Kind",
-        tags = "1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13"
+        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13"
     )]
     pub kind: ::core::option::Option<refusal_facts::Kind>,
 }
@@ -2191,6 +2191,8 @@ pub mod refusal_facts {
         KeptStateChanged(super::KeptStateChangedFacts),
         #[prost(message, tag = "8")]
         IdempotencyConflict(super::IdempotencyConflictFacts),
+        #[prost(message, tag = "9")]
+        TradingInstruction(super::TradingInstructionFacts),
         #[prost(message, tag = "10")]
         SendUnresolved(super::SendUnresolvedFacts),
         #[prost(message, tag = "11")]
@@ -2292,6 +2294,26 @@ pub struct IdempotencyConflictFacts {
     pub request_differs: bool,
     #[prost(bool, tag = "2")]
     pub actor_differs: bool,
+}
+/// REFUSAL_REASON_TRADING_INSTRUCTION's facts: the instruction in force that
+/// refused the act. Under a restore's hold, value PAUSE, target All
+/// accounts, the restore mark's entry and the restore's ID.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TradingInstructionFacts {
+    #[prost(enumeration = "TradingInstructionValue", tag = "1")]
+    pub value: i32,
+    #[prost(message, optional, tag = "2")]
+    pub target: ::core::option::Option<TradingInstructionTarget>,
+    /// The book entry that set the instruction.
+    #[prost(message, optional, tag = "3")]
+    pub entry: ::core::option::Option<JournalRef>,
+    /// The level it was set at; it is lifted only there.
+    #[prost(enumeration = "SetterLevel", tag = "4")]
+    pub setter_level: i32,
+    /// The restore whose hold refused the act; empty for any other
+    /// instruction.
+    #[prost(string, tag = "5")]
+    pub restore_id: ::prost::alloc::string::String,
 }
 /// REFUSAL_REASON_SEND_UNRESOLVED's facts: the token the open intent was
 /// recorded under, and the restore it predates, if any.
