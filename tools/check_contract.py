@@ -30,7 +30,8 @@ as built into descriptors.binpb. This fails when:
     is not null on a read and a list on an act;
   - a constants.json row's wire_compared is not true or false;
   - a refusals.json row's retry_after is neither null, per-refusal, nor a
-    whole number of seconds of at least 1 (a JSON true is not one);
+    whole number of seconds of at least 1 (a JSON true is not one), or its
+    is_refusal is not true or false;
   - a database-rights.json row's default_privileges is not true or false;
   - a topic boundaries/operations.json gives an operation carries a kind or
     message, which boundaries/ holds;
@@ -371,7 +372,7 @@ def retry_after_shaped(value) -> bool:
 def column_problems(documents: dict) -> list[str]:
     """The shapes of the columns the generators read: interim, a tool's area,
     sends and records, a constant's wire_compared, a refusal's retry_after and
-    a database right's default_privileges."""
+    is_refusal, and a database right's default_privileges."""
     found = []
 
     def rows(name: str) -> list:
@@ -415,6 +416,9 @@ def column_problems(documents: dict) -> list[str]:
             found.append(f"contract/refusals.json: {entry.get('reason')}'s retry_after "
                          f"{entry['retry_after']!r} is neither null, one of {list(RETRY_AFTER)}, "
                          f"nor a whole number of seconds of at least 1")
+        if not isinstance(entry.get("is_refusal"), bool):
+            found.append(f"contract/refusals.json: {entry.get('reason')}'s is_refusal "
+                         f"{entry.get('is_refusal', 'missing')!r} is not true or false")
     for entry in rows("database-rights.json"):
         if not isinstance(entry.get("default_privileges"), bool):
             found.append(f"contract/database-rights.json: {entry.get('login')}'s {entry.get('object')} "
@@ -568,8 +572,9 @@ TOPICS = [{"topic": "t", "subject_form": "request", "queue_group": "bor", "publi
            "queue_group": "bor", "publisher": ["dashboard"], "subscriber": ["bor"], "delivery": None,
            "interim": None}]
 REQUESTED = [{"name": "RecordTrade", "routing_key": "none"}, {"name": "Reconcile", "topic": "x"}]
-REFUSALS = [{"reason": "R", "status": ["ABORTED"], "retry_after": None},
-            {"reason": "S", "status": ["RESOURCE_EXHAUSTED"], "retry_after": "per-refusal"}]
+REFUSALS = [{"reason": "R", "status": ["ABORTED"], "retry_after": None, "is_refusal": True},
+            {"reason": "S", "status": ["RESOURCE_EXHAUSTED"], "retry_after": "per-refusal", "is_refusal": True},
+            {"reason": "U", "status": ["UNKNOWN"], "retry_after": None, "is_refusal": False}]
 TOOLS = [{"tool": "read_trades", "area": "trading", "read_only": True, "sends": [], "records": None},
          {"tool": "record_trade", "area": "plugins:deployment-admin", "read_only": False,
           "sends": ["RecordTrade", "Reconcile"], "records": ["trade_id"]},
@@ -727,6 +732,14 @@ SHAPED = [
      "R's retry_after 1.5"),
     ("a retry_after figure written as text", _changed("refusals.json", REFUSALS, 0, retry_after="1"),
      "R's retry_after '1'"),
+    ("a refusal with no is_refusal", _changed("refusals.json", REFUSALS, 0, is_refusal=None),
+     "R's is_refusal 'missing' is not true or false"),
+    ("an is_refusal written no", _changed("refusals.json", REFUSALS, 2, is_refusal="no"),
+     "U's is_refusal 'no' is not true or false"),
+    ("an is_refusal that is null", _set("refusals.json", REFUSALS, 1, "is_refusal", None),
+     "S's is_refusal None is not true or false"),
+    ("an is_refusal written 0", _changed("refusals.json", REFUSALS, 2, is_refusal=0),
+     "U's is_refusal 0 is not true or false"),
     ("a database right with no default_privileges",
      _changed("database-rights.json", RIGHTS, 1, default_privileges=None),
      "meridian_bor's database default_privileges 'missing' is not true or false"),
