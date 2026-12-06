@@ -922,7 +922,7 @@ def read_again(declared: dict[str, Declared], item: Delivered, query: Operation)
     holding the record the row's message carries in one field, or the row's
     message itself.
 
-    Or a standing job's figures (DerivedSeriesUpdatedEvent's scoped line):
+    Or a standing job's figures (DerivedSeriesChangedEvent's scoped line):
     read again whole by the job's ID, the row's
     message and the query's request each naming one `job_id`, the job's
     answer replacing what the reader held. No records are copied into the
@@ -1254,7 +1254,7 @@ def render_delivery(contract: Contract, mirrors: Mirrors) -> list[str]:
         "// What a plugin asks to hear. A row it names that no role it holds hears",
         "// is refused, PERMISSION_DENIED, naming it.",
         "message ReceiveRequest {",
-        "  // The rows to hear, by their matrix names (\"CustodialPositionUpdated\");",
+        "  // The rows to hear, by their matrix names (\"CustodialPositionChanged\");",
         "  // empty for every row the plugin's roles hear.",
         "  repeated string rows = 1;",
         *(["",
@@ -1379,7 +1379,7 @@ def render_subscriptions(contract: Contract, mirrors: Mirrors) -> list[str]:
         "",
         "  // Contract v30 (W4.3, W12.4; approved by 1057): standing jobs the plugin",
         "  // registered by RunJob with Job.standing, 0 to 64, set only with the row",
-        "  // DerivedSeriesUpdated; one the plugin did not register is refused",
+        "  // DerivedSeriesChanged; one the plugin did not register is refused",
         "  // NOT_FOUND naming it. While the subscription is open the sidecar renews",
         "  // each in RenewJobs. None: not a standing job's results.",
         "  repeated string job_ids = 9;",
