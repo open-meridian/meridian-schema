@@ -30,7 +30,13 @@
     "scoped.json": "f78d20796d39cc7f7198b10fd3e59982076f641d987e2b47d39a7d0228eece3f",
     "stamped.json": "864e52a360072e5e015bacec8fc6b9c946f98c3e174c61429819d5d11f0fa34d",
     "tools.json": "194cfadab5932ab5212d0fe3a012b0e70effd507589dd10c052598e3ac37df83",
-    "topics.json": "f62730ed0674599a022840b5e1b5aa6b4fcf90479cd86ea0b59288c10256e538"
+    "topics.json": "f62730ed0674599a022840b5e1b5aa6b4fcf90479cd86ea0b59288c10256e538",
+    "vectors/execution-id.json": "10704c97ef636870cf27d1f8a383e5f8cb46bdae7367a7a7b8cb4c6bd30fd238",
+    "vectors/fill-key.json": "59cd99c521b1ff7c2ead3c776d5743c29b2ec007d5d4ad3d3e0c586319ccfc42",
+    "vectors/scope-digest.json": "171aa305b03bfb9b7290f07345c022b0b007bf59c24480ec843b674aa3eda913",
+    "vectors/share.json": "7609dc50d595ba361b939d9fd60d72bfda0dd9c3a7b7c864be879cb0e868d577",
+    "vectors/slot.json": "2e7ab1cd0aec9c9888d3009e0bc7b72e85ffc511c05a53bc6823ce2baa8ea55d",
+    "vectors/token.json": "b297d79fd0999e34867fe789851aea141106f9f7d24d8eedb97f095569c962e7"
   },
   "protos": {
     "core": {
