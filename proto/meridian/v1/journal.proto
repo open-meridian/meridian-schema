@@ -61,4 +61,9 @@ message Watermark {
 message PartitionSequence {
   string partition = 1;
   uint64 sequence = 2;
+
+  // The token of the partition's owner when the sequence was reached: its
+  // generation and epoch, both 0 where none was known.
+  uint32 generation = 3;
+  uint64 epoch = 4;
 }

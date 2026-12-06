@@ -25,6 +25,7 @@ def probe() -> Bundle:
             {"name": "TOP", "unit": "slot", "value": 65_535},
             {"name": "CONTRACT_CURRENT", "unit": "contract", "value": 30},
             {"name": "ANSWERED_WITHIN", "unit": "seconds", "value": 120},
+            {"name": "MOST", "unit": "count", "value": 5_000},
         ],
         vectors={"slot.json": b'{"cases": []}\n'},
     )
@@ -49,16 +50,18 @@ def self_test(contract: pathlib.Path) -> int:
     # The probe is accepted, and each rule holds on it.
     try:
         rust, python = generated(probe())
-        if [name for name, _, _ in constants(probe())] != ["CONTRACT_CURRENT", "LEASE_NS", "MARGIN", "TOP"]:
+        if [name for name, _, _ in constants(probe())] != ["CONTRACT_CURRENT", "LEASE_NS", "MARGIN", "MOST", "TOP"]:
             failures.append("the constants are not every row but ANSWERED_WITHIN, by name")
         for line in ("use std::time::Duration;", "pub const MARGIN: Duration = Duration::from_secs(1);",
                      "pub const LEASE_NS: i64 = 30_000_000_000;",
                      "pub const TOP: u16 = 65_535;",
-                     "pub const CONTRACT_CURRENT: u32 = 30;"):
+                     "pub const CONTRACT_CURRENT: u32 = 30;",
+                     "pub const MOST: u32 = 5000;"):
             if line not in rust:
                 failures.append(f"the Rust file lacks `{line}`")
         for line in ("MARGIN: int = 1  # seconds", "LEASE_NS: int = 30_000_000_000  # nanoseconds",
-                     "TOP: int = 65_535  # slot", "CONTRACT_CURRENT: int = 30  # contract"):
+                     "TOP: int = 65_535  # slot", "CONTRACT_CURRENT: int = 30  # contract",
+                     "MOST: int = 5000  # count"):
             if line not in python:
                 failures.append(f"the Python module lacks `{line}`")
         if "use std::time::Duration;" in render([("TOP", "slot", 1)]):
@@ -88,6 +91,10 @@ def self_test(contract: pathlib.Path) -> int:
                                   "does not fit its unit's type, i64"),
         "a contract number above u32": (lambda b: b.constants[3].update(value=2**32),
                                         "does not fit its unit's type, u32"),
+        "a count above u32": (lambda b: b.constants[5].update(value=2**32),
+                              "does not fit its unit's type, u32"),
+        "a negative count": (lambda b: b.constants[5].update(value=-1),
+                             "does not fit its unit's type, u32"),
         "two rows with one name": (lambda b: b.constants.append(dict(b.constants[0])), "MARGIN has two rows"),
     }
     for label, (edit, words) in refusals.items():

@@ -29,7 +29,14 @@ as built into descriptors.binpb. This fails when:
     colon), its sends is not a list of requests.json's names, or its records
     is not null on a read and a list on an act;
   - a constants.json row's wire_compared is not true or false;
-  - a refusals.json row's retry_after is neither null nor per-refusal;
+  - a refusals.json row's retry_after is neither null, per-refusal, nor a
+    whole number of seconds of at least 1 (a JSON true is not one), its
+    is_refusal is not true or false, its carries is not a list of field
+    names, or its retried_by_sdk is not yes, no or same-key;
+  - an envelope.json row's trust_class is not broker-bound, record-checked,
+    signed, core-only, data or data-checked; a signed field's statement is
+    not a non-empty list of act and scope, or another field's is not null;
+    or its believed_from is neither null nor a name;
   - a database-rights.json row's default_privileges is not true or false;
   - a topic boundaries/operations.json gives an operation carries a kind or
     message, which boundaries/ holds;
@@ -38,6 +45,13 @@ as built into descriptors.binpb. This fails when:
   - a row publishes a column that never travels;
   - proto-comments.json is not rows of exactly a name and a comment, both
     non-empty text, sorted by name with each name once;
+  - a golden-vector file, vectors/<family>.json, is not a JSON object of
+    exactly _generated, audience (every-sdk: every SDK and core test it;
+    bundle-and-core: core alone does) and cases (a list of at least one); or
+    a case is not exactly a name (text, once in its file), an input (an
+    object) and an expected value, which is null where the input derives
+    nothing (the implementation refuses it or returns none). In a vector
+    file a 64-bit integer is a decimal string and a hash lowercase hex;
   - a topic's delivery is missing or none of record, conflated, unconflated,
     sequenced, batched or null; names a delivery on a topic that is no
     operation's in boundaries/operations.json; is null or batched on an event
@@ -90,7 +104,7 @@ ROLE_SIDES = {"publishes": "publisher", "reads": "publisher", "hears": "subscrib
 KEYS = {
     "topics.json": ("topic",), "components.json": ("component",),
     "credential-classes.json": ("credential", "direction", "grant"), "refusals.json": ("reason",),
-    "tools.json": ("tool",), "constants.json": ("name",), "reserved.json": ("name",),
+    "tools.json": ("tool",), "constants.json": ("name",), "reserved.json": ("name",), "envelope.json": ("field",),
     "stamped.json": ("message", "field"), "scoped.json": ("message",), "directed.json": ("message", "role"),
     "requests.json": ("name",), "connections.json": ("component", "database"),
     "database-rights.json": ("login", "database", "object"),
@@ -101,9 +115,22 @@ INTERIM = re.compile(r"\AINTERIM\(v\d+[a-z]?\)\Z")
 INTERIM_FILES = {"topics.json": "topic", "components.json": "component"}
 # A tool's area: a kebab-case name, and where the area has one, its gate.
 AREA = re.compile(r"\A[a-z]+(?:-[a-z]+)*(?::[a-z]+(?:-[a-z]+)*)?\Z")
-# What a refusal's retry-after may be; null where the refusal carries none.
+# What a refusal's retry-after may be, beside a fixed figure of whole seconds;
+# null where the refusal carries none.
 RETRY_AFTER = ("per-refusal",)
+# Whether an SDK sends an act again on a refusal's answer.
+RETRIED = ("yes", "no", "same-key")
+# An envelope field's trust class, and the statements a signed one is
+# believed against.
+TRUST_CLASSES = ("broker-bound", "record-checked", "signed", "core-only", "data", "data-checked")
+STATEMENTS = ("act", "scope")
 REQUEST_FORM = "request"
+# The golden vectors: one file per family under vectors/, its audience, and
+# each case's keys.
+VECTORS = "vectors/"
+AUDIENCES = ("every-sdk", "bundle-and-core")
+VECTOR_KEYS = {"_generated", "audience", "cases"}
+CASE_KEYS = {"name", "input", "expected"}
 
 
 def sha(data: bytes) -> str:
@@ -255,6 +282,7 @@ def problems(files: dict[str, bytes], boundaries: dict[str, bytes], protos: set[
     if manifest.get("provisional") != want_provisional:
         found.append(f"contract/{MANIFEST}: provisional is {manifest.get('provisional')!r}, not the rows whose "
                      f"settled_by_measurement is not null, by file: {want_provisional!r}")
+    found += vector_problems(documents)
     found += comment_problems(documents.get(COMMENTS))
     found += key_problems(documents)
     found += column_problems(documents)
@@ -285,6 +313,43 @@ def buf_problems(manifest: dict, dockerfile: str | None, descriptors: bytes | No
             found.append(f"proto/{name} is not in the descriptor set built from proto/")
         elif sha(built[name]) != digest:
             found.append(f"proto/{name}, as built, differs from its digest in {MANIFEST}: rebuild contract/ with it")
+    return found
+
+
+def vector_problems(documents: dict) -> list[str]:
+    """Each golden-vector file's shape: an audience and its cases, each a
+    name, an input and an expected value (null where nothing derives)."""
+    found = []
+    for name, document in sorted(documents.items()):
+        if not name.startswith(VECTORS):
+            continue
+        if "/" in name[len(VECTORS):] or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.json", name[len(VECTORS):]):
+            found.append(f"contract/{name}: a vector file is vectors/<family>.json, its family kebab-case")
+        if not isinstance(document, dict):
+            found.append(f"contract/{name} is not a JSON object")
+            continue
+        for key in sorted(set(document) - VECTOR_KEYS):
+            found.append(f"contract/{name} publishes {key!r}, which never travels: a vector file holds "
+                         f"only its audience and cases")
+        if document.get("audience") not in AUDIENCES:
+            found.append(f"contract/{name}: its audience {document.get('audience')!r} is none of "
+                         f"{', '.join(AUDIENCES)}")
+        cases = document.get("cases")
+        if not isinstance(cases, list) or not cases:
+            found.append(f"contract/{name}: its cases are not a list of at least one")
+            continue
+        seen = set()
+        for at, case in enumerate(cases):
+            if not isinstance(case, dict) or set(case) != CASE_KEYS:
+                found.append(f"contract/{name}: case {at} is not exactly a name, an input and an expected value")
+                continue
+            if not isinstance(case["name"], str) or not case["name"].strip():
+                found.append(f"contract/{name}: case {at}'s name is not text")
+            elif case["name"] in seen:
+                found.append(f"contract/{name}: two cases are named {case['name']!r}")
+            seen.add(case["name"])
+            if not isinstance(case["input"], dict):
+                found.append(f"contract/{name}: case {case['name']!r}'s input is not an object")
     return found
 
 
@@ -359,10 +424,18 @@ def key_problems(documents: dict) -> list[str]:
     return found
 
 
+def retry_after_shaped(value) -> bool:
+    """null, a word RETRY_AFTER lists, or a fixed figure: an int of at least 1.
+    type() and not isinstance(), since a JSON true reads as Python's True,
+    which is an int."""
+    return value is None or value in RETRY_AFTER or (type(value) is int and value >= 1)
+
+
 def column_problems(documents: dict) -> list[str]:
     """The shapes of the columns the generators read: interim, a tool's area,
-    sends and records, a constant's wire_compared, a refusal's retry_after and
-    a database right's default_privileges."""
+    sends and records, a constant's wire_compared, a refusal's retry_after,
+    is_refusal, carries and retried_by_sdk, an envelope field's trust_class,
+    statement and believed_from, and a database right's default_privileges."""
     found = []
 
     def rows(name: str) -> list:
@@ -402,9 +475,39 @@ def column_problems(documents: dict) -> list[str]:
     for entry in rows("refusals.json"):
         if "retry_after" not in entry:
             found.append(f"contract/refusals.json: {entry.get('reason')} has no retry_after")
-        elif entry["retry_after"] is not None and entry["retry_after"] not in RETRY_AFTER:
+        elif not retry_after_shaped(entry["retry_after"]):
             found.append(f"contract/refusals.json: {entry.get('reason')}'s retry_after "
-                         f"{entry['retry_after']!r} is neither null nor one of {list(RETRY_AFTER)}")
+                         f"{entry['retry_after']!r} is neither null, one of {list(RETRY_AFTER)}, "
+                         f"nor a whole number of seconds of at least 1")
+        if not isinstance(entry.get("is_refusal"), bool):
+            found.append(f"contract/refusals.json: {entry.get('reason')}'s is_refusal "
+                         f"{entry.get('is_refusal', 'missing')!r} is not true or false")
+        carries = entry.get("carries", "missing")
+        if not isinstance(carries, list) or not all(isinstance(name, str) and name for name in carries):
+            found.append(f"contract/refusals.json: {entry.get('reason')}'s carries {carries!r} is not a list "
+                         f"of field names")
+        retried = entry.get("retried_by_sdk", "missing")
+        if not isinstance(retried, str) or retried not in RETRIED:
+            found.append(f"contract/refusals.json: {entry.get('reason')}'s retried_by_sdk {retried!r} is none "
+                         f"of {', '.join(RETRIED)}")
+    for entry in rows("envelope.json"):
+        field, trust = entry.get("field"), entry.get("trust_class", "missing")
+        if not isinstance(trust, str) or trust not in TRUST_CLASSES:
+            found.append(f"contract/envelope.json: {field}'s trust_class {trust!r} is none of "
+                         f"{', '.join(TRUST_CLASSES)}")
+        statement = entry.get("statement")
+        if trust == "signed":
+            if not isinstance(statement, list) or not statement \
+                    or not all(isinstance(word, str) and word in STATEMENTS for word in statement):
+                found.append(f"contract/envelope.json: {field}'s statement {statement!r} is not a list of "
+                             f"act and scope")
+        elif statement is not None:
+            found.append(f"contract/envelope.json: {field} is {trust}, and its statement {statement!r} "
+                         f"is not null")
+        believed = entry.get("believed_from")
+        if believed is not None and not isinstance(believed, str):
+            found.append(f"contract/envelope.json: {field}'s believed_from {believed!r} is neither null "
+                         f"nor a name")
     for entry in rows("database-rights.json"):
         if not isinstance(entry.get("default_privileges"), bool):
             found.append(f"contract/database-rights.json: {entry.get('login')}'s {entry.get('object')} "
@@ -442,9 +545,14 @@ def delivery_problems(topics: list, operations: list) -> list[str]:
     return found
 
 
-def read(root: pathlib.Path) -> dict[str, bytes]:
+def read(root: pathlib.Path, nested: bool = False) -> dict[str, bytes]:
+    """A directory's files by name; nested, every file under it by its path
+    (contract/ holds vectors/)."""
     if not root.is_dir():
         return {}
+    if nested:
+        return {path.relative_to(root).as_posix(): path.read_bytes()
+                for path in sorted(root.rglob("*")) if path.is_file()}
     return {path.name: path.read_bytes() for path in sorted(root.iterdir()) if path.is_file()}
 
 
@@ -480,6 +588,11 @@ def _clean() -> tuple[dict[str, bytes], dict[str, bytes], set[str]]:
         REQUESTS: _json({"_generated": generated, "rows": REQUESTED}),
         "tools.json": _json({"_generated": generated, "rows": TOOLS}),
         "connections.json": _json({"_generated": generated, "rows": CONNECTIONS}),
+        f"{VECTORS}token.json": _json({"_generated": generated, "audience": "every-sdk", "cases": [
+            {"name": "the lowest", "input": {"generation": 1, "epoch": "1"}, "expected": "08011001"},
+            {"name": "derives nothing", "input": {"generation": 0, "epoch": "0"}, "expected": None}]}),
+        f"{VECTORS}slot.json": _json({"_generated": generated, "audience": "bundle-and-core", "cases": [
+            {"name": "slot ffff", "input": {"identifier": "x"}, "expected": "ffff"}]}),
         DESCRIPTORS: _descriptor("meridian/v1/sidecar.proto") + _descriptor("meridian/v1/book.proto"),
     }
     _seal(files, boundaries)
@@ -502,6 +615,16 @@ def _rows(name: str, rows: list[dict], provisional: dict | None = None):
     def plant(files, boundaries, protos):
         files[name] = _json({"_generated": MARK + " tools", "rows": rows})
         _seal(files, boundaries, provisional)
+    return plant
+
+
+def _vector(name: str, edit):
+    """A vector file's document edited, the manifest resealed."""
+    def plant(files, boundaries, protos):
+        document = json.loads(files[name])
+        edit(document)
+        files[name] = _json(document)
+        _seal(files, boundaries)
     return plant
 
 
@@ -558,8 +681,18 @@ TOPICS = [{"topic": "t", "subject_form": "request", "queue_group": "bor", "publi
            "queue_group": "bor", "publisher": ["dashboard"], "subscriber": ["bor"], "delivery": None,
            "interim": None}]
 REQUESTED = [{"name": "RecordTrade", "routing_key": "none"}, {"name": "Reconcile", "topic": "x"}]
-REFUSALS = [{"reason": "R", "status": ["ABORTED"], "retry_after": None},
-            {"reason": "S", "status": ["RESOURCE_EXHAUSTED"], "retry_after": "per-refusal"}]
+REFUSALS = [{"reason": "R", "status": ["ABORTED"], "retry_after": None, "is_refusal": True, "carries": [],
+             "retried_by_sdk": "no"},
+            {"reason": "S", "status": ["RESOURCE_EXHAUSTED"], "retry_after": "per-refusal", "is_refusal": True,
+             "carries": [], "retried_by_sdk": "yes"},
+            {"reason": "U", "status": ["UNKNOWN"], "retry_after": None, "is_refusal": False,
+             "carries": ["database", "item"], "retried_by_sdk": "same-key"}]
+ENVELOPE = [{"field": "acting_for_subject", "trust_class": "signed", "statement": ["act"], "believed_from": None},
+            {"field": "account_scope", "trust_class": "signed", "statement": ["act", "scope"],
+             "believed_from": None},
+            {"field": "message_id", "trust_class": "data", "statement": None, "believed_from": None},
+            {"field": "on_behalf_of_instance_id", "trust_class": "core-only", "statement": None,
+             "believed_from": "analytics"}]
 TOOLS = [{"tool": "read_trades", "area": "trading", "read_only": True, "sends": [], "records": None},
          {"tool": "record_trade", "area": "plugins:deployment-admin", "read_only": False,
           "sends": ["RecordTrade", "Reconcile"], "records": ["trade_id"]},
@@ -658,6 +791,23 @@ PLANTED = [
 # What the bundle's later columns may hold, each case refused for its own
 # reason: the words its refusal must say.
 SHAPED = [
+    ("a vector file publishing its trace", _vector(f"{VECTORS}token.json", lambda d: d.__setitem__(
+        "trace", "the spec")), "never travels"),
+    ("a vector file whose audience is neither", _vector(f"{VECTORS}slot.json", lambda d: d.__setitem__(
+        "audience", "core-only")), "its audience"),
+    ("a vector file with no audience", _vector(f"{VECTORS}slot.json", lambda d: d.pop("audience")),
+     "its audience"),
+    ("a vector file with no cases", _vector(f"{VECTORS}token.json", lambda d: d.__setitem__("cases", [])),
+     "its cases are not"),
+    ("a vector case with no expected value", _vector(f"{VECTORS}token.json", lambda d: d["cases"][0].pop(
+        "expected")), "is not exactly a name, an input and an expected value"),
+    ("two vector cases of one name", _vector(f"{VECTORS}token.json", lambda d: d["cases"][1].__setitem__(
+        "name", "the lowest")), "two cases are named"),
+    ("a vector case whose input is not an object", _vector(f"{VECTORS}slot.json", lambda d: d["cases"][0]
+                                                           .__setitem__("input", "x")), "input is not an object"),
+    ("a vector file deeper than vectors/<family>.json", lambda f, b, p: (
+        f.__setitem__(f"{VECTORS}more/token.json", f[f"{VECTORS}token.json"]), _seal(f, b)),
+     "a vector file is vectors/<family>.json"),
     ("a component-only request no topic row is", _changed(REQUESTS, REQUESTED, 1, topic="y"),
      "is not a topics.json request row"),
     ("a component-only request on an operation's topic", _changed(REQUESTS, REQUESTED, 1, topic="t"),
@@ -707,6 +857,45 @@ SHAPED = [
      "S's retry_after '30s'"),
     ("a retry_after under its old name", _changed("refusals.json", REFUSALS, 1, retry_after="set-by-store"),
      "S's retry_after 'set-by-store'"),
+    ("a retry_after of 0 seconds", _changed("refusals.json", REFUSALS, 0, retry_after=0),
+     "R's retry_after 0"),
+    ("a retry_after below 0", _changed("refusals.json", REFUSALS, 0, retry_after=-1),
+     "R's retry_after -1"),
+    ("a retry_after written true", _changed("refusals.json", REFUSALS, 0, retry_after=True),
+     "R's retry_after True"),
+    ("a retry_after that is not a whole number", _changed("refusals.json", REFUSALS, 0, retry_after=1.5),
+     "R's retry_after 1.5"),
+    ("a retry_after figure written as text", _changed("refusals.json", REFUSALS, 0, retry_after="1"),
+     "R's retry_after '1'"),
+    ("a refusal with no is_refusal", _changed("refusals.json", REFUSALS, 0, is_refusal=None),
+     "R's is_refusal 'missing' is not true or false"),
+    ("an is_refusal written no", _changed("refusals.json", REFUSALS, 2, is_refusal="no"),
+     "U's is_refusal 'no' is not true or false"),
+    ("an is_refusal that is null", _set("refusals.json", REFUSALS, 1, "is_refusal", None),
+     "S's is_refusal None is not true or false"),
+    ("an is_refusal written 0", _changed("refusals.json", REFUSALS, 2, is_refusal=0),
+     "U's is_refusal 0 is not true or false"),
+    ("a refusal with no carries", _changed("refusals.json", REFUSALS, 2, carries=None),
+     "U's carries 'missing' is not a list of field names"),
+    ("carries written as one text", _changed("refusals.json", REFUSALS, 2, carries="database|item"),
+     "U's carries 'database|item' is not a list of field names"),
+    ("a refusal with no retried_by_sdk", _changed("refusals.json", REFUSALS, 0, retried_by_sdk=None),
+     "R's retried_by_sdk 'missing' is none of"),
+    ("a retried_by_sdk written true", _changed("refusals.json", REFUSALS, 1, retried_by_sdk=True),
+     "S's retried_by_sdk True is none of"),
+    ("an envelope field with no trust_class", _changed("envelope.json", ENVELOPE, 2, trust_class=None),
+     "message_id's trust_class 'missing' is none of"),
+    ("an envelope field's trust class as its letter", _changed("envelope.json", ENVELOPE, 2, trust_class="D"),
+     "message_id's trust_class 'D' is none of"),
+    ("a signed field with no statement", _set("envelope.json", ENVELOPE, 0, "statement", None),
+     "acting_for_subject's statement None is not a list of act and scope"),
+    ("a statement written as one text", _changed("envelope.json", ENVELOPE, 1, statement="act|scope"),
+     "account_scope's statement 'act|scope' is not a list of act and scope"),
+    ("a statement on a field that is not signed", _changed("envelope.json", ENVELOPE, 2, statement=["act"]),
+     "message_id is data, and its statement ['act'] is not null"),
+    ("a core-only field's believed_from as a list",
+     _changed("envelope.json", ENVELOPE, 3, believed_from=["analytics"]),
+     "on_behalf_of_instance_id's believed_from ['analytics'] is neither null nor a name"),
     ("a database right with no default_privileges",
      _changed("database-rights.json", RIGHTS, 1, default_privileges=None),
      "meridian_bor's database default_privileges 'missing' is not true or false"),
@@ -725,6 +914,9 @@ ACCEPTED = [
     ("an event a role hears, conflated", _delivery("u", "conflated")),
     ("a command naming no delivery", _delivery("t", None)),
     ("database rights each with default_privileges true or false", _rows("database-rights.json", RIGHTS)),
+    ("a refusal with a fixed retry_after of 1 second", _changed("refusals.json", REFUSALS, 0, retry_after=1)),
+    ("refusals each with carries and retried_by_sdk", _rows("refusals.json", REFUSALS)),
+    ("an envelope of signed, data and core-only fields", _rows("envelope.json", ENVELOPE)),
 ]
 
 
@@ -768,8 +960,9 @@ def self_test() -> int:
     with tempfile.TemporaryDirectory() as scratch:
         root = pathlib.Path(scratch)
         for name, data in files.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_bytes(data)
-        if read(root) != files:
+        if read(root, nested=True) != files:
             failures.append("the files read back differ from those written")
     if failures:
         print(f"check-contract self-test FAILED: {len(failures)}")
@@ -791,7 +984,7 @@ def main() -> int:
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    files = read(pathlib.Path(args.contract))
+    files = read(pathlib.Path(args.contract), nested=True)
     found = problems(files, read(pathlib.Path(args.boundaries)), proto_files(pathlib.Path(args.proto)))
     try:
         manifest = json.loads(files.get(MANIFEST, b""))

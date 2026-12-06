@@ -9,7 +9,11 @@ RefusalReason enum as the bundle's descriptor set declares it, so a reason
 added to the enum without a row, or a row naming no reason, fails here.
 Beside it, `retry_after_per_refusal`, a match over the same enum: whether
 each refusal for the reason carries its own retry-after (the row's
-retry_after `per-refusal`), or none (null).
+retry_after `per-refusal`); and `retry_after_seconds`, the figure every
+refusal for the reason carries in `Refusal.retry_after_seconds` where the
+row's retry_after is a fixed whole number of seconds, else `None` (for null
+and for `per-refusal`); and `is_refusal`, whether an answer with the reason
+is a refusal (the row's is_refusal: false for the one answer that is not).
 
 The enum's zero value is the unspecified reason: a refusal with a status
 and no reason carries it, and its status is its own, so its row may list
@@ -23,7 +27,9 @@ bundle's order, sorted by reason.
 It refuses rather than guessing: a reason other than the zero value with no
 status or several, a status that is not a gRPC code, OK as a refusal's
 status, a reason with no row or a row with no reason, a row with no
-retry_after or one neither null nor per-refusal, and an enum it cannot
+retry_after or one neither null, per-refusal, nor a whole number of at
+least 1 (a JSON true is not one), a figure that does not fit u32, a row
+with no is_refusal or one that is not true or false, and an enum it cannot
 find exactly once in meridian-schema's protos.
 
 Usage:  python3 codegen/refusals.py --out <file> [--check] [--contract <dir>]
@@ -55,8 +61,11 @@ CODES = ("OK", "CANCELLED", "UNKNOWN", "INVALID_ARGUMENT", "DEADLINE_EXCEEDED", 
          "ABORTED", "OUT_OF_RANGE", "UNIMPLEMENTED", "INTERNAL", "UNAVAILABLE", "DATA_LOSS",
          "UNAUTHENTICATED")
 NOT_A_REFUSAL = "OK"
-# A refusal's retry-after: each refusal carrying its own, or none (null).
+# A refusal's retry-after: each refusal carrying its own, a fixed figure of
+# whole seconds, or none (null).
 PER_REFUSAL = "per-refusal"
+# A fixed figure is carried in Refusal.retry_after_seconds, a uint32.
+MOST_SECONDS = 2 ** 32 - 1
 
 
 class Refused(Exception):
@@ -136,25 +145,49 @@ def statuses(bundle: Bundle) -> list[tuple[str, str | None]]:
     return out
 
 
-def retry_after(bundle: Bundle) -> list[tuple[str, bool]]:
-    """Each reason, in the bundle's order, and whether each refusal for it
-    carries its own retry-after."""
+def retry_after(bundle: Bundle) -> list[tuple[str, tuple[bool, int | None]]]:
+    """Each reason, in the bundle's order, with whether each refusal for it
+    carries its own retry-after, and its fixed figure in seconds, or None."""
     out = []
     for row in sorted(bundle.rows, key=lambda row: row["reason"]):
         if "retry_after" not in row:
             raise Refused(f"refusals.json: {row['reason']} has no retry_after")
-        if row["retry_after"] not in (None, PER_REFUSAL):
-            raise Refused(f"refusals.json: {row['reason']}'s retry_after {row['retry_after']!r} is "
-                          f"neither null nor {PER_REFUSAL}")
-        out.append((row["reason"], row["retry_after"] == PER_REFUSAL))
+        value = row["retry_after"]
+        # type() and not isinstance(): a JSON true reads as Python's True, an int.
+        figure = type(value) is int and value >= 1
+        if value not in (None, PER_REFUSAL) and not figure:
+            raise Refused(f"refusals.json: {row['reason']}'s retry_after {value!r} is "
+                          f"neither null, {PER_REFUSAL}, nor a whole number of seconds of at least 1")
+        if figure and value > MOST_SECONDS:
+            raise Refused(f"refusals.json: {row['reason']}'s retry_after {value} does not fit u32, "
+                          f"Refusal.retry_after_seconds's type")
+        out.append((row["reason"], (value == PER_REFUSAL, value if figure else None)))
     return out
 
 
-def render(found: list[tuple[str, str | None]], retry: list[tuple[str, bool]]) -> str:
+def refusing(bundle: Bundle) -> list[tuple[str, bool]]:
+    """Each reason, in the bundle's order, with whether an answer with it is
+    a refusal."""
+    out = []
+    for row in sorted(bundle.rows, key=lambda row: row["reason"]):
+        if "is_refusal" not in row:
+            raise Refused(f"refusals.json: {row['reason']} has no is_refusal")
+        value = row["is_refusal"]
+        # type() and not isinstance(): only a JSON true or false, not a number.
+        if type(value) is not bool:
+            raise Refused(f"refusals.json: {row['reason']}'s is_refusal {value!r} is neither true nor false")
+        out.append((row["reason"], value))
+    return out
+
+
+def render(found: list[tuple[str, str | None]], retry: list[tuple[str, tuple[bool, int | None]]],
+           refusal: list[tuple[str, bool]]) -> str:
     out = [*[f"//! {line}" for line in HEADER.splitlines()],
            "//!",
            "//! The status a component's refusal answers a plugin with, by its reason,",
-           "//! and whether each refusal for it carries its own retry-after.",
+           "//! whether each refusal for it carries its own retry-after, and the fixed",
+           "//! retry-after it carries where the contract gives one; and whether an",
+           "//! answer with the reason is a refusal at all.",
            "",
            f"use {RUST_ENUM};",
            f"use {RUST_CODE};",
@@ -173,15 +206,33 @@ def render(found: list[tuple[str, str | None]], retry: list[tuple[str, bool]]) -
             "/// long to wait before asking again, a figure set per refusal.",
             f"pub fn retry_after_per_refusal(reason: {ENUM}) -> bool {{",
             "    match reason {"]
-    for reason, per_refusal in retry:
+    for reason, (per_refusal, _) in retry:
         out.append(f"        {ENUM}::{variant(reason)} => {'true' if per_refusal else 'false'},")
+    out += ["    }", "}",
+            "",
+            "/// The retry-after every refusal for `reason` carries toward the plugin,",
+            "/// in `Refusal.retry_after_seconds`, where the contract fixes one: `None`",
+            "/// where it carries none, or each refusal its own.",
+            f"pub fn retry_after_seconds(reason: {ENUM}) -> Option<u32> {{",
+            "    match reason {"]
+    for reason, (_, seconds) in retry:
+        out.append(f"        {ENUM}::{variant(reason)} => {'None' if seconds is None else f'Some({seconds})'},")
+    out += ["    }", "}",
+            "",
+            "/// Whether an answer with `reason` is a refusal: `false` for the one",
+            "/// answer that says the writer could not learn whether the write was",
+            "/// recorded.",
+            f"pub fn is_refusal(reason: {ENUM}) -> bool {{",
+            "    match reason {"]
+    for reason, is_one in refusal:
+        out.append(f"        {ENUM}::{variant(reason)} => {'true' if is_one else 'false'},")
     out += ["    }", "}"]
     return "\n".join(out) + "\n"
 
 
 def generate(bundle: Bundle) -> str:
     found = statuses(bundle)
-    return render(found, retry_after(bundle))
+    return render(found, retry_after(bundle), refusing(bundle))
 
 
 def stale(out: pathlib.Path, text: str) -> bool:
@@ -193,12 +244,19 @@ def stale(out: pathlib.Path, text: str) -> bool:
 
 def probe() -> Bundle:
     return Bundle(
-        rows=[{"reason": "REFUSAL_REASON_UNSPECIFIED", "status": ["ABORTED", "NOT_FOUND"], "retry_after": None},
-              {"reason": "REFUSAL_REASON_ORDER_STATE", "status": ["ABORTED"], "retry_after": None},
+        rows=[{"reason": "REFUSAL_REASON_UNSPECIFIED", "status": ["ABORTED", "NOT_FOUND"], "retry_after": None,
+               "is_refusal": True},
+              {"reason": "REFUSAL_REASON_ORDER_STATE", "status": ["ABORTED"], "retry_after": None,
+               "is_refusal": True},
               {"reason": "REFUSAL_REASON_RATE_LIMITED", "status": ["RESOURCE_EXHAUSTED"],
-               "retry_after": PER_REFUSAL}],
+               "retry_after": PER_REFUSAL, "is_refusal": True},
+              {"reason": "REFUSAL_REASON_NOT_THE_OWNER", "status": ["UNAVAILABLE"], "retry_after": 1,
+               "is_refusal": True},
+              {"reason": "REFUSAL_REASON_OUTCOME_NOT_KNOWN", "status": ["UNKNOWN"], "retry_after": None,
+               "is_refusal": False}],
         values={"REFUSAL_REASON_UNSPECIFIED": 0, "REFUSAL_REASON_ORDER_STATE": 1,
-                "REFUSAL_REASON_RATE_LIMITED": 2},
+                "REFUSAL_REASON_RATE_LIMITED": 2, "REFUSAL_REASON_NOT_THE_OWNER": 3,
+                "REFUSAL_REASON_OUTCOME_NOT_KNOWN": 4},
     )
 
 
@@ -218,7 +276,9 @@ def self_test(contract: pathlib.Path) -> int:
     try:
         found = dict(statuses(probe()))
         if found != {"REFUSAL_REASON_UNSPECIFIED": None, "REFUSAL_REASON_ORDER_STATE": "ABORTED",
-                     "REFUSAL_REASON_RATE_LIMITED": "RESOURCE_EXHAUSTED"}:
+                     "REFUSAL_REASON_RATE_LIMITED": "RESOURCE_EXHAUSTED",
+                     "REFUSAL_REASON_NOT_THE_OWNER": "UNAVAILABLE",
+                     "REFUSAL_REASON_OUTCOME_NOT_KNOWN": "UNKNOWN"}:
             failures.append("the probe's reasons do not answer their one status, "
                             "or the zero value does not answer None")
         text = generate(probe())
@@ -227,18 +287,38 @@ def self_test(contract: pathlib.Path) -> int:
                      "RefusalReason::RateLimited => Some(Code::ResourceExhausted),"):
             if line not in text:
                 failures.append(f"the generated match lacks `{line}`")
-        if dict(retry_after(probe())) != {"REFUSAL_REASON_UNSPECIFIED": False,
-                                          "REFUSAL_REASON_ORDER_STATE": False,
-                                          "REFUSAL_REASON_RATE_LIMITED": True}:
-            failures.append("a retry-after per refusal is not read from the row's retry_after")
+        if dict(retry_after(probe())) != {"REFUSAL_REASON_UNSPECIFIED": (False, None),
+                                          "REFUSAL_REASON_ORDER_STATE": (False, None),
+                                          "REFUSAL_REASON_RATE_LIMITED": (True, None),
+                                          "REFUSAL_REASON_NOT_THE_OWNER": (False, 1),
+                                          "REFUSAL_REASON_OUTCOME_NOT_KNOWN": (False, None)}:
+            failures.append("a retry-after per refusal, or a fixed figure, is not read from the row's "
+                            "retry_after")
         signature = f"pub fn retry_after_per_refusal(reason: {ENUM}) -> bool {{"
         if signature not in text:
             failures.append(f"the generated file lacks `{signature}`")
         retry_part = text.split(signature, 1)[-1]
+        seconds = f"pub fn retry_after_seconds(reason: {ENUM}) -> Option<u32> {{"
+        if seconds not in text:
+            failures.append(f"the generated file lacks `{seconds}`")
+        per_refusal_part, _, seconds_part = retry_part.partition(seconds)
         for line in ("RefusalReason::Unspecified => false,", "RefusalReason::OrderState => false,",
-                     "RefusalReason::RateLimited => true,"):
-            if line not in retry_part:
+                     "RefusalReason::RateLimited => true,", "RefusalReason::NotTheOwner => false,"):
+            if line not in per_refusal_part:
                 failures.append(f"retry_after_per_refusal's match lacks `{line}`")
+        is_refusal_signature = f"pub fn is_refusal(reason: {ENUM}) -> bool {{"
+        if is_refusal_signature not in text:
+            failures.append(f"the generated file lacks `{is_refusal_signature}`")
+        seconds_part, _, is_refusal_part = seconds_part.partition(is_refusal_signature)
+        for line in ("RefusalReason::Unspecified => None,", "RefusalReason::OrderState => None,",
+                     "RefusalReason::RateLimited => None,", "RefusalReason::NotTheOwner => Some(1),"):
+            if line not in seconds_part:
+                failures.append(f"retry_after_seconds's match lacks `{line}`")
+        for line in ("RefusalReason::Unspecified => true,", "RefusalReason::OrderState => true,",
+                     "RefusalReason::RateLimited => true,", "RefusalReason::NotTheOwner => true,",
+                     "RefusalReason::OutcomeNotKnown => false,"):
+            if line not in is_refusal_part:
+                failures.append(f"is_refusal's match lacks `{line}`")
     except Refused as refused:
         failures.append(f"the probe bundle is refused: {refused}")
 
@@ -265,10 +345,30 @@ def self_test(contract: pathlib.Path) -> int:
         "a row with no retry_after":
             (lambda b: b.rows[1].pop("retry_after"), "has no retry_after"),
         "a retry_after neither null nor per-refusal":
-            (lambda b: b.rows[2].update(retry_after="none"), "retry_after 'none' is neither null nor"),
+            (lambda b: b.rows[2].update(retry_after="none"), "retry_after 'none' is neither null, per-refusal"),
         "a retry_after under its old name":
             (lambda b: b.rows[2].update(retry_after="set-by-store"),
-             "retry_after 'set-by-store' is neither null nor per-refusal"),
+             "retry_after 'set-by-store' is neither null, per-refusal"),
+        "a retry_after of 0 seconds":
+            (lambda b: b.rows[3].update(retry_after=0), "retry_after 0 is neither null"),
+        "a retry_after below 0":
+            (lambda b: b.rows[3].update(retry_after=-1), "retry_after -1 is neither null"),
+        "a retry_after written true":
+            (lambda b: b.rows[3].update(retry_after=True), "retry_after True is neither null"),
+        "a retry_after that is not a whole number":
+            (lambda b: b.rows[3].update(retry_after=1.5), "retry_after 1.5 is neither null"),
+        "a retry_after figure written as text":
+            (lambda b: b.rows[3].update(retry_after="1"), "retry_after '1' is neither null"),
+        "a retry_after that does not fit u32":
+            (lambda b: b.rows[3].update(retry_after=2 ** 32), "does not fit u32"),
+        "a row with no is_refusal":
+            (lambda b: b.rows[1].pop("is_refusal"), "has no is_refusal"),
+        "an is_refusal written no":
+            (lambda b: b.rows[4].update(is_refusal="no"), "is_refusal 'no' is neither true nor false"),
+        "an is_refusal that is null":
+            (lambda b: b.rows[1].update(is_refusal=None), "is_refusal None is neither true nor false"),
+        "an is_refusal written 1":
+            (lambda b: b.rows[1].update(is_refusal=1), "is_refusal 1 is neither true nor false"),
     }
     for label, (edit, words) in refusals.items():
         try:
@@ -332,7 +432,8 @@ def self_test(contract: pathlib.Path) -> int:
         print(f"refusals self-test FAILED: {len(failures)}", file=sys.stderr)
         return 1
     print(f"refusals self-test OK: {len(refusals) + 4} refusals, the zero value answering None, "
-          "each retry-after per refusal, the bundle generated in any order, --check held to one byte")
+          "each retry-after per refusal or fixed, each reason a refusal or not, the bundle generated in any "
+          "order, --check held to one byte")
     return 0
 
 

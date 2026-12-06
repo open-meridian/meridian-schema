@@ -62,17 +62,17 @@ missing, or is not listed.
 
 ## The contract bundle
 
-`contract/` holds, as JSON, the tables the platform's components and SDKs are
-generated from, beside the protos they describe: the bus topics and who
-publishes and subscribes to each, the core components and what each kind of
-broker credential is granted, the rights each database login and each
-Kubernetes service account holds, the database connections each component
-opens, the status each refusal reason reaches a plugin with, the core MCP tools, the constants, the reserved names, the fields the
-sidecar stamps, scopes and directs, and the request operations.
-`descriptors.binpb` is the schema's and meridian-core's protos, built without
-source info. `contract.json` names the contract and bundle numbers and holds
-the digest of every file here, of every file in `boundaries/` and of each
-proto as built.
+`contract/` holds, as JSON, the tables that code in the platform's components
+and SDKs is generated from: the bus topics and who publishes and subscribes to
+each, the core components, what each broker credential, database login and
+Kubernetes service account is granted, the database connections each component
+opens, the status each refusal reason reaches a plugin with, the core MCP
+tools, the constants, the reserved names, the fields the sidecar stamps, scopes
+and directs, and the request operations. `descriptors.binpb` is this
+repository's and meridian-core's protos as built, and `proto-comments.json`
+their comments. `contract.json` holds the contract and bundle numbers and the
+digest of every file here, of every file in `boundaries/` and of each proto as
+built.
 
 It is generated from the project's design repository, never edited here:
 `make check-contract` fails on a file that differs from its digest, is missing
@@ -99,6 +99,7 @@ bundle was built.
 | `check-database-rights` | the database-rights generator refuses each planted error |
 | `check-kubernetes-rights` | the Kubernetes-rights generator refuses each planted error |
 | `check-core-tools` | the core-tools generator refuses each planted error |
+| `check-breaking` | `proto/` breaks the wire only as `proto/expected-breaks.txt` lists |
 | `ci-mirror-check` | every CI job is reproducible by `ci-local` |
 
 `make install-hooks` makes `git push` run it first.

@@ -122,7 +122,7 @@ def main() -> int:
     # the proto without this list noticing is caught by check-derivation, which
     # asks what workflow step it came from.
     expected = {
-        "Register", "Heartbeat", "Leave", "WatchSettings", "PluginAccess", "WatchAccountScope",
+        "Register", "Heartbeat", "Leave", "WatchSettings", "ReadPluginAccess", "WatchAccountScope",
     }
     servicer = getattr(grpc_mod, "SidecarServiceServicer", None)
     if servicer is not None:
