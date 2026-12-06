@@ -2538,6 +2538,7 @@
         },
         {
           "name": "an-asset-that-does-not-resolve",
+          "about": "source identifiers",
           "given": "the source names an asset whose identifiers meet two of the deployment's records",
           "expect": [
             {

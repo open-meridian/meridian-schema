@@ -2850,7 +2850,7 @@
       "name": "meridian.v1.CustodialPosition"
     },
     {
-      "comment": " Deprecated from contract v11, as on RecordHoldingRequest: the street\n counts each asset once. Set only from a plugin before v11.\n INTERIM(v35): read until a street provenance backfill states each stored true.\n The backfill amends the row, marked backfilled, and never overwrites it.\n",
+      "comment": " Deprecated from contract v11, as on RecordHoldingRequest: the street\n counts each asset once. Set only from a row recorded before contract 31,\n until a later statement restates the position.\n INTERIM(v35): read until a street provenance backfill states each stored true.\n The backfill amends the row, marked backfilled, and never overwrites it.\n",
       "name": "meridian.v1.CustodialPosition.also_counted_in_cash"
     },
     {
@@ -16678,7 +16678,7 @@
       "name": "meridian.v1.StatementRecordedEvent.account_id"
     },
     {
-      "comment": " Deprecated from contract v11, as on the statement: for `provenance`.\n INTERIM(v35): read until a street provenance backfill states each stored true.\n A statement a plugin before v11 sent with the flag keeps it here; the\n backfill amends it, marked backfilled, and never overwrites the row.\n",
+      "comment": " Deprecated from contract v11, as on the statement: for `provenance`.\n INTERIM(v35): read until a street provenance backfill states each stored true.\n A statement recorded before contract 31 with the flag keeps it here; the\n backfill amends it, marked backfilled, and never overwrites the row.\n",
       "name": "meridian.v1.StatementRecordedEvent.currency_assumed"
     },
     {
