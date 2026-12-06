@@ -93,18 +93,18 @@ pub const SHOCK_BUCKETS_COUNT: Count = Count { least: 0, most: 32 };
 /// (W12.4; approved by 1057)
 pub const RENEW_JOBS_REQUEST_JOB_IDS_COUNT: Count = Count { least: 1, most: 256 };
 
-/// meridian.v1.DerivedSeriesUpdatedEvent.values: carries a standing job's
+/// meridian.v1.DerivedSeriesChangedEvent.values: carries a standing job's
 /// recomputed figures keyed by subject and series (W12.4; approved by 1057)
-pub const DERIVED_SERIES_UPDATED_EVENT_VALUES_COUNT: Count = Count { least: 0, most: 4096 };
+pub const DERIVED_SERIES_CHANGED_EVENT_VALUES_COUNT: Count = Count { least: 0, most: 4096 };
 
-/// meridian.v1.DerivedSeriesUpdatedEvent.figures: carries a standing job's
+/// meridian.v1.DerivedSeriesChangedEvent.figures: carries a standing job's
 /// recomputed figures over an account, a breakdown or a scenario (W12.4;
 /// approved 2026-11-09, step 3c's question 1)
-pub const DERIVED_SERIES_UPDATED_EVENT_FIGURES_COUNT: Count = Count { least: 0, most: 4096 };
+pub const DERIVED_SERIES_CHANGED_EVENT_FIGURES_COUNT: Count = Count { least: 0, most: 4096 };
 
-/// meridian.v1.DerivedSeriesUpdatedEvent.not_evaluated: says which recomputed
+/// meridian.v1.DerivedSeriesChangedEvent.not_evaluated: says which recomputed
 /// figures are not evaluated, and why (W12.4; approved by 1057)
-pub const DERIVED_SERIES_UPDATED_EVENT_NOT_EVALUATED_COUNT: Count = Count { least: 0, most: 4096 };
+pub const DERIVED_SERIES_CHANGED_EVENT_NOT_EVALUATED_COUNT: Count = Count { least: 0, most: 4096 };
 
 /// meridian.v1.Lot.factor_month_awaited: marks a lot whose cost is at a
 /// provisional factor (992)
@@ -122,9 +122,9 @@ pub const LIST_ACCOUNT_FIGURES_REQUEST_PAGE_SIZE_RANGE: Range = Range { least: 0
 /// meridian.v1.ListAccountAttributesRequest.page_size: bounds a page
 pub const LIST_ACCOUNT_ATTRIBUTES_REQUEST_PAGE_SIZE_RANGE: Range = Range { least: 0, most: 500, capped: true };
 
-/// meridian.v1.ReportValueDateRollRequest.pair: names the currency pair whose
-/// spot position rolled
-pub const REPORT_VALUE_DATE_ROLL_REQUEST_PAIR_COUNT: Count = Count { least: 2, most: 2 };
+/// meridian.v1.ReportValueDateRollRequest.pair_instrument_ids: names the
+/// currency pair whose spot position rolled
+pub const REPORT_VALUE_DATE_ROLL_REQUEST_PAIR_INSTRUMENT_IDS_COUNT: Count = Count { least: 2, most: 2 };
 
 /// meridian.v1.AcceptExecutionRequest.execution_ids: names the unmatched
 /// executions accepted (W11.23)
@@ -301,15 +301,15 @@ pub const VENUE_RECORD_TIME_ZONE_LENGTH: Length = Length { least: 1, most: 64 };
 /// meridian.v1.TradingSession.end_minute: says when the session ends
 pub const TRADING_SESSION_END_MINUTE_RANGE: Range = Range { least: 0, most: 1440, capped: false };
 
-/// meridian.v1.SpotDateInputs.pair: names the pair
-pub const SPOT_DATE_INPUTS_PAIR_COUNT: Count = Count { least: 2, most: 2 };
+/// meridian.v1.SpotDateInputs.pair_instrument_ids: names the pair
+pub const SPOT_DATE_INPUTS_PAIR_INSTRUMENT_IDS_COUNT: Count = Count { least: 2, most: 2 };
 
-/// meridian.v1.TenorDateInputs.pair: names the pair
-pub const TENOR_DATE_INPUTS_PAIR_COUNT: Count = Count { least: 2, most: 2 };
+/// meridian.v1.TenorDateInputs.pair_instrument_ids: names the pair
+pub const TENOR_DATE_INPUTS_PAIR_INSTRUMENT_IDS_COUNT: Count = Count { least: 2, most: 2 };
 
-/// meridian.v1.SpotDateRule.pair: names the currency pair a spot-date rule is
-/// for (W1.22)
-pub const SPOT_DATE_RULE_PAIR_COUNT: Count = Count { least: 2, most: 2 };
+/// meridian.v1.SpotDateRule.pair_instrument_ids: names the currency pair a
+/// spot-date rule is for (W1.22)
+pub const SPOT_DATE_RULE_PAIR_INSTRUMENT_IDS_COUNT: Count = Count { least: 2, most: 2 };
 
 /// meridian.v1.BinaryEventContract.category: says what a market is about, in
 /// the venue's own word for it (W1.1; amended 2026-10-31, ruling 954)
@@ -502,8 +502,8 @@ pub const RECORD_TRADES_REQUEST_TRADES_COUNT: Count = Count { least: 1, most: 50
 /// meridian.v1.RecordQuotesRequest.quotes: carries a batch of quotes
 pub const RECORD_QUOTES_REQUEST_QUOTES_COUNT: Count = Count { least: 1, most: 500 };
 
-/// meridian.v1.SourceChoice.named: asks for named datasets
-pub const SOURCE_CHOICE_NAMED_COUNT: Count = Count { least: 0, most: 16 };
+/// meridian.v1.SourceChoice.named_datasets: asks for named datasets
+pub const SOURCE_CHOICE_NAMED_DATASETS_COUNT: Count = Count { least: 0, most: 16 };
 
 /// meridian.v1.ListPricesRequest.subjects: names the entities a read is about
 pub const LIST_PRICES_REQUEST_SUBJECTS_COUNT: Count = Count { least: 1, most: 500 };

@@ -818,11 +818,11 @@
       }
     },
     {
-      "name": "BookingUpdated",
+      "name": "BookingChanged",
       "step": "W11.30",
       "title": "Journal each booking act, and publish what changed",
       "kind": "event",
-      "topic": "platform.book.event.booking-updated",
+      "topic": "platform.book.event.booking-changed",
       "roles": {
         "hears": [
           "compliance",
@@ -833,7 +833,7 @@
         ]
       },
       "stability": "preview",
-      "message": "meridian.v1.BookingUpdatedEvent",
+      "message": "meridian.v1.BookingChangedEvent",
       "parameters": [
         {
           "name": "booking",
@@ -872,7 +872,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.booking_updated"
+        "python": "Operations.booking_changed"
       }
     },
     {
@@ -1404,7 +1404,7 @@
           "bounds": {}
         },
         {
-          "name": "destination",
+          "name": "destination_venue_id",
           "type": "string",
           "repeated": false,
           "required": false,
@@ -1562,18 +1562,18 @@
       }
     },
     {
-      "name": "CustodialPositionUpdated",
+      "name": "CustodialPositionChanged",
       "step": "W2.6",
       "title": "Publish custodial position updates",
       "kind": "event",
-      "topic": "platform.street.event.custodial-position-updated",
+      "topic": "platform.street.event.custodial-position-changed",
       "roles": {
         "hears": [
           "operations"
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.CustodialPositionUpdatedEvent",
+      "message": "meridian.v1.CustodialPositionChangedEvent",
       "parameters": [
         {
           "name": "position",
@@ -1626,7 +1626,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.custodial_position_updated"
+        "python": "Operations.custodial_position_changed"
       }
     },
     {
@@ -1794,11 +1794,11 @@
       }
     },
     {
-      "name": "DerivedSeriesUpdated",
+      "name": "DerivedSeriesChanged",
       "step": "W12.4",
       "title": "Finish a job later, and read its answer",
       "kind": "event",
-      "topic": "platform.analytics.event.derived-series-updated",
+      "topic": "platform.analytics.event.derived-series-changed",
       "roles": {
         "hears": [
           "compliance",
@@ -1808,7 +1808,7 @@
         ]
       },
       "stability": "preview",
-      "message": "meridian.v1.DerivedSeriesUpdatedEvent",
+      "message": "meridian.v1.DerivedSeriesChangedEvent",
       "parameters": [
         {
           "name": "job_id",
@@ -1878,7 +1878,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.derived_series_updated"
+        "python": "Operations.derived_series_changed"
       }
     },
     {
@@ -2699,7 +2699,6 @@
       "refusals": [
         "REFUSAL_REASON_DATABASE_UNAVAILABLE",
         "REFUSAL_REASON_DEADLINE_PASSED",
-        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
@@ -2929,6 +2928,42 @@
       ],
       "methods": {
         "python": "Operations.list_account_figures"
+      }
+    },
+    {
+      "name": "ListAccounts",
+      "step": "W6.4",
+      "title": "Link a plugin's external account",
+      "kind": "query",
+      "topic": "platform.config.query.list-accounts",
+      "roles": {
+        "reads": [
+          "custody"
+        ]
+      },
+      "stability": "stable",
+      "message": "meridian.v1.ListAccountsRequest",
+      "parameters": [],
+      "result": "meridian.v1.Accounts",
+      "result_fields": [
+        {
+          "name": "accounts",
+          "type": "repeated message AccountRecord",
+          "repeated": true,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        }
+      ],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
+      "methods": {
+        "python": "Operations.list_accounts"
       }
     },
     {
@@ -7422,11 +7457,11 @@
       }
     },
     {
-      "name": "LocateUpdated",
+      "name": "LocateChanged",
       "step": "W11.18",
       "title": "Record a locate and the prime's answer",
       "kind": "event",
-      "topic": "platform.book.event.locate-updated",
+      "topic": "platform.book.event.locate-changed",
       "roles": {
         "hears": [
           "compliance",
@@ -7435,7 +7470,7 @@
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.LocateUpdatedEvent",
+      "message": "meridian.v1.LocateChangedEvent",
       "parameters": [
         {
           "name": "locate",
@@ -7474,7 +7509,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.locate_updated"
+        "python": "Operations.locate_changed"
       }
     },
     {
@@ -7548,7 +7583,6 @@
         "REFUSAL_REASON_CONNECTIVITY_NOT_ALLOWED",
         "REFUSAL_REASON_DATABASE_UNAVAILABLE",
         "REFUSAL_REASON_DEADLINE_PASSED",
-        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
@@ -7771,7 +7805,6 @@
       "refusals": [
         "REFUSAL_REASON_DATABASE_UNAVAILABLE",
         "REFUSAL_REASON_DEADLINE_PASSED",
-        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
@@ -7782,11 +7815,11 @@
       }
     },
     {
-      "name": "OrderUpdated",
+      "name": "OrderChanged",
       "step": "W11.13",
       "title": "Journal each act, and publish what changed",
       "kind": "event",
-      "topic": "platform.book.event.order-updated",
+      "topic": "platform.book.event.order-changed",
       "roles": {
         "hears": [
           "compliance",
@@ -7798,7 +7831,7 @@
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.OrderUpdatedEvent",
+      "message": "meridian.v1.OrderChangedEvent",
       "parameters": [
         {
           "name": "order",
@@ -7845,7 +7878,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.order_updated"
+        "python": "Operations.order_changed"
       }
     },
     {
@@ -7990,11 +8023,11 @@
       }
     },
     {
-      "name": "PlacementUpdated",
+      "name": "PlacementChanged",
       "step": "W11.13",
       "title": "Journal each act, and publish what changed",
       "kind": "event",
-      "topic": "platform.book.event.placement-updated",
+      "topic": "platform.book.event.placement-changed",
       "roles": {
         "hears": [
           "compliance",
@@ -8004,7 +8037,7 @@
         ]
       },
       "stability": "stable",
-      "message": "meridian.v1.PlacementUpdatedEvent",
+      "message": "meridian.v1.PlacementChangedEvent",
       "parameters": [
         {
           "name": "placement",
@@ -8051,7 +8084,7 @@
       "result_fields": [],
       "refusals": [],
       "methods": {
-        "python": "Operations.placement_updated"
+        "python": "Operations.placement_changed"
       }
     },
     {
@@ -8131,7 +8164,7 @@
       "step": "W12.3",
       "title": "Price a batch",
       "kind": "event",
-      "topic": "platform.analytics.event.price-batch",
+      "topic": "platform.analytics.event.price-batch-requested",
       "roles": {
         "hears": [
           "pricing"
@@ -8405,7 +8438,7 @@
           "bounds": {}
         },
         {
-          "name": "dealt_currency",
+          "name": "dealt_currency_instrument_id",
           "type": "string",
           "repeated": false,
           "required": false,
@@ -8605,7 +8638,7 @@
           "bounds": {}
         },
         {
-          "name": "quote_currency",
+          "name": "quote_currency_instrument_id",
           "type": "string",
           "repeated": false,
           "required": false,
@@ -9209,7 +9242,6 @@
       "refusals": [
         "REFUSAL_REASON_DATABASE_UNAVAILABLE",
         "REFUSAL_REASON_DEADLINE_PASSED",
-        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
@@ -9217,42 +9249,6 @@
       ],
       "methods": {
         "python": "Operations.re_resolve_activity"
-      }
-    },
-    {
-      "name": "ReadAccountsForLinking",
-      "step": "W6.4",
-      "title": "Link a plugin's external account",
-      "kind": "query",
-      "topic": "platform.config.query.accounts",
-      "roles": {
-        "reads": [
-          "custody"
-        ]
-      },
-      "stability": "stable",
-      "message": "meridian.v1.ListAccountsRequest",
-      "parameters": [],
-      "result": "meridian.v1.Accounts",
-      "result_fields": [
-        {
-          "name": "accounts",
-          "type": "repeated message AccountRecord",
-          "repeated": true,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        }
-      ],
-      "refusals": [
-        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
-        "REFUSAL_REASON_DEADLINE_PASSED",
-        "REFUSAL_REASON_NOT_THE_OWNER",
-        "REFUSAL_REASON_OVERLOADED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
-      ],
-      "methods": {
-        "python": "Operations.read_accounts_for_linking"
       }
     },
     {
@@ -9591,7 +9587,7 @@
       "step": "W11.17",
       "title": "Read orders, and an order's history",
       "kind": "query",
-      "topic": "platform.book.query.order-history",
+      "topic": "platform.book.query.read-order-history",
       "roles": {
         "reads": [
           "compliance",
@@ -9795,7 +9791,7 @@
       "step": "W11.20",
       "title": "Publish the venue's catalogue",
       "kind": "query",
-      "topic": "platform.config.query.venue-catalogue",
+      "topic": "platform.config.query.read-venue-catalogue",
       "roles": {
         "reads": [
           "ems",
@@ -10037,7 +10033,6 @@
       "refusals": [
         "REFUSAL_REASON_DATABASE_UNAVAILABLE",
         "REFUSAL_REASON_DEADLINE_PASSED",
-        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
@@ -11195,7 +11190,6 @@
       "refusals": [
         "REFUSAL_REASON_DATABASE_UNAVAILABLE",
         "REFUSAL_REASON_DEADLINE_PASSED",
-        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
@@ -11398,7 +11392,7 @@
       "step": "W2.2",
       "title": "Open a holdings statement",
       "kind": "command",
-      "topic": "platform.street.command.record-statement",
+      "topic": "platform.street.command.record-holdings-statement",
       "roles": {
         "publishes": [
           "custody"
@@ -11563,7 +11557,6 @@
       "refusals": [
         "REFUSAL_REASON_DATABASE_UNAVAILABLE",
         "REFUSAL_REASON_DEADLINE_PASSED",
-        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
@@ -13797,7 +13790,6 @@
       "refusals": [
         "REFUSAL_REASON_DATABASE_UNAVAILABLE",
         "REFUSAL_REASON_DEADLINE_PASSED",
-        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
@@ -14397,7 +14389,7 @@
       "step": "W2.8",
       "title": "Report the accounts a connection reaches",
       "kind": "event",
-      "topic": "platform.custody.{instance}.event.external-accounts",
+      "topic": "platform.custody.{instance}.event.external-accounts-reported",
       "roles": {
         "publishes": [
           "custody"
@@ -14626,7 +14618,7 @@
       "step": "W3.2",
       "title": "Report an ambiguous resolution",
       "kind": "event",
-      "topic": "platform.reference.event.instrument-missing",
+      "topic": "platform.reference.event.missing-instrument-detected",
       "roles": {
         "publishes": [
           "connectivity",
@@ -14714,7 +14706,7 @@
       "step": "W3.15",
       "title": "Report a venue the deployment does not hold",
       "kind": "event",
-      "topic": "platform.reference.event.venue-missing",
+      "topic": "platform.reference.event.missing-venue-detected",
       "roles": {
         "publishes": [
           "connectivity",
@@ -15181,7 +15173,7 @@
       "step": "W2.1",
       "title": "Observe the brokerage sync state",
       "kind": "event",
-      "topic": "platform.custody.{instance}.event.sync-status",
+      "topic": "platform.custody.{instance}.event.sync-status-reported",
       "roles": {
         "publishes": [
           "custody"
@@ -15317,7 +15309,7 @@
           "bounds": {}
         },
         {
-          "name": "pair",
+          "name": "pair_instrument_ids",
           "type": "repeated string",
           "repeated": true,
           "required": true,
@@ -15467,7 +15459,7 @@
       "step": "W11.20",
       "title": "Publish the venue's catalogue",
       "kind": "event",
-      "topic": "platform.config.event.venue-catalogue",
+      "topic": "platform.config.event.venue-catalogue-reported",
       "roles": {
         "publishes": [
           "connectivity"
@@ -15787,7 +15779,6 @@
       "refusals": [
         "REFUSAL_REASON_DATABASE_UNAVAILABLE",
         "REFUSAL_REASON_DEADLINE_PASSED",
-        "REFUSAL_REASON_NOT_ENOUGH_STANDBYS",
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",

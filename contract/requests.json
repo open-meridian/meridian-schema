@@ -462,6 +462,17 @@
     },
     {
       "key_source": null,
+      "name": "ListAccounts",
+      "outcome_resolved_by": null,
+      "owner_form": "any",
+      "routing_key": "none",
+      "sender": [
+        "bor",
+        "instance"
+      ]
+    },
+    {
+      "key_source": null,
       "name": "ListActivities",
       "outcome_resolved_by": null,
       "owner_form": "any",
@@ -692,6 +703,17 @@
     },
     {
       "key_source": null,
+      "name": "ListInstrumentUsageReports",
+      "outcome_resolved_by": null,
+      "owner_form": "any",
+      "routing_key": "none",
+      "sender": [
+        "dashboard"
+      ],
+      "topic": "platform.config.query.list-instrument-usage-reports"
+    },
+    {
+      "key_source": null,
       "name": "ListInstrumentsToComplete",
       "outcome_resolved_by": null,
       "owner_form": "any",
@@ -755,6 +777,17 @@
         "dashboard"
       ],
       "topic": "platform.analytics.query.list-model-routing"
+    },
+    {
+      "key_source": null,
+      "name": "ListMoves",
+      "outcome_resolved_by": null,
+      "owner_form": "any",
+      "routing_key": "none",
+      "sender": [
+        "dashboard"
+      ],
+      "topic": "platform.config.query.list-moves"
     },
     {
       "key_source": null,
@@ -863,7 +896,7 @@
       "sender": [
         "dashboard"
       ],
-      "topic": "platform.config.query.registry-packs"
+      "topic": "platform.config.query.list-registry-packs"
     },
     {
       "key_source": null,
@@ -874,7 +907,7 @@
       "sender": [
         "dashboard"
       ],
-      "topic": "platform.config.query.registry-plugins"
+      "topic": "platform.config.query.list-registry-plugins"
     },
     {
       "key_source": null,
@@ -1022,17 +1055,6 @@
     },
     {
       "key_source": null,
-      "name": "ListUsageReports",
-      "outcome_resolved_by": null,
-      "owner_form": "any",
-      "routing_key": "none",
-      "sender": [
-        "dashboard"
-      ],
-      "topic": "platform.config.query.list-usage-reports"
-    },
-    {
-      "key_source": null,
       "name": "ListWants",
       "outcome_resolved_by": null,
       "owner_form": "r<n>",
@@ -1083,7 +1105,7 @@
       "sender": [
         "dashboard"
       ],
-      "topic": "platform.book.command.move-partition"
+      "topic": "platform.book.command.move-book-partition"
     },
     {
       "key_source": null,
@@ -1094,7 +1116,7 @@
       "sender": [
         "dashboard"
       ],
-      "topic": "platform.lake.command.move-partition"
+      "topic": "platform.lake.command.move-lake-partition"
     },
     {
       "key_source": null,
@@ -1231,18 +1253,7 @@
       "sender": [
         "dashboard"
       ],
-      "topic": "platform.config.query.access-records"
-    },
-    {
-      "key_source": null,
-      "name": "ReadAccountsForLinking",
-      "outcome_resolved_by": null,
-      "owner_form": "any",
-      "routing_key": "none",
-      "sender": [
-        "bor",
-        "instance"
-      ]
+      "topic": "platform.config.query.read-access-records"
     },
     {
       "key_source": null,
@@ -1311,7 +1322,7 @@
       "sender": [
         "dashboard"
       ],
-      "topic": "platform.config.query.enrolment"
+      "topic": "platform.config.query.read-enrolment-state"
     },
     {
       "key_source": null,
@@ -1322,7 +1333,7 @@
       "sender": [
         "dashboard"
       ],
-      "topic": "platform.config.query.first-run-sealing-key"
+      "topic": "platform.config.query.read-first-run-sealing-key"
     },
     {
       "key_source": null,
@@ -1381,17 +1392,6 @@
     },
     {
       "key_source": null,
-      "name": "ReadMoves",
-      "outcome_resolved_by": null,
-      "owner_form": "any",
-      "routing_key": "none",
-      "sender": [
-        "dashboard"
-      ],
-      "topic": "platform.config.query.moves"
-    },
-    {
-      "key_source": null,
       "name": "ReadOrderHistory",
       "outcome_resolved_by": null,
       "owner_form": "any",
@@ -1445,7 +1445,7 @@
         "instrument",
         "lake"
       ],
-      "topic": "platform.config.query.plugin-catalogue"
+      "topic": "platform.config.query.read-plugin-catalogue"
     },
     {
       "key_source": null,
@@ -1456,7 +1456,7 @@
       "sender": [
         "sidecar"
       ],
-      "topic": "platform.config.query.plugin-configuration"
+      "topic": "platform.config.query.read-plugin-configuration"
     },
     {
       "key_source": null,
@@ -1467,7 +1467,7 @@
       "sender": [
         "dashboard"
       ],
-      "topic": "platform.config.query.plugin-documentation"
+      "topic": "platform.config.query.read-plugin-documentation"
     },
     {
       "key_source": null,
@@ -1478,7 +1478,7 @@
       "sender": [
         "sidecar"
       ],
-      "topic": "platform.config.query.prepared-call"
+      "topic": "platform.config.query.read-prepared-call"
     },
     {
       "key_source": null,
@@ -2203,6 +2203,17 @@
     },
     {
       "key_source": null,
+      "name": "RevokePermission",
+      "outcome_resolved_by": "read-back",
+      "owner_form": "any",
+      "routing_key": "none",
+      "sender": [
+        "dashboard"
+      ],
+      "topic": "platform.config.command.revoke-permission"
+    },
+    {
+      "key_source": null,
       "name": "RunJob",
       "outcome_resolved_by": null,
       "owner_form": "any",
@@ -2388,6 +2399,17 @@
     },
     {
       "key_source": null,
+      "name": "SetReportsInstrumentUsage",
+      "outcome_resolved_by": "read-back",
+      "owner_form": "any",
+      "routing_key": "none",
+      "sender": [
+        "dashboard"
+      ],
+      "topic": "platform.config.command.set-reports-instrument-usage"
+    },
+    {
+      "key_source": null,
       "name": "SetReportsPluginUsage",
       "outcome_resolved_by": "read-back",
       "owner_form": "any",
@@ -2396,17 +2418,6 @@
         "dashboard"
       ],
       "topic": "platform.config.command.set-reports-plugin-usage"
-    },
-    {
-      "key_source": null,
-      "name": "SetReportsUsage",
-      "outcome_resolved_by": "read-back",
-      "owner_form": "any",
-      "routing_key": "none",
-      "sender": [
-        "dashboard"
-      ],
-      "topic": "platform.config.command.set-reports-usage"
     },
     {
       "key_source": null,
@@ -2527,17 +2538,6 @@
         "dashboard"
       ],
       "topic": "platform.config.command.withdraw-archive"
-    },
-    {
-      "key_source": null,
-      "name": "WithdrawPermission",
-      "outcome_resolved_by": "read-back",
-      "owner_form": "any",
-      "routing_key": "none",
-      "sender": [
-        "dashboard"
-      ],
-      "topic": "platform.config.command.withdraw-permission"
     },
     {
       "key_source": null,

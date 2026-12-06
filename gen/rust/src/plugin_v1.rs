@@ -350,7 +350,7 @@ pub struct CreatePlacementParams {
     #[prost(message, optional, tag = "7")]
     pub strategy: ::core::option::Option<StrategyInstruction>,
     #[prost(string, tag = "8")]
-    pub destination: ::prost::alloc::string::String,
+    pub destination_venue_id: ::prost::alloc::string::String,
     #[prost(enumeration = "RouteType", tag = "9")]
     pub route_type: i32,
     #[prost(string, repeated, tag = "10")]
@@ -685,6 +685,30 @@ pub struct ListAccountFiguresResult {
     pub next_cursor: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "3")]
     pub watermark: ::core::option::Option<Watermark>,
+}
+/// The deployment's accounts, read by a plugin acting for its admin
+/// in a session opened by Manage, to offer the accounts an external account
+/// can be linked to (W4.9, W6.4): from contract v20 every account the
+/// deployment admin granted the asking instance (W6.30), the instance the
+/// envelope's; every account before v20. Its identity alone.
+/// The params of ListAccounts: meridian.v1.ListAccountsRequest, less what the sidecar sets.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAccountsParams {
+    /// W4.9: the person this is sent for, as the assertion the plugin was
+    /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
+    /// reads as itself, which the sidecar refuses here: a read of the
+    /// deployment's configuration (platform.config) is answered only in a
+    /// session at ACCESS_LEVEL_ADMIN, and stamped with the person.
+    #[prost(message, optional, tag = "1000")]
+    pub acting_for: ::core::option::Option<super::super::v1::CallerAssertion>,
+}
+/// The result of ListAccounts: meridian.v1.Accounts.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAccountsResult {
+    /// Each account's identifier, name, state, custodian, type, owner and note;
+    /// no holdings.
+    #[prost(message, repeated, tag = "1")]
+    pub accounts: ::prost::alloc::vec::Vec<AccountRecord>,
 }
 /// Read an account's activity (W2.11), by trade date, paged.
 /// The params of ListActivities: meridian.v1.ListActivitiesRequest, less what the sidecar sets.
@@ -2361,7 +2385,7 @@ pub struct ProposeOrderParams {
     #[prost(message, optional, tag = "9")]
     pub limit_price: ::core::option::Option<Money>,
     #[prost(string, tag = "10")]
-    pub dealt_currency: ::prost::alloc::string::String,
+    pub dealt_currency_instrument_id: ::prost::alloc::string::String,
     #[prost(message, repeated, tag = "11")]
     pub legs: ::prost::alloc::vec::Vec<Leg>,
     #[prost(message, optional, tag = "12")]
@@ -2415,10 +2439,10 @@ pub struct ProposeOrderParams {
     pub execution_instructions: ::prost::alloc::vec::Vec<i32>,
     /// Contract v23 (W11.1): an FX order's quote currency, by its cash
     /// instrument's ID. One naming the order's own instrument is refused
-    /// INVALID_ARGUMENT naming `quote_currency`; a limit or stop priced in
+    /// INVALID_ARGUMENT naming `quote_currency_instrument_id`; a limit or stop priced in
     /// another currency INVALID_ARGUMENT naming `limit_price` or `stop_price`.
     #[prost(string, tag = "35")]
-    pub quote_currency: ::prost::alloc::string::String,
+    pub quote_currency_instrument_id: ::prost::alloc::string::String,
     /// Contract v24 (W11.1; the order-path plan's v24 item 6): the `oms`'s
     /// block order, in the allocation account, naming its members, each a
     /// released order of one instrument and side in no other live block
@@ -2633,30 +2657,6 @@ pub struct ReResolveActivityResult {
     #[prost(bool, tag = "2")]
     pub already_recorded: bool,
 }
-/// The deployment's accounts, read by a plugin acting for its admin
-/// in a session opened by Manage, to offer the accounts an external account
-/// can be linked to (W4.9, W6.4): from contract v20 every account the
-/// deployment admin granted the asking instance (W6.30), the instance the
-/// envelope's; every account before v20. Its identity alone.
-/// The params of ReadAccountsForLinking: meridian.v1.ListAccountsRequest, less what the sidecar sets.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReadAccountsForLinkingParams {
-    /// W4.9: the person this is sent for, as the assertion the plugin was
-    /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
-    /// reads as itself, which the sidecar refuses here: a read of the
-    /// deployment's configuration (platform.config) is answered only in a
-    /// session at ACCESS_LEVEL_ADMIN, and stamped with the person.
-    #[prost(message, optional, tag = "1000")]
-    pub acting_for: ::core::option::Option<super::super::v1::CallerAssertion>,
-}
-/// The result of ReadAccountsForLinking: meridian.v1.Accounts.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReadAccountsForLinkingResult {
-    /// Each account's identifier, name, state, custodian, type, owner and note;
-    /// no holdings.
-    #[prost(message, repeated, tag = "1")]
-    pub accounts: ::prost::alloc::vec::Vec<AccountRecord>,
-}
 /// W11.39: the guard read.
 /// The params of ReadAgentOrdersDemoOnly: meridian.v1.ReadAgentOrdersDemoOnlyRequest, less what the sidecar sets.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
@@ -2750,7 +2750,7 @@ pub struct ReadJobAnswerResult {
     #[prost(string, tag = "5")]
     pub next_cursor: ::prost::alloc::string::String,
     /// Contract v30 (W12.4; approved 2026-11-09): a standing job's figures keyed
-    /// by subject and series, each as DerivedSeriesUpdatedEvent.values carries
+    /// by subject and series, each as DerivedSeriesChangedEvent.values carries
     /// it, set only for a standing job, so a catch-up after a gap or a loss
     /// marker returns what the events carry. Paged after the figures, before
     /// what was not evaluated. None for a one-off job.
@@ -5062,7 +5062,7 @@ pub struct ReportValueDateRollParams {
     pub venue_account_code: ::prost::alloc::string::String,
     /// The pair's two cash instruments, as the date read's spot inputs name it.
     #[prost(string, repeated, tag = "3")]
-    pub pair: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    pub pair_instrument_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// ISO 8601: the value date left, and the date read's answer moved to,
     /// with its basis.
     #[prost(string, tag = "4")]
@@ -5563,7 +5563,7 @@ pub struct SetWorkingConditionResult {
 /// is refused, PERMISSION_DENIED, naming it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReceiveRequest {
-    /// The rows to hear, by their matrix names ("CustodialPositionUpdated");
+    /// The rows to hear, by their matrix names ("CustodialPositionChanged");
     /// empty for every row the plugin's roles hear.
     #[prost(string, repeated, tag = "1")]
     pub rows: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
@@ -5598,9 +5598,9 @@ pub mod delivery {
         /// W2.5: platform.street.event.statement-recorded.
         #[prost(message, tag = "16")]
         StatementRecorded(super::StatementRecordedEvent),
-        /// W2.6: platform.street.event.custodial-position-updated.
+        /// W2.6: platform.street.event.custodial-position-changed.
         #[prost(message, tag = "17")]
-        CustodialPositionUpdated(super::CustodialPositionUpdatedEvent),
+        CustodialPositionChanged(super::CustodialPositionChangedEvent),
         /// W9.8: platform.book.event.position-changed.
         #[prost(message, tag = "18")]
         PositionChanged(super::PositionChangedEvent),
@@ -5640,14 +5640,14 @@ pub mod delivery {
         /// W10.5: platform.lake.{dataset}.event.quotes-recorded.
         #[prost(message, tag = "30")]
         QuotesRecorded(super::QuotesRecordedEvent),
-        /// W11.13: platform.book.event.order-updated.
+        /// W11.13: platform.book.event.order-changed.
         #[prost(message, tag = "31")]
-        OrderUpdated(super::OrderUpdatedEvent),
-        /// W11.13: platform.book.event.placement-updated.
+        OrderChanged(super::OrderChangedEvent),
+        /// W11.13: platform.book.event.placement-changed.
         /// Reaches a connectivity plugin only at the instance its
         /// placement.connectivity_instance_id names (matrix/directed.tsv).
         #[prost(message, tag = "32")]
-        PlacementUpdated(super::PlacementUpdatedEvent),
+        PlacementChanged(super::PlacementChangedEvent),
         /// W11.13: platform.book.event.execution-recorded.
         /// Reaches a connectivity plugin only at the instance its
         /// execution.raw_record.instance_id names (matrix/directed.tsv).
@@ -5659,10 +5659,10 @@ pub mod delivery {
         /// W11.16: platform.book.event.trading-instruction-changed.
         #[prost(message, tag = "35")]
         TradingInstructionChanged(super::TradingInstructionChangedEvent),
-        /// W11.18: platform.book.event.locate-updated.
+        /// W11.18: platform.book.event.locate-changed.
         #[prost(message, tag = "36")]
-        LocateUpdated(super::LocateUpdatedEvent),
-        /// W11.20: platform.config.event.venue-catalogue.
+        LocateChanged(super::LocateChangedEvent),
+        /// W11.20: platform.config.event.venue-catalogue-reported.
         #[prost(message, tag = "37")]
         ReportVenueCatalogue(super::VenueCatalogueEvent),
         /// W10.5: platform.lake.{dataset}.event.outcomes-recorded.
@@ -5671,13 +5671,13 @@ pub mod delivery {
         /// W3.8: platform.reference.event.instrument-replaced.
         #[prost(message, tag = "39")]
         ReplaceMergedInstrument(super::InstrumentReplacedEvent),
-        /// W11.30: platform.book.event.booking-updated.
+        /// W11.30: platform.book.event.booking-changed.
         #[prost(message, tag = "40")]
-        BookingUpdated(super::BookingUpdatedEvent),
+        BookingChanged(super::BookingChangedEvent),
         /// W11.35: platform.book.event.alert-changed.
         #[prost(message, tag = "41")]
         AlertChanged(super::AlertChangedEvent),
-        /// W12.3: platform.analytics.event.price-batch.
+        /// W12.3: platform.analytics.event.price-batch-requested.
         /// Reaches a pricing plugin only at the instance its
         /// pricing_instance_id names (matrix/directed.tsv).
         #[prost(message, tag = "42")]
@@ -5720,7 +5720,7 @@ pub mod delivery {
         /// W10.5: platform.lake.{dataset}.event.factors-recorded.
         #[prost(message, tag = "52")]
         FactorsRecorded(super::FactorsRecordedEvent),
-        /// W12.4: platform.analytics.event.derived-series-updated.
+        /// W12.4: platform.analytics.event.derived-series-changed.
         /// Reaches a compliance plugin only at the instance its
         /// client_instance_id names (matrix/directed.tsv).
         /// Reaches a portfolio plugin only at the instance its
@@ -5730,7 +5730,7 @@ pub mod delivery {
         /// Reaches a signal plugin only at the instance its
         /// client_instance_id names (matrix/directed.tsv).
         #[prost(message, tag = "53")]
-        DerivedSeriesUpdated(super::DerivedSeriesUpdatedEvent),
+        DerivedSeriesChanged(super::DerivedSeriesChangedEvent),
     }
 }
 /// What is known of a delivery beside its message.
@@ -5821,7 +5821,7 @@ pub struct SubscribeRequest {
     pub fields: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Contract v30 (W4.3, W12.4; approved by 1057): standing jobs the plugin
     /// registered by RunJob with Job.standing, 0 to 64, set only with the row
-    /// DerivedSeriesUpdated; one the plugin did not register is refused
+    /// DerivedSeriesChanged; one the plugin did not register is refused
     /// NOT_FOUND naming it. While the subscription is open the sidecar renews
     /// each in RenewJobs. None: not a standing job's results.
     #[prost(string, repeated, tag = "9")]
@@ -6449,7 +6449,7 @@ pub struct EntryMeta {
     /// The time on the message that caused it, and when the book received it;
     /// when it committed is the cause's committed_at_ns.
     #[prost(int64, tag = "4")]
-    pub event_time_ns: i64,
+    pub published_at_ns: i64,
     #[prost(int64, tag = "5")]
     pub received_at_ns: i64,
     /// ISO 8601: the business date it stands for.
@@ -6583,12 +6583,12 @@ pub struct Order {
     pub stop_price: ::core::option::Option<Money>,
     /// On a pair: the dealt currency, by its cash instrument's ID.
     #[prost(string, tag = "11")]
-    pub dealt_currency: ::prost::alloc::string::String,
+    pub dealt_currency_instrument_id: ::prost::alloc::string::String,
     /// Contract v23 (W11.1): on an FX order, the pair's quote currency by its
     /// cash instrument's ID, so with the order's instrument, the base
     /// currency's, it names the pair; a limit or stop is in it.
     #[prost(string, tag = "44")]
-    pub quote_currency: ::prost::alloc::string::String,
+    pub quote_currency_instrument_id: ::prost::alloc::string::String,
     /// A slot of optional legs (FX swaps, spreads; step 5's Q26).
     #[prost(message, repeated, tag = "12")]
     pub legs: ::prost::alloc::vec::Vec<Leg>,
@@ -7017,7 +7017,7 @@ pub struct Placement {
     /// and route type by the `ems`; the routing time as the connectivity
     /// plugin sent it, on its acknowledgement.
     #[prost(string, tag = "11")]
-    pub destination: ::prost::alloc::string::String,
+    pub destination_venue_id: ::prost::alloc::string::String,
     #[prost(enumeration = "RouteType", tag = "12")]
     pub route_type: i32,
     #[prost(int64, tag = "13")]
@@ -7240,7 +7240,7 @@ pub struct Alert {
     /// affirmation_deadline falls on the trade date, in the deployment's time
     /// zone; zero otherwise.
     #[prost(int64, tag = "7")]
-    pub due_by: i64,
+    pub due_by_ns: i64,
     /// Its latest entry, which a catch-up reads it by (W4.3).
     #[prost(message, optional, tag = "8")]
     pub last_change: ::core::option::Option<JournalRef>,
@@ -8157,7 +8157,7 @@ pub struct SettlementDateInputs {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SpotDateInputs {
     #[prost(string, repeated, tag = "1")]
-    pub pair: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    pub pair_instrument_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(string, tag = "2")]
     pub trade_date: ::prost::alloc::string::String,
     /// In place of trade_date: the moment, its trade date taken through the
@@ -8170,7 +8170,7 @@ pub struct SpotDateInputs {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct TenorDateInputs {
     #[prost(string, repeated, tag = "1")]
-    pub pair: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    pub pair_instrument_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(message, optional, tag = "2")]
     pub tenor: ::core::option::Option<Tenor>,
     #[prost(string, tag = "3")]
@@ -8218,6 +8218,34 @@ pub struct SubjectRef {
     /// Unspecified: subject.
     #[prost(enumeration = "SubjectRole", tag = "2")]
     pub role: i32,
+}
+/// The only thing holdings are recorded against. A plugin creates one only by
+/// linking an external account to a new one, acting for a deployment admin in
+/// a session opened by Manage (W6.4).
+/// A mirror of meridian.v1.AccountRecord.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AccountRecord {
+    #[prost(string, tag = "1")]
+    pub account_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(enumeration = "AccountState", tag = "3")]
+    pub state: i32,
+    #[prost(int64, tag = "4")]
+    pub created_at_ns: i64,
+    /// Free text, optional, and searchable as the name is (W6.3). Where the
+    /// account is held, e.g. "Fidelity". At most 200 characters.
+    #[prost(string, tag = "5")]
+    pub custodian: ::prost::alloc::string::String,
+    /// What the account is, e.g. "Roth IRA". At most 200 characters.
+    #[prost(string, tag = "6")]
+    pub account_type: ::prost::alloc::string::String,
+    /// One ownership or grouping label, e.g. "Fund I". At most 200 characters.
+    #[prost(string, tag = "7")]
+    pub owner: ::prost::alloc::string::String,
+    /// Anything else worth knowing about it. At most 2,000 characters.
+    #[prost(string, tag = "8")]
+    pub note: ::prost::alloc::string::String,
 }
 /// An activity was recorded (W2.12): the whole record, so a reconciliation
 /// waiting on a cause re-runs its candidates without a second read. Also each
@@ -8413,7 +8441,7 @@ pub struct SourceChoice {
     pub default: bool,
     /// These datasets, in this order: 0 to 16.
     #[prost(string, repeated, tag = "2")]
-    pub named: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    pub named_datasets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Every dataset the reader is entitled to, each row naming its own.
     #[prost(bool, tag = "3")]
     pub side_by_side: bool,
@@ -10123,7 +10151,7 @@ pub struct ReportValueDateRollRequest {
     pub venue_account_code: ::prost::alloc::string::String,
     /// The pair's two cash instruments, as the date read's spot inputs name it.
     #[prost(string, repeated, tag = "3")]
-    pub pair: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    pub pair_instrument_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// ISO 8601: the value date left, and the date read's answer moved to,
     /// with its basis.
     #[prost(string, tag = "4")]
@@ -10908,7 +10936,7 @@ pub struct Bond {
     /// The whole bond's INS- record, a term on the record and never inferred.
     /// Empty unless the security type is TINT or TPRN.
     #[prost(string, tag = "35")]
-    pub stripped_from: ::prost::alloc::string::String,
+    pub stripped_from_instrument_id: ::prost::alloc::string::String,
 }
 /// Contract v29: a floater's terms -- its index, spread, multiplier, cap, floor,
 /// reset and lookback (ARRC's in-arrears convention) -- on a bond or a tranche.
@@ -12048,34 +12076,6 @@ pub struct VenueAccountMapping {
     #[prost(string, tag = "3")]
     pub account_id: ::prost::alloc::string::String,
 }
-/// The only thing holdings are recorded against. A plugin creates one only by
-/// linking an external account to a new one, acting for a deployment admin in
-/// a session opened by Manage (W6.4).
-/// A mirror of meridian.v1.AccountRecord.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct AccountRecord {
-    #[prost(string, tag = "1")]
-    pub account_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub name: ::prost::alloc::string::String,
-    #[prost(enumeration = "AccountState", tag = "3")]
-    pub state: i32,
-    #[prost(int64, tag = "4")]
-    pub created_at_ns: i64,
-    /// Free text, optional, and searchable as the name is (W6.3). Where the
-    /// account is held, e.g. "Fidelity". At most 200 characters.
-    #[prost(string, tag = "5")]
-    pub custodian: ::prost::alloc::string::String,
-    /// What the account is, e.g. "Roth IRA". At most 200 characters.
-    #[prost(string, tag = "6")]
-    pub account_type: ::prost::alloc::string::String,
-    /// One ownership or grouping label, e.g. "Fund I". At most 200 characters.
-    #[prost(string, tag = "7")]
-    pub owner: ::prost::alloc::string::String,
-    /// Anything else worth knowing about it. At most 2,000 characters.
-    #[prost(string, tag = "8")]
-    pub note: ::prost::alloc::string::String,
-}
 /// One listed day, naming the source it came from: never listed without one.
 /// A mirror of meridian.v1.CalendarDay.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -13005,7 +13005,7 @@ pub struct Job {
     /// converted to, by its `INS-` ID; empty answers each account in its base
     /// currency.
     #[prost(string, tag = "6")]
-    pub reporting_currency: ::prost::alloc::string::String,
+    pub reporting_currency_instrument_id: ::prost::alloc::string::String,
     /// Contract v28: each an underlying, an expiration window or series keys;
     /// series not held are priced from their chain rows, never minted (ruling
     /// 561). None: the job is over its accounts alone.
@@ -13125,7 +13125,7 @@ pub struct JobAnswer {
     #[prost(string, tag = "5")]
     pub next_cursor: ::prost::alloc::string::String,
     /// Contract v30 (W12.4; approved 2026-11-09): a standing job's figures keyed
-    /// by subject and series, each as DerivedSeriesUpdatedEvent.values carries
+    /// by subject and series, each as DerivedSeriesChangedEvent.values carries
     /// it, set only for a standing job, so a catch-up after a gap or a loss
     /// marker returns what the events carry. Paged after the figures, before
     /// what was not evaluated. None for a one-off job.
@@ -13133,9 +13133,9 @@ pub struct JobAnswer {
     pub values: ::prost::alloc::vec::Vec<DerivedSeries>,
 }
 /// A custodial position that changed, and the statement that changed it.
-/// A mirror of meridian.v1.CustodialPositionUpdatedEvent.
+/// A mirror of meridian.v1.CustodialPositionChangedEvent.
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CustodialPositionUpdatedEvent {
+pub struct CustodialPositionChangedEvent {
     #[prost(message, optional, tag = "1")]
     pub position: ::core::option::Option<CustodialPosition>,
     /// The statement that caused this. Lets a reader explain any position by
@@ -13326,9 +13326,9 @@ pub struct QuotesRecordedEvent {
     #[prost(message, optional, tag = "1")]
     pub quote: ::core::option::Option<Quote>,
 }
-/// A mirror of meridian.v1.OrderUpdatedEvent.
+/// A mirror of meridian.v1.OrderChangedEvent.
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct OrderUpdatedEvent {
+pub struct OrderChangedEvent {
     #[prost(message, optional, tag = "1")]
     pub order: ::core::option::Option<Order>,
     /// What changed, by field.
@@ -13343,9 +13343,9 @@ pub struct OrderUpdatedEvent {
 }
 /// To the `ems`, `oms` and `compliance` within scope, and to the
 /// connectivity plugin it names, alone of its role (matrix/directed.tsv).
-/// A mirror of meridian.v1.PlacementUpdatedEvent.
+/// A mirror of meridian.v1.PlacementChangedEvent.
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PlacementUpdatedEvent {
+pub struct PlacementChangedEvent {
     #[prost(message, optional, tag = "1")]
     pub placement: ::core::option::Option<Placement>,
     #[prost(string, repeated, tag = "2")]
@@ -13393,9 +13393,9 @@ pub struct TradingInstructionChangedEvent {
     #[prost(message, optional, tag = "3")]
     pub cause: ::core::option::Option<ChangeCause>,
 }
-/// A mirror of meridian.v1.LocateUpdatedEvent.
+/// A mirror of meridian.v1.LocateChangedEvent.
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct LocateUpdatedEvent {
+pub struct LocateChangedEvent {
     #[prost(message, optional, tag = "1")]
     pub locate: ::core::option::Option<Locate>,
     #[prost(message, optional, tag = "2")]
@@ -13428,9 +13428,9 @@ pub struct OutcomesRecordedEvent {
 }
 /// W11.30: to `operations`, `oms`, `compliance`, `portfolio` and `reporting`
 /// within scope, by the account the booking is in.
-/// A mirror of meridian.v1.BookingUpdatedEvent.
+/// A mirror of meridian.v1.BookingChangedEvent.
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct BookingUpdatedEvent {
+pub struct BookingChangedEvent {
     /// Its whole new state, safe to apply twice.
     #[prost(message, optional, tag = "1")]
     pub booking: ::core::option::Option<Booking>,
@@ -13534,9 +13534,9 @@ pub struct FactorsRecordedEvent {
 /// split where it would be. After a gap in the job's sequence or a loss
 /// marker the reader reads the job's whole answer again (ReadJobAnswer) and
 /// applies the events above it.
-/// A mirror of meridian.v1.DerivedSeriesUpdatedEvent.
+/// A mirror of meridian.v1.DerivedSeriesChangedEvent.
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct DerivedSeriesUpdatedEvent {
+pub struct DerivedSeriesChangedEvent {
     /// The standing job, as RunJobReply.job_id: the same for every holder.
     #[prost(string, tag = "1")]
     pub job_id: ::prost::alloc::string::String,
@@ -16703,6 +16703,37 @@ impl UnansweredReason {
             "UNANSWERED_REASON_BEYOND_HISTORY" => Some(Self::BeyondHistory),
             "UNANSWERED_REASON_NOT_KEPT" => Some(Self::NotKept),
             "UNANSWERED_REASON_QUARANTINED" => Some(Self::Quarantined),
+            _ => None,
+        }
+    }
+}
+/// A mirror of meridian.v1.AccountState.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AccountState {
+    Unspecified = 0,
+    Open = 1,
+    /// Closed, not deleted: an account is the subject of records that outlive it.
+    Closed = 2,
+}
+impl AccountState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ACCOUNT_STATE_UNSPECIFIED",
+            Self::Open => "ACCOUNT_STATE_OPEN",
+            Self::Closed => "ACCOUNT_STATE_CLOSED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ACCOUNT_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "ACCOUNT_STATE_OPEN" => Some(Self::Open),
+            "ACCOUNT_STATE_CLOSED" => Some(Self::Closed),
             _ => None,
         }
     }
@@ -20492,37 +20523,6 @@ impl SetterLevel {
         }
     }
 }
-/// A mirror of meridian.v1.AccountState.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum AccountState {
-    Unspecified = 0,
-    Open = 1,
-    /// Closed, not deleted: an account is the subject of records that outlive it.
-    Closed = 2,
-}
-impl AccountState {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "ACCOUNT_STATE_UNSPECIFIED",
-            Self::Open => "ACCOUNT_STATE_OPEN",
-            Self::Closed => "ACCOUNT_STATE_CLOSED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "ACCOUNT_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-            "ACCOUNT_STATE_OPEN" => Some(Self::Open),
-            "ACCOUNT_STATE_CLOSED" => Some(Self::Closed),
-            _ => None,
-        }
-    }
-}
 /// What a listed day is.
 /// A mirror of meridian.v1.CalendarDayKind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -21783,6 +21783,36 @@ pub mod plugin_operations_client {
                     GrpcMethod::new(
                         "meridian.plugin.v1.PluginOperations",
                         "ListAccountFigures",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// W6.4: platform.config.query.list-accounts (query; stable).
+        pub async fn list_accounts(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAccountsParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAccountsResult>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.plugin.v1.PluginOperations/ListAccounts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "meridian.plugin.v1.PluginOperations",
+                        "ListAccounts",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -23122,36 +23152,6 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// W6.4: platform.config.query.accounts (query; stable).
-        pub async fn read_accounts_for_linking(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ReadAccountsForLinkingParams>,
-        ) -> std::result::Result<
-            tonic::Response<super::ReadAccountsForLinkingResult>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/meridian.plugin.v1.PluginOperations/ReadAccountsForLinking",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "meridian.plugin.v1.PluginOperations",
-                        "ReadAccountsForLinking",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
         /// W11.39: platform.book.query.read-agent-orders-demo-only (query; preview).
         pub async fn read_agent_orders_demo_only(
             &mut self,
@@ -23272,7 +23272,7 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// W11.17: platform.book.query.order-history (query; stable).
+        /// W11.17: platform.book.query.read-order-history (query; stable).
         pub async fn read_order_history(
             &mut self,
             request: impl tonic::IntoRequest<super::ReadOrderHistoryParams>,
@@ -23364,7 +23364,7 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// W11.20: platform.config.query.venue-catalogue (query; stable).
+        /// W11.20: platform.config.query.read-venue-catalogue (query; stable).
         pub async fn read_venue_catalogue(
             &mut self,
             request: impl tonic::IntoRequest<super::ReadVenueCatalogueParams>,
@@ -23775,7 +23775,7 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// W2.2: platform.street.command.record-statement (command; stable).
+        /// W2.2: platform.street.command.record-holdings-statement (command; stable).
         pub async fn record_holdings_statement(
             &mut self,
             request: impl tonic::IntoRequest<super::RecordHoldingsStatementParams>,
@@ -24489,7 +24489,7 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// W2.8: platform.custody.{instance}.event.external-accounts (event; stable).
+        /// W2.8: platform.custody.{instance}.event.external-accounts-reported (event; stable).
         pub async fn report_external_accounts(
             &mut self,
             request: impl tonic::IntoRequest<super::ReportExternalAccountsParams>,
@@ -24576,7 +24576,7 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// W3.2: platform.reference.event.instrument-missing (event; stable).
+        /// W3.2: platform.reference.event.missing-instrument-detected (event; stable).
         pub async fn report_missing_instrument(
             &mut self,
             request: impl tonic::IntoRequest<super::ReportMissingInstrumentParams>,
@@ -24603,7 +24603,7 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// W3.15: platform.reference.event.venue-missing (event; preview).
+        /// W3.15: platform.reference.event.missing-venue-detected (event; preview).
         pub async fn report_missing_venue(
             &mut self,
             request: impl tonic::IntoRequest<super::ReportMissingVenueParams>,
@@ -24690,7 +24690,7 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// W2.1: platform.custody.{instance}.event.sync-status (event; stable).
+        /// W2.1: platform.custody.{instance}.event.sync-status-reported (event; stable).
         pub async fn report_sync_status(
             &mut self,
             request: impl tonic::IntoRequest<super::ReportSyncStatusParams>,
@@ -24747,7 +24747,7 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// W11.20: platform.config.event.venue-catalogue (event; stable).
+        /// W11.20: platform.config.event.venue-catalogue-reported (event; stable).
         pub async fn report_venue_catalogue(
             &mut self,
             request: impl tonic::IntoRequest<super::ReportVenueCatalogueParams>,
@@ -25325,6 +25325,14 @@ pub mod plugin_operations_server {
             tonic::Response<super::ListAccountFiguresResult>,
             tonic::Status,
         >;
+        /// W6.4: platform.config.query.list-accounts (query; stable).
+        async fn list_accounts(
+            &self,
+            request: tonic::Request<super::ListAccountsParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAccountsResult>,
+            tonic::Status,
+        >;
         /// W2.11: platform.street.query.list-activities (query; preview).
         async fn list_activities(
             &self,
@@ -25684,14 +25692,6 @@ pub mod plugin_operations_server {
             tonic::Response<super::ReResolveActivityResult>,
             tonic::Status,
         >;
-        /// W6.4: platform.config.query.accounts (query; stable).
-        async fn read_accounts_for_linking(
-            &self,
-            request: tonic::Request<super::ReadAccountsForLinkingParams>,
-        ) -> std::result::Result<
-            tonic::Response<super::ReadAccountsForLinkingResult>,
-            tonic::Status,
-        >;
         /// W11.39: platform.book.query.read-agent-orders-demo-only (query; preview).
         async fn read_agent_orders_demo_only(
             &self,
@@ -25724,7 +25724,7 @@ pub mod plugin_operations_server {
             tonic::Response<super::ReadLocalRecordOrdersResult>,
             tonic::Status,
         >;
-        /// W11.17: platform.book.query.order-history (query; stable).
+        /// W11.17: platform.book.query.read-order-history (query; stable).
         async fn read_order_history(
             &self,
             request: tonic::Request<super::ReadOrderHistoryParams>,
@@ -25748,7 +25748,7 @@ pub mod plugin_operations_server {
             tonic::Response<super::ReadTemplateResult>,
             tonic::Status,
         >;
-        /// W11.20: platform.config.query.venue-catalogue (query; stable).
+        /// W11.20: platform.config.query.read-venue-catalogue (query; stable).
         async fn read_venue_catalogue(
             &self,
             request: tonic::Request<super::ReadVenueCatalogueParams>,
@@ -25860,7 +25860,7 @@ pub mod plugin_operations_server {
             tonic::Response<super::RecordHoldingsReportsResult>,
             tonic::Status,
         >;
-        /// W2.2: platform.street.command.record-statement (command; stable).
+        /// W2.2: platform.street.command.record-holdings-statement (command; stable).
         async fn record_holdings_statement(
             &self,
             request: tonic::Request<super::RecordHoldingsStatementParams>,
@@ -26052,7 +26052,7 @@ pub mod plugin_operations_server {
             tonic::Response<super::ReportExecutionResult>,
             tonic::Status,
         >;
-        /// W2.8: platform.custody.{instance}.event.external-accounts (event; stable).
+        /// W2.8: platform.custody.{instance}.event.external-accounts-reported (event; stable).
         async fn report_external_accounts(
             &self,
             request: tonic::Request<super::ReportExternalAccountsParams>,
@@ -26073,12 +26073,12 @@ pub mod plugin_operations_server {
             tonic::Response<super::ReportLatencyResult>,
             tonic::Status,
         >;
-        /// W3.2: platform.reference.event.instrument-missing (event; stable).
+        /// W3.2: platform.reference.event.missing-instrument-detected (event; stable).
         async fn report_missing_instrument(
             &self,
             request: tonic::Request<super::ReportMissingInstrumentParams>,
         ) -> std::result::Result<tonic::Response<super::Published>, tonic::Status>;
-        /// W3.15: platform.reference.event.venue-missing (event; preview).
+        /// W3.15: platform.reference.event.missing-venue-detected (event; preview).
         async fn report_missing_venue(
             &self,
             request: tonic::Request<super::ReportMissingVenueParams>,
@@ -26099,7 +26099,7 @@ pub mod plugin_operations_server {
             tonic::Response<super::ReportPlacementQuoteResult>,
             tonic::Status,
         >;
-        /// W2.1: platform.custody.{instance}.event.sync-status (event; stable).
+        /// W2.1: platform.custody.{instance}.event.sync-status-reported (event; stable).
         async fn report_sync_status(
             &self,
             request: tonic::Request<super::ReportSyncStatusParams>,
@@ -26112,7 +26112,7 @@ pub mod plugin_operations_server {
             tonic::Response<super::ReportValueDateRollResult>,
             tonic::Status,
         >;
-        /// W11.20: platform.config.event.venue-catalogue (event; stable).
+        /// W11.20: platform.config.event.venue-catalogue-reported (event; stable).
         async fn report_venue_catalogue(
             &self,
             request: tonic::Request<super::ReportVenueCatalogueParams>,
@@ -27082,6 +27082,52 @@ pub mod plugin_operations_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = ListAccountFiguresSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/meridian.plugin.v1.PluginOperations/ListAccounts" => {
+                    #[allow(non_camel_case_types)]
+                    struct ListAccountsSvc<T: PluginOperations>(pub Arc<T>);
+                    impl<
+                        T: PluginOperations,
+                    > tonic::server::UnaryService<super::ListAccountsParams>
+                    for ListAccountsSvc<T> {
+                        type Response = super::ListAccountsResult;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::ListAccountsParams>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as PluginOperations>::list_accounts(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = ListAccountsSvc(inner);
                         let codec = tonic::codec::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(
@@ -29226,55 +29272,6 @@ pub mod plugin_operations_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = ReResolveActivitySvc(inner);
-                        let codec = tonic::codec::ProstCodec::default();
-                        let mut grpc = tonic::server::Grpc::new(codec)
-                            .apply_compression_config(
-                                accept_compression_encodings,
-                                send_compression_encodings,
-                            )
-                            .apply_max_message_size_config(
-                                max_decoding_message_size,
-                                max_encoding_message_size,
-                            );
-                        let res = grpc.unary(method, req).await;
-                        Ok(res)
-                    };
-                    Box::pin(fut)
-                }
-                "/meridian.plugin.v1.PluginOperations/ReadAccountsForLinking" => {
-                    #[allow(non_camel_case_types)]
-                    struct ReadAccountsForLinkingSvc<T: PluginOperations>(pub Arc<T>);
-                    impl<
-                        T: PluginOperations,
-                    > tonic::server::UnaryService<super::ReadAccountsForLinkingParams>
-                    for ReadAccountsForLinkingSvc<T> {
-                        type Response = super::ReadAccountsForLinkingResult;
-                        type Future = BoxFuture<
-                            tonic::Response<Self::Response>,
-                            tonic::Status,
-                        >;
-                        fn call(
-                            &mut self,
-                            request: tonic::Request<super::ReadAccountsForLinkingParams>,
-                        ) -> Self::Future {
-                            let inner = Arc::clone(&self.0);
-                            let fut = async move {
-                                <T as PluginOperations>::read_accounts_for_linking(
-                                        &inner,
-                                        request,
-                                    )
-                                    .await
-                            };
-                            Box::pin(fut)
-                        }
-                    }
-                    let accept_compression_encodings = self.accept_compression_encodings;
-                    let send_compression_encodings = self.send_compression_encodings;
-                    let max_decoding_message_size = self.max_decoding_message_size;
-                    let max_encoding_message_size = self.max_encoding_message_size;
-                    let inner = self.inner.clone();
-                    let fut = async move {
-                        let method = ReadAccountsForLinkingSvc(inner);
                         let codec = tonic::codec::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(

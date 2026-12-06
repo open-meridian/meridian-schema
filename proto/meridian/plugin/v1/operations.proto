@@ -48,6 +48,8 @@ service PluginOperations {
   rpc ListAccountAttributes(ListAccountAttributesParams) returns (ListAccountAttributesResult);
   // W9.12: platform.book.query.list-account-figures (query; stable).
   rpc ListAccountFigures(ListAccountFiguresParams) returns (ListAccountFiguresResult);
+  // W6.4: platform.config.query.list-accounts (query; stable).
+  rpc ListAccounts(ListAccountsParams) returns (ListAccountsResult);
   // W2.11: platform.street.query.list-activities (query; preview).
   rpc ListActivities(ListActivitiesParams) returns (ListActivitiesResult);
   // W11.35: platform.book.query.list-alerts (query; preview).
@@ -140,8 +142,6 @@ service PluginOperations {
   rpc RaiseAlert(RaiseAlertParams) returns (RaiseAlertResult);
   // W2.15: platform.street.command.re-resolve-activity (command; preview).
   rpc ReResolveActivity(ReResolveActivityParams) returns (ReResolveActivityResult);
-  // W6.4: platform.config.query.accounts (query; stable).
-  rpc ReadAccountsForLinking(ReadAccountsForLinkingParams) returns (ReadAccountsForLinkingResult);
   // W11.39: platform.book.query.read-agent-orders-demo-only (query; preview).
   rpc ReadAgentOrdersDemoOnly(ReadAgentOrdersDemoOnlyParams) returns (ReadAgentOrdersDemoOnlyResult);
   // W3.19: platform.reference.query.read-calendar (query; preview).
@@ -150,13 +150,13 @@ service PluginOperations {
   rpc ReadJobAnswer(ReadJobAnswerParams) returns (ReadJobAnswerResult);
   // W11.37: platform.book.query.read-local-record-orders (query; preview).
   rpc ReadLocalRecordOrders(ReadLocalRecordOrdersParams) returns (ReadLocalRecordOrdersResult);
-  // W11.17: platform.book.query.order-history (query; stable).
+  // W11.17: platform.book.query.read-order-history (query; stable).
   rpc ReadOrderHistory(ReadOrderHistoryParams) returns (ReadOrderHistoryResult);
   // W6.38: platform.config.query.read-stale-reference-actions-permitted (query; preview).
   rpc ReadStaleReferenceActionsPermitted(ReadStaleReferenceActionsPermittedParams) returns (ReadStaleReferenceActionsPermittedResult);
   // W3.24: platform.reference.query.read-template (query; preview).
   rpc ReadTemplate(ReadTemplateParams) returns (ReadTemplateResult);
-  // W11.20: platform.config.query.venue-catalogue (query; stable).
+  // W11.20: platform.config.query.read-venue-catalogue (query; stable).
   rpc ReadVenueCatalogue(ReadVenueCatalogueParams) returns (ReadVenueCatalogueResult);
   // W9.5: platform.book.command.record-account-figures (command; stable).
   rpc RecordAccountFigures(RecordAccountFiguresParams) returns (RecordAccountFiguresResult);
@@ -184,7 +184,7 @@ service PluginOperations {
   rpc RecordHoldings(RecordHoldingsParams) returns (RecordHoldingsResult);
   // W10.4: platform.lake.command.record-holdings-reports (command; preview).
   rpc RecordHoldingsReports(RecordHoldingsReportsParams) returns (RecordHoldingsReportsResult);
-  // W2.2: platform.street.command.record-statement (command; stable).
+  // W2.2: platform.street.command.record-holdings-statement (command; stable).
   rpc RecordHoldingsStatement(RecordHoldingsStatementParams) returns (RecordHoldingsStatementResult);
   // W9.16: platform.book.command.record-lifecycle-event (command; preview).
   rpc RecordLifecycleEvent(RecordLifecycleEventParams) returns (RecordLifecycleEventResult);
@@ -232,25 +232,25 @@ service PluginOperations {
   rpc ReportEventGroup(ReportEventGroupParams) returns (ReportEventGroupResult);
   // W11.11: platform.book.command.report-execution (command; stable).
   rpc ReportExecution(ReportExecutionParams) returns (ReportExecutionResult);
-  // W2.8: platform.custody.{instance}.event.external-accounts (event; stable).
+  // W2.8: platform.custody.{instance}.event.external-accounts-reported (event; stable).
   rpc ReportExternalAccounts(ReportExternalAccountsParams) returns (Published);
   // W11.32: platform.book.command.report-give-up (command; preview).
   rpc ReportGiveUp(ReportGiveUpParams) returns (ReportGiveUpResult);
   // W4.16: platform.deployment.command.report-latency (command; preview).
   rpc ReportLatency(ReportLatencyParams) returns (ReportLatencyResult);
-  // W3.2: platform.reference.event.instrument-missing (event; stable).
+  // W3.2: platform.reference.event.missing-instrument-detected (event; stable).
   rpc ReportMissingInstrument(ReportMissingInstrumentParams) returns (Published);
-  // W3.15: platform.reference.event.venue-missing (event; preview).
+  // W3.15: platform.reference.event.missing-venue-detected (event; preview).
   rpc ReportMissingVenue(ReportMissingVenueParams) returns (Published);
   // W11.10: platform.book.command.report-placement (command; stable).
   rpc ReportPlacement(ReportPlacementParams) returns (ReportPlacementResult);
   // W11.40: platform.book.command.report-placement-quote (command; preview).
   rpc ReportPlacementQuote(ReportPlacementQuoteParams) returns (ReportPlacementQuoteResult);
-  // W2.1: platform.custody.{instance}.event.sync-status (event; stable).
+  // W2.1: platform.custody.{instance}.event.sync-status-reported (event; stable).
   rpc ReportSyncStatus(ReportSyncStatusParams) returns (Published);
   // W11.25: platform.book.command.report-value-date-roll (command; preview).
   rpc ReportValueDateRoll(ReportValueDateRollParams) returns (ReportValueDateRollResult);
-  // W11.20: platform.config.event.venue-catalogue (event; stable).
+  // W11.20: platform.config.event.venue-catalogue-reported (event; stable).
   rpc ReportVenueCatalogue(ReportVenueCatalogueParams) returns (Published);
   // W11.3: platform.book.command.request-order-change (command; stable).
   rpc RequestOrderChange(RequestOrderChangeParams) returns (RequestOrderChangeResult);
@@ -602,7 +602,7 @@ message CreatePlacementParams {
 
   StrategyInstruction strategy = 7;
 
-  string destination = 8;
+  string destination_venue_id = 8;
 
   RouteType route_type = 9;
 
@@ -930,6 +930,29 @@ message ListAccountFiguresResult {
   string next_cursor = 2;
 
   Watermark watermark = 3;
+}
+
+// The deployment's accounts, read by a plugin acting for its admin
+// in a session opened by Manage, to offer the accounts an external account
+// can be linked to (W4.9, W6.4): from contract v20 every account the
+// deployment admin granted the asking instance (W6.30), the instance the
+// envelope's; every account before v20. Its identity alone.
+// The params of ListAccounts: meridian.v1.ListAccountsRequest, less what the sidecar sets.
+message ListAccountsParams {
+
+  // W4.9: the person this is sent for, as the assertion the plugin was
+  // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
+  // reads as itself, which the sidecar refuses here: a read of the
+  // deployment's configuration (platform.config) is answered only in a
+  // session at ACCESS_LEVEL_ADMIN, and stamped with the person.
+  meridian.v1.CallerAssertion acting_for = 1000;
+}
+
+// The result of ListAccounts: meridian.v1.Accounts.
+message ListAccountsResult {
+  // Each account's identifier, name, state, custodian, type, owner and note;
+  // no holdings.
+  repeated AccountRecord accounts = 1;
 }
 
 // Read an account's activity (W2.11), by trade date, paged.
@@ -2531,7 +2554,7 @@ message ProposeOrderParams {
 
   optional Money limit_price = 9;
 
-  string dealt_currency = 10;
+  string dealt_currency_instrument_id = 10;
 
   repeated Leg legs = 11;
 
@@ -2586,9 +2609,9 @@ message ProposeOrderParams {
 
   // Contract v23 (W11.1): an FX order's quote currency, by its cash
   // instrument's ID. One naming the order's own instrument is refused
-  // INVALID_ARGUMENT naming `quote_currency`; a limit or stop priced in
+  // INVALID_ARGUMENT naming `quote_currency_instrument_id`; a limit or stop priced in
   // another currency INVALID_ARGUMENT naming `limit_price` or `stop_price`.
-  string quote_currency = 35;
+  string quote_currency_instrument_id = 35;
 
   // Contract v24 (W11.1; the order-path plan's v24 item 6): the `oms`'s
   // block order, in the allocation account, naming its members, each a
@@ -2805,29 +2828,6 @@ message ReResolveActivityResult {
   bool already_recorded = 2;
 }
 
-// The deployment's accounts, read by a plugin acting for its admin
-// in a session opened by Manage, to offer the accounts an external account
-// can be linked to (W4.9, W6.4): from contract v20 every account the
-// deployment admin granted the asking instance (W6.30), the instance the
-// envelope's; every account before v20. Its identity alone.
-// The params of ReadAccountsForLinking: meridian.v1.ListAccountsRequest, less what the sidecar sets.
-message ReadAccountsForLinkingParams {
-
-  // W4.9: the person this is sent for, as the assertion the plugin was
-  // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
-  // reads as itself, which the sidecar refuses here: a read of the
-  // deployment's configuration (platform.config) is answered only in a
-  // session at ACCESS_LEVEL_ADMIN, and stamped with the person.
-  meridian.v1.CallerAssertion acting_for = 1000;
-}
-
-// The result of ReadAccountsForLinking: meridian.v1.Accounts.
-message ReadAccountsForLinkingResult {
-  // Each account's identifier, name, state, custodian, type, owner and note;
-  // no holdings.
-  repeated AccountRecord accounts = 1;
-}
-
 // W11.39: the guard read.
 // The params of ReadAgentOrdersDemoOnly: meridian.v1.ReadAgentOrdersDemoOnlyRequest, less what the sidecar sets.
 message ReadAgentOrdersDemoOnlyParams {
@@ -2917,7 +2917,7 @@ message ReadJobAnswerResult {
   string next_cursor = 5;
 
   // Contract v30 (W12.4; approved 2026-11-09): a standing job's figures keyed
-  // by subject and series, each as DerivedSeriesUpdatedEvent.values carries
+  // by subject and series, each as DerivedSeriesChangedEvent.values carries
   // it, set only for a standing job, so a catch-up after a gap or a loss
   // marker returns what the events carry. Paged after the figures, before
   // what was not evaluated. None for a one-off job.
@@ -5176,7 +5176,7 @@ message ReportValueDateRollParams {
   string venue_account_code = 2;
 
   // The pair's two cash instruments, as the date read's spot inputs name it.
-  repeated string pair = 3;
+  repeated string pair_instrument_ids = 3;
 
   // ISO 8601: the value date left, and the date read's answer moved to,
   // with its basis.
@@ -5652,7 +5652,7 @@ message SetWorkingConditionResult {
 // What a plugin asks to hear. A row it names that no role it holds hears
 // is refused, PERMISSION_DENIED, naming it.
 message ReceiveRequest {
-  // The rows to hear, by their matrix names ("CustodialPositionUpdated");
+  // The rows to hear, by their matrix names ("CustodialPositionChanged");
   // empty for every row the plugin's roles hear.
   repeated string rows = 1;
 
@@ -5676,8 +5676,8 @@ message Delivery {
     // says, and never reused.
     // W2.5: platform.street.event.statement-recorded.
     StatementRecordedEvent statement_recorded = 16;
-    // W2.6: platform.street.event.custodial-position-updated.
-    CustodialPositionUpdatedEvent custodial_position_updated = 17;
+    // W2.6: platform.street.event.custodial-position-changed.
+    CustodialPositionChangedEvent custodial_position_changed = 17;
     // W9.8: platform.book.event.position-changed.
     PositionChangedEvent position_changed = 18;
     // W9.8: platform.book.event.break-changed.
@@ -5704,12 +5704,12 @@ message Delivery {
     TradesRecordedEvent trades_recorded = 29;
     // W10.5: platform.lake.{dataset}.event.quotes-recorded.
     QuotesRecordedEvent quotes_recorded = 30;
-    // W11.13: platform.book.event.order-updated.
-    OrderUpdatedEvent order_updated = 31;
-    // W11.13: platform.book.event.placement-updated.
+    // W11.13: platform.book.event.order-changed.
+    OrderChangedEvent order_changed = 31;
+    // W11.13: platform.book.event.placement-changed.
     // Reaches a connectivity plugin only at the instance its
     // placement.connectivity_instance_id names (matrix/directed.tsv).
-    PlacementUpdatedEvent placement_updated = 32;
+    PlacementChangedEvent placement_changed = 32;
     // W11.13: platform.book.event.execution-recorded.
     // Reaches a connectivity plugin only at the instance its
     // execution.raw_record.instance_id names (matrix/directed.tsv).
@@ -5718,19 +5718,19 @@ message Delivery {
     UnplacedFactRecordedEvent unplaced_fact_recorded = 34;
     // W11.16: platform.book.event.trading-instruction-changed.
     TradingInstructionChangedEvent trading_instruction_changed = 35;
-    // W11.18: platform.book.event.locate-updated.
-    LocateUpdatedEvent locate_updated = 36;
-    // W11.20: platform.config.event.venue-catalogue.
+    // W11.18: platform.book.event.locate-changed.
+    LocateChangedEvent locate_changed = 36;
+    // W11.20: platform.config.event.venue-catalogue-reported.
     VenueCatalogueEvent report_venue_catalogue = 37;
     // W10.5: platform.lake.{dataset}.event.outcomes-recorded.
     OutcomesRecordedEvent outcomes_recorded = 38;
     // W3.8: platform.reference.event.instrument-replaced.
     InstrumentReplacedEvent replace_merged_instrument = 39;
-    // W11.30: platform.book.event.booking-updated.
-    BookingUpdatedEvent booking_updated = 40;
+    // W11.30: platform.book.event.booking-changed.
+    BookingChangedEvent booking_changed = 40;
     // W11.35: platform.book.event.alert-changed.
     AlertChangedEvent alert_changed = 41;
-    // W12.3: platform.analytics.event.price-batch.
+    // W12.3: platform.analytics.event.price-batch-requested.
     // Reaches a pricing plugin only at the instance its
     // pricing_instance_id names (matrix/directed.tsv).
     PriceBatchRequest price_batch = 42;
@@ -5762,7 +5762,7 @@ message Delivery {
     SeriesRecordedEvent series_recorded = 51;
     // W10.5: platform.lake.{dataset}.event.factors-recorded.
     FactorsRecordedEvent factors_recorded = 52;
-    // W12.4: platform.analytics.event.derived-series-updated.
+    // W12.4: platform.analytics.event.derived-series-changed.
     // Reaches a compliance plugin only at the instance its
     // client_instance_id names (matrix/directed.tsv).
     // Reaches a portfolio plugin only at the instance its
@@ -5771,7 +5771,7 @@ message Delivery {
     // client_instance_id names (matrix/directed.tsv).
     // Reaches a signal plugin only at the instance its
     // client_instance_id names (matrix/directed.tsv).
-    DerivedSeriesUpdatedEvent derived_series_updated = 53;
+    DerivedSeriesChangedEvent derived_series_changed = 53;
   }
 }
 
@@ -5855,7 +5855,7 @@ message SubscribeRequest {
 
   // Contract v30 (W4.3, W12.4; approved by 1057): standing jobs the plugin
   // registered by RunJob with Job.standing, 0 to 64, set only with the row
-  // DerivedSeriesUpdated; one the plugin did not register is refused
+  // DerivedSeriesChanged; one the plugin did not register is refused
   // NOT_FOUND naming it. While the subscription is open the sidecar renews
   // each in RenewJobs. None: not a standing job's results.
   repeated string job_ids = 9;
@@ -6597,7 +6597,7 @@ message EntryMeta {
 
   // The time on the message that caused it, and when the book received it;
   // when it committed is the cause's committed_at_ns.
-  int64 event_time_ns = 4;
+  int64 published_at_ns = 4;
 
   int64 received_at_ns = 5;
 
@@ -6937,12 +6937,12 @@ message Order {
   Money stop_price = 40;
 
   // On a pair: the dealt currency, by its cash instrument's ID.
-  string dealt_currency = 11;
+  string dealt_currency_instrument_id = 11;
 
   // Contract v23 (W11.1): on an FX order, the pair's quote currency by its
   // cash instrument's ID, so with the order's instrument, the base
   // currency's, it names the pair; a limit or stop is in it.
-  string quote_currency = 44;
+  string quote_currency_instrument_id = 44;
 
   // A slot of optional legs (FX swaps, spreads; step 5's Q26).
   repeated Leg legs = 12;
@@ -7574,7 +7574,7 @@ message Placement {
   // The reporting fields (requirement 56): the destination, a `VEN-` ID,
   // and route type by the `ems`; the routing time as the connectivity
   // plugin sent it, on its acknowledgement.
-  string destination = 11;
+  string destination_venue_id = 11;
 
   RouteType route_type = 12;
 
@@ -7924,7 +7924,7 @@ message Alert {
   // A held booking's: the moment the `operations` plugin's
   // affirmation_deadline falls on the trade date, in the deployment's time
   // zone; zero otherwise.
-  int64 due_by = 7;
+  int64 due_by_ns = 7;
 
   // Its latest entry, which a catch-up reads it by (W4.3).
   JournalRef last_change = 8;
@@ -9028,7 +9028,7 @@ message SettlementDateInputs {
 // through the pair's cut.
 // A mirror of meridian.v1.SpotDateInputs.
 message SpotDateInputs {
-  repeated string pair = 1;
+  repeated string pair_instrument_ids = 1;
 
   string trade_date = 2;
 
@@ -9040,7 +9040,7 @@ message SpotDateInputs {
 // W3.20: a tenor date from a trade date.
 // A mirror of meridian.v1.TenorDateInputs.
 message TenorDateInputs {
-  repeated string pair = 1;
+  repeated string pair_instrument_ids = 1;
 
   Tenor tenor = 2;
 
@@ -9193,6 +9193,41 @@ enum UnansweredReason {
   // invalid: left out, never fallen back to, named so a reader can tell it from
   // silence (ruling 619 (1)).
   UNANSWERED_REASON_QUARANTINED = 8;
+}
+
+// The only thing holdings are recorded against. A plugin creates one only by
+// linking an external account to a new one, acting for a deployment admin in
+// a session opened by Manage (W6.4).
+// A mirror of meridian.v1.AccountRecord.
+message AccountRecord {
+  string account_id = 1;
+
+  string name = 2;
+
+  AccountState state = 3;
+
+  int64 created_at_ns = 4;
+
+  // Free text, optional, and searchable as the name is (W6.3). Where the
+  // account is held, e.g. "Fidelity". At most 200 characters.
+  string custodian = 5;
+
+  // What the account is, e.g. "Roth IRA". At most 200 characters.
+  string account_type = 6;
+
+  // One ownership or grouping label, e.g. "Fund I". At most 200 characters.
+  string owner = 7;
+
+  // Anything else worth knowing about it. At most 2,000 characters.
+  string note = 8;
+}
+
+// A mirror of meridian.v1.AccountState.
+enum AccountState {
+  ACCOUNT_STATE_UNSPECIFIED = 0;
+  ACCOUNT_STATE_OPEN = 1;
+  // Closed, not deleted: an account is the subject of records that outlive it.
+  ACCOUNT_STATE_CLOSED = 2;
 }
 
 // An activity was recorded (W2.12): the whole record, so a reconciliation
@@ -9442,7 +9477,7 @@ message SourceChoice {
   bool default = 1;
 
   // These datasets, in this order: 0 to 16.
-  repeated string named = 2;
+  repeated string named_datasets = 2;
 
   // Every dataset the reader is entitled to, each row naming its own.
   bool side_by_side = 3;
@@ -11695,7 +11730,7 @@ message ReportValueDateRollRequest {
   string venue_account_code = 2;
 
   // The pair's two cash instruments, as the date read's spot inputs name it.
-  repeated string pair = 3;
+  repeated string pair_instrument_ids = 3;
 
   // ISO 8601: the value date left, and the date read's answer moved to,
   // with its basis.
@@ -12670,7 +12705,7 @@ message Bond {
 
   // The whole bond's INS- record, a term on the record and never inferred.
   // Empty unless the security type is TINT or TPRN.
-  string stripped_from = 35;
+  string stripped_from_instrument_id = 35;
 }
 
 // Contract v29 (676): which kind of debt security a bond is, after FIX
@@ -14285,41 +14320,6 @@ message VenueAccountMapping {
   string account_id = 3;
 }
 
-// The only thing holdings are recorded against. A plugin creates one only by
-// linking an external account to a new one, acting for a deployment admin in
-// a session opened by Manage (W6.4).
-// A mirror of meridian.v1.AccountRecord.
-message AccountRecord {
-  string account_id = 1;
-
-  string name = 2;
-
-  AccountState state = 3;
-
-  int64 created_at_ns = 4;
-
-  // Free text, optional, and searchable as the name is (W6.3). Where the
-  // account is held, e.g. "Fidelity". At most 200 characters.
-  string custodian = 5;
-
-  // What the account is, e.g. "Roth IRA". At most 200 characters.
-  string account_type = 6;
-
-  // One ownership or grouping label, e.g. "Fund I". At most 200 characters.
-  string owner = 7;
-
-  // Anything else worth knowing about it. At most 2,000 characters.
-  string note = 8;
-}
-
-// A mirror of meridian.v1.AccountState.
-enum AccountState {
-  ACCOUNT_STATE_UNSPECIFIED = 0;
-  ACCOUNT_STATE_OPEN = 1;
-  // Closed, not deleted: an account is the subject of records that outlive it.
-  ACCOUNT_STATE_CLOSED = 2;
-}
-
 // One listed day, naming the source it came from: never listed without one.
 // A mirror of meridian.v1.CalendarDay.
 message CalendarDay {
@@ -15434,7 +15434,7 @@ message Job {
   // Contract v27 (W12.1; ruling 459): the cash instrument the figures are
   // converted to, by its `INS-` ID; empty answers each account in its base
   // currency.
-  string reporting_currency = 6;
+  string reporting_currency_instrument_id = 6;
 
   // Contract v28: each an underlying, an expiration window or series keys;
   // series not held are priced from their chain rows, never minted (ruling
@@ -15549,7 +15549,7 @@ message JobAnswer {
   string next_cursor = 5;
 
   // Contract v30 (W12.4; approved 2026-11-09): a standing job's figures keyed
-  // by subject and series, each as DerivedSeriesUpdatedEvent.values carries
+  // by subject and series, each as DerivedSeriesChangedEvent.values carries
   // it, set only for a standing job, so a catch-up after a gap or a loss
   // marker returns what the events carry. Paged after the figures, before
   // what was not evaluated. None for a one-off job.
@@ -15557,8 +15557,8 @@ message JobAnswer {
 }
 
 // A custodial position that changed, and the statement that changed it.
-// A mirror of meridian.v1.CustodialPositionUpdatedEvent.
-message CustodialPositionUpdatedEvent {
+// A mirror of meridian.v1.CustodialPositionChangedEvent.
+message CustodialPositionChangedEvent {
   CustodialPosition position = 1;
 
   // The statement that caused this. Lets a reader explain any position by
@@ -15742,8 +15742,8 @@ message QuotesRecordedEvent {
   Quote quote = 1;
 }
 
-// A mirror of meridian.v1.OrderUpdatedEvent.
-message OrderUpdatedEvent {
+// A mirror of meridian.v1.OrderChangedEvent.
+message OrderChangedEvent {
   Order order = 1;
 
   // What changed, by field.
@@ -15758,8 +15758,8 @@ message OrderUpdatedEvent {
 
 // To the `ems`, `oms` and `compliance` within scope, and to the
 // connectivity plugin it names, alone of its role (matrix/directed.tsv).
-// A mirror of meridian.v1.PlacementUpdatedEvent.
-message PlacementUpdatedEvent {
+// A mirror of meridian.v1.PlacementChangedEvent.
+message PlacementChangedEvent {
   Placement placement = 1;
 
   repeated string changed = 2;
@@ -15804,8 +15804,8 @@ message TradingInstructionChangedEvent {
   ChangeCause cause = 3;
 }
 
-// A mirror of meridian.v1.LocateUpdatedEvent.
-message LocateUpdatedEvent {
+// A mirror of meridian.v1.LocateChangedEvent.
+message LocateChangedEvent {
   Locate locate = 1;
 
   EntryMeta entry = 2;
@@ -15836,8 +15836,8 @@ message OutcomesRecordedEvent {
 
 // W11.30: to `operations`, `oms`, `compliance`, `portfolio` and `reporting`
 // within scope, by the account the booking is in.
-// A mirror of meridian.v1.BookingUpdatedEvent.
-message BookingUpdatedEvent {
+// A mirror of meridian.v1.BookingChangedEvent.
+message BookingChangedEvent {
   // Its whole new state, safe to apply twice.
   Booking booking = 1;
 
@@ -15932,8 +15932,8 @@ message FactorsRecordedEvent {
 // split where it would be. After a gap in the job's sequence or a loss
 // marker the reader reads the job's whole answer again (ReadJobAnswer) and
 // applies the events above it.
-// A mirror of meridian.v1.DerivedSeriesUpdatedEvent.
-message DerivedSeriesUpdatedEvent {
+// A mirror of meridian.v1.DerivedSeriesChangedEvent.
+message DerivedSeriesChangedEvent {
   // The standing job, as RunJobReply.job_id: the same for every holder.
   string job_id = 1;
 

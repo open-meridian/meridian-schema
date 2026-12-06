@@ -667,7 +667,7 @@
     },
     {
       "comment": " A held booking's: the moment the `operations` plugin's\n affirmation_deadline falls on the trade date, in the deployment's time\n zone; zero otherwise.\n",
-      "name": "meridian.v1.Alert.due_by"
+      "name": "meridian.v1.Alert.due_by_ns"
     },
     {
       "comment": " Its latest entry, which a catch-up reads it by (W4.3).\n",
@@ -1367,7 +1367,7 @@
     },
     {
       "comment": " The whole bond's INS- record, a term on the record and never inferred.\n Empty unless the security type is TINT or TPRN.\n",
-      "name": "meridian.v1.Bond.stripped_from"
+      "name": "meridian.v1.Bond.stripped_from_instrument_id"
     },
     {
       "comment": " The account's attributes, where the entry changed them: an opening\n balance and its reversal set and clear the standing one (Q21).\n",
@@ -1474,20 +1474,20 @@
       "name": "meridian.v1.Booking.state"
     },
     {
+      "comment": " W11.30: to `operations`, `oms`, `compliance`, `portfolio` and `reporting`\n within scope, by the account the booking is in.\n",
+      "name": "meridian.v1.BookingChangedEvent"
+    },
+    {
+      "comment": " Its whole new state, safe to apply twice.\n",
+      "name": "meridian.v1.BookingChangedEvent.booking"
+    },
+    {
       "comment": " A booking's correction (W11.29), as FIX's AllocTransType (71).\n",
       "name": "meridian.v1.BookingCorrectionKind"
     },
     {
       "comment": " A booking's state (W11.30), derived from its journal, never stored.\n",
       "name": "meridian.v1.BookingState"
-    },
-    {
-      "comment": " W11.30: to `operations`, `oms`, `compliance`, `portfolio` and `reporting`\n within scope, by the account the booking is in.\n",
-      "name": "meridian.v1.BookingUpdatedEvent"
-    },
-    {
-      "comment": " Its whole new state, safe to apply twice.\n",
-      "name": "meridian.v1.BookingUpdatedEvent.booking"
     },
     {
       "comment": " A venue's borrow status for an instrument (W11.18's easy- and\n hard-to-borrow).\n",
@@ -2899,19 +2899,19 @@
     },
     {
       "comment": " A custodial position that changed, and the statement that changed it.\n",
-      "name": "meridian.v1.CustodialPositionUpdatedEvent"
+      "name": "meridian.v1.CustodialPositionChangedEvent"
     },
     {
       "comment": " The change's number in the street's partition, chained per account with\n the positions changed before it, and who caused it (W2.4, W4.3).\n",
-      "name": "meridian.v1.CustodialPositionUpdatedEvent.journal"
+      "name": "meridian.v1.CustodialPositionChangedEvent.journal"
     },
     {
       "comment": " The previous quantity, so a subscriber can render a delta without holding\n its own history.\n",
-      "name": "meridian.v1.CustodialPositionUpdatedEvent.previous_quantity"
+      "name": "meridian.v1.CustodialPositionChangedEvent.previous_quantity"
     },
     {
       "comment": " The statement that caused this. Lets a reader explain any position by\n pointing at what produced it.\n",
-      "name": "meridian.v1.CustodialPositionUpdatedEvent.statement_id"
+      "name": "meridian.v1.CustodialPositionChangedEvent.statement_id"
     },
     {
       "comment": " A firm's use.\n",
@@ -3771,31 +3771,31 @@
     },
     {
       "comment": " A standing job's recomputed figures (W12.4; approved by 1057 and\n 2026-11-09), published to each instance holding the job, one event per\n holding instance, which alone hears it (matrix/directed.tsv), conflated\n per job and figure key. Published, never recorded; never over 512 KiB,\n split where it would be. After a gap in the job's sequence or a loss\n marker the reader reads the job's whole answer again (ReadJobAnswer) and\n applies the events above it.\n",
-      "name": "meridian.v1.DerivedSeriesUpdatedEvent"
+      "name": "meridian.v1.DerivedSeriesChangedEvent"
     },
     {
       "comment": " The instance holding the job that alone hears this event (step 3c's\n question 2).\n",
-      "name": "meridian.v1.DerivedSeriesUpdatedEvent.client_instance_id"
+      "name": "meridian.v1.DerivedSeriesChangedEvent.client_instance_id"
     },
     {
       "comment": " The figures recomputed since the last event over an account, a\n breakdown or a scenario, each as a job's answer carries it, beside\n values (step 3c's question 1); 0 to 4,096.\n",
-      "name": "meridian.v1.DerivedSeriesUpdatedEvent.figures"
+      "name": "meridian.v1.DerivedSeriesChangedEvent.figures"
     },
     {
       "comment": " The standing job, as RunJobReply.job_id: the same for every holder.\n",
-      "name": "meridian.v1.DerivedSeriesUpdatedEvent.job_id"
+      "name": "meridian.v1.DerivedSeriesChangedEvent.job_id"
     },
     {
       "comment": " The recomputed figures not evaluated, each with its reason, never zero;\n 0 to 4,096.\n",
-      "name": "meridian.v1.DerivedSeriesUpdatedEvent.not_evaluated"
+      "name": "meridian.v1.DerivedSeriesChangedEvent.not_evaluated"
     },
     {
       "comment": " The job's sequence for one holding instance, dense per holder, so a\n reader sees a gap; after a gap or a loss marker the reader reads the\n job's whole current answer again by ReadJobAnswer and applies events\n above it. Not a lake row's sequence. Never zero.\n",
-      "name": "meridian.v1.DerivedSeriesUpdatedEvent.sequence"
+      "name": "meridian.v1.DerivedSeriesChangedEvent.sequence"
     },
     {
       "comment": " The figures recomputed since the last event, keyed by subject and\n series, each naming its rule and its inputs with the as-of each was read\n at; 0 to 4,096.\n",
-      "name": "meridian.v1.DerivedSeriesUpdatedEvent.values"
+      "name": "meridian.v1.DerivedSeriesChangedEvent.values"
     },
     {
       "comment": " Exactly what the deployment admin saw and approved, sent from the dashboard\n to the conductor and forwarded unchanged. No secret setting and no log line.\n",
@@ -4182,10 +4182,6 @@
       "name": "meridian.v1.EntryMeta.entry_id"
     },
     {
-      "comment": " The time on the message that caused it, and when the book received it;\n when it committed is the cause's committed_at_ns.\n",
-      "name": "meridian.v1.EntryMeta.event_time_ns"
-    },
-    {
       "comment": " The key the plugin sent the command with, where it sent one (Q12 of the\n sample operations plugin, ruled 2026-10-01).\n",
       "name": "meridian.v1.EntryMeta.idempotency_key"
     },
@@ -4196,6 +4192,10 @@
     {
       "comment": " Who prepared the act, where another prepared it; unset otherwise.\n",
       "name": "meridian.v1.EntryMeta.preparer"
+    },
+    {
+      "comment": " The time on the message that caused it, and when the book received it;\n when it committed is the cause's committed_at_ns.\n",
+      "name": "meridian.v1.EntryMeta.published_at_ns"
     },
     {
       "comment": " Required on a justified act: an opening balance, an adjustment, a\n reversal, a resolution, handling, an attribute.\n",
@@ -6195,7 +6195,7 @@
     },
     {
       "comment": " Contract v27 (W12.1; ruling 459): the cash instrument the figures are\n converted to, by its `INS-` ID; empty answers each account in its base\n currency.\n",
-      "name": "meridian.v1.Job.reporting_currency"
+      "name": "meridian.v1.Job.reporting_currency_instrument_id"
     },
     {
       "comment": " Contract v28: its row key and version in the lake (W12.8); refused beside\n scenario_set. Unset: no saved scenario.\n",
@@ -6222,7 +6222,7 @@
       "name": "meridian.v1.JobAnswer.next_cursor"
     },
     {
-      "comment": " Contract v30 (W12.4; approved 2026-11-09): a standing job's figures keyed\n by subject and series, each as DerivedSeriesUpdatedEvent.values carries\n it, set only for a standing job, so a catch-up after a gap or a loss\n marker returns what the events carry. Paged after the figures, before\n what was not evaluated. None for a one-off job.\n",
+      "comment": " Contract v30 (W12.4; approved 2026-11-09): a standing job's figures keyed\n by subject and series, each as DerivedSeriesChangedEvent.values carries\n it, set only for a standing job, so a catch-up after a gap or a loss\n marker returns what the events carry. Paged after the figures, before\n what was not evaluated. None for a one-off job.\n",
       "name": "meridian.v1.JobAnswer.values"
     },
     {
@@ -9923,7 +9923,7 @@
     },
     {
       "comment": " On a pair: the dealt currency, by its cash instrument's ID.\n",
-      "name": "meridian.v1.Order.dealt_currency"
+      "name": "meridian.v1.Order.dealt_currency_instrument_id"
     },
     {
       "comment": " The standard execution instructions, set by the `oms` (FIX's ExecInst,\n tag 18).\n",
@@ -9995,7 +9995,7 @@
     },
     {
       "comment": " Contract v23 (W11.1): on an FX order, the pair's quote currency by its\n cash instrument's ID, so with the order's instrument, the base\n currency's, it names the pair; a limit or stop is in it.\n",
-      "name": "meridian.v1.Order.quote_currency"
+      "name": "meridian.v1.Order.quote_currency_instrument_id"
     },
     {
       "comment": " The orders a firm's order represents, recorded and not checked (Q37).\n",
@@ -10050,6 +10050,10 @@
       "name": "meridian.v1.OrderChangeKind"
     },
     {
+      "comment": " What changed, by field.\n",
+      "name": "meridian.v1.OrderChangedEvent.changed"
+    },
+    {
       "comment": " The nine conditions an order holds beside its state, each with its reason\n and the actor that set it.\n",
       "name": "meridian.v1.OrderCondition"
     },
@@ -10100,10 +10104,6 @@
     {
       "comment": " An order's status: its state, its conditions and its quantities, each\n derived.\n",
       "name": "meridian.v1.OrderStatus"
-    },
-    {
-      "comment": " What changed, by field.\n",
-      "name": "meridian.v1.OrderUpdatedEvent.changed"
     },
     {
       "comment": " The person named its Account Holder (W5.29), who has accepted the\n vendor terms, and when they accepted them.\n",
@@ -10995,7 +10995,7 @@
     },
     {
       "comment": " The reporting fields (requirement 56): the destination, a `VEN-` ID,\n and route type by the `ems`; the routing time as the connectivity\n plugin sent it, on its acknowledgement.\n",
-      "name": "meridian.v1.Placement.destination"
+      "name": "meridian.v1.Placement.destination_venue_id"
     },
     {
       "comment": " The placing `ems`, as its sidecar stamped it.\n",
@@ -11046,6 +11046,10 @@
       "name": "meridian.v1.PlacementChangeKind"
     },
     {
+      "comment": " To the `ems`, `oms` and `compliance` within scope, and to the\n connectivity plugin it names, alone of its role (matrix/directed.tsv).\n",
+      "name": "meridian.v1.PlacementChangedEvent"
+    },
+    {
       "comment": " The conditions a placement holds beside its state.\n",
       "name": "meridian.v1.PlacementCondition"
     },
@@ -11088,10 +11092,6 @@
     {
       "comment": " Contract v27 (W11.8; spec/the-contract-gaps-v26-and-v27-close, B1 to B9):\n how a placement is executed, set by the `ems` at its creation and never\n changed, as FIX's HandlInst (21) is fixed for an order's life.\n Unspecified is read as DMA: a placement from v22 to v26, never backfilled.\n",
       "name": "meridian.v1.PlacementType"
-    },
-    {
-      "comment": " To the `ems`, `oms` and `compliance` within scope, and to the\n connectivity plugin it names, alone of its role (matrix/directed.tsv).\n",
-      "name": "meridian.v1.PlacementUpdatedEvent"
     },
     {
       "comment": " An instance's archive, as the conductor records it.\n",
@@ -11898,8 +11898,8 @@
       "name": "meridian.v1.ProposeOrderRequest.quantity"
     },
     {
-      "comment": " Contract v23 (W11.1): an FX order's quote currency, by its cash\n instrument's ID. One naming the order's own instrument is refused\n INVALID_ARGUMENT naming `quote_currency`; a limit or stop priced in\n another currency INVALID_ARGUMENT naming `limit_price` or `stop_price`.\n",
-      "name": "meridian.v1.ProposeOrderRequest.quote_currency"
+      "comment": " Contract v23 (W11.1): an FX order's quote currency, by its cash\n instrument's ID. One naming the order's own instrument is refused\n INVALID_ARGUMENT naming `quote_currency_instrument_id`; a limit or stop priced in\n another currency INVALID_ARGUMENT naming `limit_price` or `stop_price`.\n",
+      "name": "meridian.v1.ProposeOrderRequest.quote_currency_instrument_id"
     },
     {
       "comment": " Contract v27 (W11.1): an FX order's value date, ISO 8601 (FIX's\n SettlDate, 64); empty is spot.\n",
@@ -14379,7 +14379,7 @@
     },
     {
       "comment": " The pair's two cash instruments, as the date read's spot inputs name it.\n",
-      "name": "meridian.v1.ReportValueDateRollRequest.pair"
+      "name": "meridian.v1.ReportValueDateRollRequest.pair_instrument_ids"
     },
     {
       "comment": " One collateral balance under a margin segment, each field as the venue\n reports it and unset where it does not; never derived.\n",
@@ -16399,7 +16399,7 @@
     },
     {
       "comment": " These datasets, in this order: 0 to 16.\n",
-      "name": "meridian.v1.SourceChoice.named"
+      "name": "meridian.v1.SourceChoice.named_datasets"
     },
     {
       "comment": " Every dataset the reader is entitled to, each row naming its own.\n",
@@ -16523,7 +16523,7 @@
     },
     {
       "comment": " Two `INS-` IDs, each a cash instrument.\n",
-      "name": "meridian.v1.SpotDateRule.pair"
+      "name": "meridian.v1.SpotDateRule.pair_instrument_ids"
     },
     {
       "comment": " The calendars the spot date itself must be good in.\n",
