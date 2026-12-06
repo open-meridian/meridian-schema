@@ -870,7 +870,7 @@
       "name": "meridian.v1.AmendInstrumentRequest.asset_class"
     },
     {
-      "comment": " Deprecated from contract v18 for `listing_venue_id`.\n",
+      "comment": " Deprecated from contract v18 for `listing_venue_id`.\n INTERIM(v35): removed with InstrumentRecord.exchange_mic, once MICs are venue IDs.\n",
       "name": "meridian.v1.AmendInstrumentRequest.exchange_mic"
     },
     {
@@ -1414,7 +1414,7 @@
       "name": "meridian.v1.BookPosition.lots"
     },
     {
-      "comment": " Zero on every position v9 records.\n",
+      "comment": " The live reading of the permanent NOT_STATED journal lines a v8 opening\n balance opened: zero on every position v9 records, and never backfilled,\n since a backfill would invent a fact. Not deprecated.\n",
       "name": "meridian.v1.BookPosition.not_stated_quantity"
     },
     {
@@ -2850,7 +2850,7 @@
       "name": "meridian.v1.CustodialPosition"
     },
     {
-      "comment": " Deprecated from contract v11, as on RecordHoldingRequest: the street\n counts each asset once. Set only from a plugin before v11.\n",
+      "comment": " Deprecated from contract v11, as on RecordHoldingRequest: the street\n counts each asset once. Set only from a plugin before v11.\n INTERIM(v35): read until a street provenance backfill states each stored true.\n The backfill amends the row, marked backfilled, and never overwrites it.\n",
       "name": "meridian.v1.CustodialPosition.also_counted_in_cash"
     },
     {
@@ -3310,7 +3310,7 @@
       "name": "meridian.v1.DatasetLicence.default_fields"
     },
     {
-      "comment": " Whether data derived from it may be made. Deprecated from contract v27\n (ruling 479), kept for one release: the terms' three answers are\n derived_use_terms. A reader finding derived_use_terms unspecified reads\n this, false as internal_only and true as not_restricted (ruling 180);\n a v27 writer sets both.\n",
+      "comment": " Whether data derived from it may be made. Deprecated from contract v27\n (ruling 479): the terms' three answers are derived_use_terms. A reader\n finding derived_use_terms unspecified reads this, false as internal_only\n and true as not_restricted (ruling 180); a v27 writer sets both.\n INTERIM(v35): read until each kept licence has an appended licence change\n stating both fields (ruling 479); kept bytes are never rewritten.\n",
       "name": "meridian.v1.DatasetLicence.derived_use"
     },
     {
@@ -3318,7 +3318,7 @@
       "name": "meridian.v1.DatasetLicence.derived_use_terms"
     },
     {
-      "comment": " Whether it may be shown. From contract v27 read as `meters` containing\n `display`, for one release, then retired.\n",
+      "comment": " Whether it may be shown. From contract v27 read as `meters` containing\n `display`.\n INTERIM(v35): read until each kept licence has an appended licence change\n stating both fields (ruling 479); kept bytes are never rewritten.\n",
       "name": "meridian.v1.DatasetLicence.display"
     },
     {
@@ -3590,7 +3590,7 @@
       "name": "meridian.v1.DefineInstrumentRequest.binary_event_contract"
     },
     {
-      "comment": " Deprecated from contract v18 for `listing_venue_id`.\n",
+      "comment": " Deprecated from contract v18 for `listing_venue_id`.\n INTERIM(v35): removed with InstrumentRecord.exchange_mic, once MICs are venue IDs.\n",
       "name": "meridian.v1.DefineInstrumentRequest.exchange_mic"
     },
     {
@@ -4628,10 +4628,6 @@
     {
       "comment": " The custodian's own name for it, as a person there would recognise it.\n",
       "name": "meridian.v1.ExternalAccount.name"
-    },
-    {
-      "comment": " Deprecated from contract v11, for `account_kind` (Q13, reversed on the\n revision, 2026-10-01): the venue's own word, verbatim and for display\n only. A plugin built for v11 leaves it empty; the sidecar accepts it\n from an earlier one for the notice the stability list gives, and the\n dashboard shows it only where no kind is sent; then it is reserved.\n",
-      "name": "meridian.v1.ExternalAccount.venue_account_type"
     },
     {
       "comment": " Every external account a connection reaches, as the connector sees it now.\n\n Published before anything is recorded against any of them, so linking one\n (W6.4) is a choice among the accounts on offer rather than a guess made\n after a statement was refused for want of a link: one SnapTrade connection\n can reach several brokerage accounts, and an administrator links the ones\n they mean. The whole list each time, so an account missing from it is one\n the connection no longer reaches.\n",
@@ -5818,7 +5814,7 @@
       "name": "meridian.v1.InstrumentRecord.currency"
     },
     {
-      "comment": " ISO 10383 market identifier code. Empty where there is no listing venue.\n Deprecated from contract v18 for `listing_venue_id`, the venue master's\n ID, of which the MIC is one identifier; read until the platform's and\n the deployments' records carry venue IDs.\n",
+      "comment": " ISO 10383 market identifier code. Empty where there is no listing venue.\n Deprecated from contract v18 for `listing_venue_id`, the venue master's\n ID, of which the MIC is one identifier; read until the platform's and\n the deployments' records carry venue IDs.\n INTERIM(v35): until the platform's records carry listing_venue_id, stored MICs\n are backfilled to venue IDs as changes, and the readers move.\n",
       "name": "meridian.v1.InstrumentRecord.exchange_mic"
     },
     {
@@ -13394,10 +13390,6 @@
       "name": "meridian.v1.RecordHoldingRequest"
     },
     {
-      "comment": " Deprecated from contract v11: each asset is counted once, the cash of a\n currency net of any holding the custodian also counts as cash, netted\n by the plugin at the edge (sdk-contract/the-street-counts-each-asset-once).\n Accepted from a plugin before v11 for the notice the stability list\n gives, then reserved; no reader acts on it.\n",
-      "name": "meridian.v1.RecordHoldingRequest.also_counted_in_cash"
-    },
-    {
       "comment": " Available and not, each as the source reports it, never derived from\n the other or from the quantity, unset where the source gives none --\n never zero, never the holding's quantity (W2.3; contract v8;\n reference/encumbrance-survey): the statement's AVAI and NAVL, a venue's\n order-netted figure with its basis saying so.\n",
       "name": "meridian.v1.RecordHoldingRequest.available_quantity"
     },
@@ -13412,10 +13404,6 @@
     {
       "comment": " As the venue reports them, unset or empty where it reports none, never\n derived (W2.3; sdk-contract/a-holding-carries-its-cost). The holding's\n total cost.\n",
       "name": "meridian.v1.RecordHoldingRequest.cost_basis"
-    },
-    {
-      "comment": " Deprecated from contract v11, for `provenance`: a currency the venue\n did not state is derived by the plugin's named rule, and says so. Read\n from a plugin before v11 for the notice the stability list gives, then\n reserved. True when the venue stated no currency and the row's was the\n connector's assumption.\n",
-      "name": "meridian.v1.RecordHoldingRequest.currency_assumed"
     },
     {
       "comment": " Each sub-balance the source reports as encumbered, one per kind,\n location and pledgee; empty means none reported, not none held.\n",
@@ -13504,14 +13492,6 @@
     {
       "comment": " ISO 8601 date the positions are as of.\n",
       "name": "meridian.v1.RecordHoldingsStatementRequest.as_of_date"
-    },
-    {
-      "comment": " Superseded from contract v7 by `figures` (W2.2): read from a plugin\n before v7 as the set with no segment, refused from one at v7 sent\n beside `figures`. Kept, never reused.\n",
-      "name": "meridian.v1.RecordHoldingsStatementRequest.buying_power"
-    },
-    {
-      "comment": " Deprecated from contract v11, for `provenance` (a currency the venue did\n not state is derived by the plugin's rule, and says so): read from a\n plugin before v11 for the notice the stability list gives, then\n reserved. True when the venue stated no currency for the figures and the\n connector's was its own assumption. Of every set in `figures`.\n",
-      "name": "meridian.v1.RecordHoldingsStatementRequest.currency_assumed"
     },
     {
       "comment": " How many holding rows will follow, per W2.2.\n\n The only thing that marks the end of a statement. Nothing else in the\n sequence does: rows arrive as separate messages and none of them is\n distinguishable as the last. The kernel closes the statement when this many\n have landed, and a statement whose rows never all arrive stays open rather\n than publishing counts that are wrong.\n\n The connector holds the whole list before it publishes any of it, so it\n knows this without reading anything twice.\n",
@@ -16698,7 +16678,7 @@
       "name": "meridian.v1.StatementRecordedEvent.account_id"
     },
     {
-      "comment": " Deprecated from contract v11, as on the statement: for `provenance`.\n",
+      "comment": " Deprecated from contract v11, as on the statement: for `provenance`.\n INTERIM(v35): read until a street provenance backfill states each stored true.\n A statement a plugin before v11 sent with the flag keeps it here; the\n backfill amends it, marked backfilled, and never overwrites the row.\n",
       "name": "meridian.v1.StatementRecordedEvent.currency_assumed"
     },
     {
@@ -17218,7 +17198,7 @@
       "name": "meridian.v1.TemplateField.repeated"
     },
     {
-      "comment": " A record without it is incomplete, its missing fields listed (W3.7).\n",
+      "comment": " A record without it is incomplete, its missing fields listed (W3.7).\n Superseded by `requirement` from contract v28; read for a version\n published before it.\n INTERIM(v35): until every kept template version reads a specified requirement.\n",
       "name": "meridian.v1.TemplateField.required"
     },
     {

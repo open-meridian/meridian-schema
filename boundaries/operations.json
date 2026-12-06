@@ -11034,22 +11034,6 @@
           }
         },
         {
-          "name": "currency_assumed",
-          "type": "bool",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        },
-        {
-          "name": "also_counted_in_cash",
-          "type": "bool",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        },
-        {
           "name": "cost_basis",
           "type": "Money",
           "repeated": false,
@@ -11436,38 +11420,6 @@
         {
           "name": "expected_rows",
           "type": "int32",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        },
-        {
-          "name": "buying_power",
-          "type": "Money",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        },
-        {
-          "name": "margin_requirement",
-          "type": "Money",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        },
-        {
-          "name": "maintenance_excess",
-          "type": "Money",
-          "repeated": false,
-          "required": false,
-          "required_unless": "",
-          "bounds": {}
-        },
-        {
-          "name": "currency_assumed",
-          "type": "bool",
           "repeated": false,
           "required": false,
           "required_unless": "",

@@ -741,15 +741,18 @@ pub struct DatasetLicence {
     #[prost(uint32, tag = "3")]
     pub retention_days: u32,
     /// Whether data derived from it may be made. Deprecated from contract v27
-    /// (ruling 479), kept for one release: the terms' three answers are
-    /// derived_use_terms. A reader finding derived_use_terms unspecified reads
-    /// this, false as internal_only and true as not_restricted (ruling 180);
-    /// a v27 writer sets both.
+    /// (ruling 479): the terms' three answers are derived_use_terms. A reader
+    /// finding derived_use_terms unspecified reads this, false as internal_only
+    /// and true as not_restricted (ruling 180); a v27 writer sets both.
+    /// INTERIM(v35): read until each kept licence has an appended licence change
+    /// stating both fields (ruling 479); kept bytes are never rewritten.
     #[deprecated]
     #[prost(bool, tag = "4")]
     pub derived_use: bool,
     /// Whether it may be shown. From contract v27 read as `meters` containing
-    /// `display`, for one release, then retired.
+    /// `display`.
+    /// INTERIM(v35): read until each kept licence has an appended licence change
+    /// stating both fields (ruling 479); kept bytes are never rewritten.
     #[prost(bool, tag = "5")]
     pub display: bool,
     /// The fields readable by default, by their dictionary entries; empty for

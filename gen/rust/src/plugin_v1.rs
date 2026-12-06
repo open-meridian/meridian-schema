@@ -3365,20 +3365,6 @@ pub struct RecordHoldingParams {
     /// settled cash.
     #[prost(message, optional, tag = "12")]
     pub settle_date_quantity: ::core::option::Option<Decimal>,
-    /// Deprecated from contract v11, for `provenance`: a currency the venue
-    /// did not state is derived by the plugin's named rule, and says so. Read
-    /// from a plugin before v11 for the notice the stability list gives, then
-    /// reserved. True when the venue stated no currency and the row's was the
-    /// connector's assumption.
-    #[prost(bool, tag = "13")]
-    pub currency_assumed: bool,
-    /// Deprecated from contract v11: each asset is counted once, the cash of a
-    /// currency net of any holding the custodian also counts as cash, netted
-    /// by the plugin at the edge (sdk-contract/the-street-counts-each-asset-once).
-    /// Accepted from a plugin before v11 for the notice the stability list
-    /// gives, then reserved; no reader acts on it.
-    #[prost(bool, tag = "14")]
-    pub also_counted_in_cash: bool,
     /// As the venue reports them, unset or empty where it reports none, never
     /// derived (W2.3; sdk-contract/a-holding-carries-its-cost). The holding's
     /// total cost.
@@ -3576,22 +3562,6 @@ pub struct RecordHoldingsStatementParams {
     /// knows this without reading anything twice.
     #[prost(int32, tag = "5")]
     pub expected_rows: i32,
-    /// Superseded from contract v7 by `figures` (W2.2): read from a plugin
-    /// before v7 as the set with no segment, refused from one at v7 sent
-    /// beside `figures`. Kept, never reused.
-    #[prost(message, optional, tag = "6")]
-    pub buying_power: ::core::option::Option<Money>,
-    #[prost(message, optional, tag = "7")]
-    pub margin_requirement: ::core::option::Option<Money>,
-    #[prost(message, optional, tag = "8")]
-    pub maintenance_excess: ::core::option::Option<Money>,
-    /// Deprecated from contract v11, for `provenance` (a currency the venue did
-    /// not state is derived by the plugin's rule, and says so): read from a
-    /// plugin before v11 for the notice the stability list gives, then
-    /// reserved. True when the venue stated no currency for the figures and the
-    /// connector's was its own assumption. Of every set in `figures`.
-    #[prost(bool, tag = "9")]
-    pub currency_assumed: bool,
     /// The account as the rail knows it; the sidecar sets account_id from its
     /// link and refuses the statement when there is none (stamped.tsv). A
     /// statement is one account's, and a row naming another is refused.
@@ -7523,7 +7493,9 @@ pub struct BookPosition {
     /// opening balance opened: unknown, never zero.
     #[prost(message, optional, tag = "5")]
     pub settled_quantity: ::core::option::Option<Decimal>,
-    /// Zero on every position v9 records.
+    /// The live reading of the permanent NOT_STATED journal lines a v8 opening
+    /// balance opened: zero on every position v9 records, and never backfilled,
+    /// since a backfill would invent a fact. Not deprecated.
     #[prost(message, optional, tag = "6")]
     pub not_stated_quantity: ::core::option::Option<Decimal>,
     #[prost(message, repeated, tag = "7")]
@@ -8918,6 +8890,8 @@ pub struct CustodialPosition {
     pub settle_date_quantity: ::core::option::Option<Decimal>,
     /// Deprecated from contract v11, as on RecordHoldingRequest: the street
     /// counts each asset once. Set only from a plugin before v11.
+    /// INTERIM(v35): read until a street provenance backfill states each stored true.
+    /// The backfill amends the row, marked backfilled, and never overwrites it.
     #[prost(bool, tag = "13")]
     pub also_counted_in_cash: bool,
     /// As the custodian reported them on the row that last stated this, unset
@@ -9064,14 +9038,17 @@ pub struct DatasetLicence {
     #[prost(uint32, tag = "3")]
     pub retention_days: u32,
     /// Whether data derived from it may be made. Deprecated from contract v27
-    /// (ruling 479), kept for one release: the terms' three answers are
-    /// derived_use_terms. A reader finding derived_use_terms unspecified reads
-    /// this, false as internal_only and true as not_restricted (ruling 180);
-    /// a v27 writer sets both.
+    /// (ruling 479): the terms' three answers are derived_use_terms. A reader
+    /// finding derived_use_terms unspecified reads this, false as internal_only
+    /// and true as not_restricted (ruling 180); a v27 writer sets both.
+    /// INTERIM(v35): read until each kept licence has an appended licence change
+    /// stating both fields (ruling 479); kept bytes are never rewritten.
     #[prost(bool, tag = "4")]
     pub derived_use: bool,
     /// Whether it may be shown. From contract v27 read as `meters` containing
-    /// `display`, for one release, then retired.
+    /// `display`.
+    /// INTERIM(v35): read until each kept licence has an appended licence change
+    /// stating both fields (ruling 479); kept bytes are never rewritten.
     #[prost(bool, tag = "5")]
     pub display: bool,
     /// The fields readable by default, by their dictionary entries; empty for
@@ -10514,6 +10491,8 @@ pub struct InstrumentRecord {
     /// Deprecated from contract v18 for `listing_venue_id`, the venue master's
     /// ID, of which the MIC is one identifier; read until the platform's and
     /// the deployments' records carry venue IDs.
+    /// INTERIM(v35): until the platform's records carry listing_venue_id, stored MICs
+    /// are backfilled to venue IDs as changes, and the readers move.
     #[prost(string, tag = "5")]
     pub exchange_mic: ::prost::alloc::string::String,
     #[prost(string, tag = "6")]
@@ -11630,6 +11609,9 @@ pub struct StatementRecordedEvent {
     #[prost(message, repeated, tag = "9")]
     pub figures: ::prost::alloc::vec::Vec<StatementFigures>,
     /// Deprecated from contract v11, as on the statement: for `provenance`.
+    /// INTERIM(v35): read until a street provenance backfill states each stored true.
+    /// A statement a plugin before v11 sent with the flag keeps it here; the
+    /// backfill amends it, marked backfilled, and never overwrites the row.
     #[prost(bool, tag = "10")]
     pub currency_assumed: bool,
     /// The completion's number in the street's partition, chained per account
@@ -11814,6 +11796,9 @@ pub struct TemplateField {
     #[prost(string, tag = "2")]
     pub r#type: ::prost::alloc::string::String,
     /// A record without it is incomplete, its missing fields listed (W3.7).
+    /// Superseded by `requirement` from contract v28; read for a version
+    /// published before it.
+    /// INTERIM(v35): until every kept template version reads a specified requirement.
     #[prost(bool, tag = "3")]
     pub required: bool,
     /// Contract v28: mint, complete or optional, the intent's three levels.
@@ -12667,13 +12652,6 @@ pub struct ExternalAccount {
     /// The custodian's own name for it, as a person there would recognise it.
     #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
-    /// Deprecated from contract v11, for `account_kind` (Q13, reversed on the
-    /// revision, 2026-10-01): the venue's own word, verbatim and for display
-    /// only. A plugin built for v11 leaves it empty; the sidecar accepts it
-    /// from an earlier one for the notice the stability list gives, and the
-    /// dashboard shows it only where no kind is sent; then it is reserved.
-    #[prost(string, tag = "3")]
-    pub venue_account_type: ::prost::alloc::string::String,
     /// The account's kind, converted by the plugin from the venue's own type
     /// (contract v11). For display and for grouping accounts across plugins;
     /// nothing gates on it, and what an account may do is the platform's
