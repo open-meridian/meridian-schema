@@ -45,6 +45,13 @@ as built into descriptors.binpb. This fails when:
   - a row publishes a column that never travels;
   - proto-comments.json is not rows of exactly a name and a comment, both
     non-empty text, sorted by name with each name once;
+  - a golden-vector file, vectors/<family>.json, is not a JSON object of
+    exactly _generated, audience (every-sdk: every SDK and core test it;
+    bundle-and-core: core alone does) and cases (a list of at least one); or
+    a case is not exactly a name (text, once in its file), an input (an
+    object) and an expected value, which is null where the input derives
+    nothing (the implementation refuses it or returns none). In a vector
+    file a 64-bit integer is a decimal string and a hash lowercase hex;
   - a topic's delivery is missing or none of record, conflated, unconflated,
     sequenced, batched or null; names a delivery on a topic that is no
     operation's in boundaries/operations.json; is null or batched on an event
@@ -118,6 +125,12 @@ RETRIED = ("yes", "no", "same-key")
 TRUST_CLASSES = ("broker-bound", "record-checked", "signed", "core-only", "data", "data-checked")
 STATEMENTS = ("act", "scope")
 REQUEST_FORM = "request"
+# The golden vectors: one file per family under vectors/, its audience, and
+# each case's keys.
+VECTORS = "vectors/"
+AUDIENCES = ("every-sdk", "bundle-and-core")
+VECTOR_KEYS = {"_generated", "audience", "cases"}
+CASE_KEYS = {"name", "input", "expected"}
 
 
 def sha(data: bytes) -> str:
@@ -269,6 +282,7 @@ def problems(files: dict[str, bytes], boundaries: dict[str, bytes], protos: set[
     if manifest.get("provisional") != want_provisional:
         found.append(f"contract/{MANIFEST}: provisional is {manifest.get('provisional')!r}, not the rows whose "
                      f"settled_by_measurement is not null, by file: {want_provisional!r}")
+    found += vector_problems(documents)
     found += comment_problems(documents.get(COMMENTS))
     found += key_problems(documents)
     found += column_problems(documents)
@@ -299,6 +313,43 @@ def buf_problems(manifest: dict, dockerfile: str | None, descriptors: bytes | No
             found.append(f"proto/{name} is not in the descriptor set built from proto/")
         elif sha(built[name]) != digest:
             found.append(f"proto/{name}, as built, differs from its digest in {MANIFEST}: rebuild contract/ with it")
+    return found
+
+
+def vector_problems(documents: dict) -> list[str]:
+    """Each golden-vector file's shape: an audience and its cases, each a
+    name, an input and an expected value (null where nothing derives)."""
+    found = []
+    for name, document in sorted(documents.items()):
+        if not name.startswith(VECTORS):
+            continue
+        if "/" in name[len(VECTORS):] or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*\.json", name[len(VECTORS):]):
+            found.append(f"contract/{name}: a vector file is vectors/<family>.json, its family kebab-case")
+        if not isinstance(document, dict):
+            found.append(f"contract/{name} is not a JSON object")
+            continue
+        for key in sorted(set(document) - VECTOR_KEYS):
+            found.append(f"contract/{name} publishes {key!r}, which never travels: a vector file holds "
+                         f"only its audience and cases")
+        if document.get("audience") not in AUDIENCES:
+            found.append(f"contract/{name}: its audience {document.get('audience')!r} is none of "
+                         f"{', '.join(AUDIENCES)}")
+        cases = document.get("cases")
+        if not isinstance(cases, list) or not cases:
+            found.append(f"contract/{name}: its cases are not a list of at least one")
+            continue
+        seen = set()
+        for at, case in enumerate(cases):
+            if not isinstance(case, dict) or set(case) != CASE_KEYS:
+                found.append(f"contract/{name}: case {at} is not exactly a name, an input and an expected value")
+                continue
+            if not isinstance(case["name"], str) or not case["name"].strip():
+                found.append(f"contract/{name}: case {at}'s name is not text")
+            elif case["name"] in seen:
+                found.append(f"contract/{name}: two cases are named {case['name']!r}")
+            seen.add(case["name"])
+            if not isinstance(case["input"], dict):
+                found.append(f"contract/{name}: case {case['name']!r}'s input is not an object")
     return found
 
 
@@ -494,9 +545,14 @@ def delivery_problems(topics: list, operations: list) -> list[str]:
     return found
 
 
-def read(root: pathlib.Path) -> dict[str, bytes]:
+def read(root: pathlib.Path, nested: bool = False) -> dict[str, bytes]:
+    """A directory's files by name; nested, every file under it by its path
+    (contract/ holds vectors/)."""
     if not root.is_dir():
         return {}
+    if nested:
+        return {path.relative_to(root).as_posix(): path.read_bytes()
+                for path in sorted(root.rglob("*")) if path.is_file()}
     return {path.name: path.read_bytes() for path in sorted(root.iterdir()) if path.is_file()}
 
 
@@ -532,6 +588,11 @@ def _clean() -> tuple[dict[str, bytes], dict[str, bytes], set[str]]:
         REQUESTS: _json({"_generated": generated, "rows": REQUESTED}),
         "tools.json": _json({"_generated": generated, "rows": TOOLS}),
         "connections.json": _json({"_generated": generated, "rows": CONNECTIONS}),
+        f"{VECTORS}token.json": _json({"_generated": generated, "audience": "every-sdk", "cases": [
+            {"name": "the lowest", "input": {"generation": 1, "epoch": "1"}, "expected": "08011001"},
+            {"name": "derives nothing", "input": {"generation": 0, "epoch": "0"}, "expected": None}]}),
+        f"{VECTORS}slot.json": _json({"_generated": generated, "audience": "bundle-and-core", "cases": [
+            {"name": "slot ffff", "input": {"identifier": "x"}, "expected": "ffff"}]}),
         DESCRIPTORS: _descriptor("meridian/v1/sidecar.proto") + _descriptor("meridian/v1/book.proto"),
     }
     _seal(files, boundaries)
@@ -554,6 +615,16 @@ def _rows(name: str, rows: list[dict], provisional: dict | None = None):
     def plant(files, boundaries, protos):
         files[name] = _json({"_generated": MARK + " tools", "rows": rows})
         _seal(files, boundaries, provisional)
+    return plant
+
+
+def _vector(name: str, edit):
+    """A vector file's document edited, the manifest resealed."""
+    def plant(files, boundaries, protos):
+        document = json.loads(files[name])
+        edit(document)
+        files[name] = _json(document)
+        _seal(files, boundaries)
     return plant
 
 
@@ -720,6 +791,23 @@ PLANTED = [
 # What the bundle's later columns may hold, each case refused for its own
 # reason: the words its refusal must say.
 SHAPED = [
+    ("a vector file publishing its trace", _vector(f"{VECTORS}token.json", lambda d: d.__setitem__(
+        "trace", "the spec")), "never travels"),
+    ("a vector file whose audience is neither", _vector(f"{VECTORS}slot.json", lambda d: d.__setitem__(
+        "audience", "core-only")), "its audience"),
+    ("a vector file with no audience", _vector(f"{VECTORS}slot.json", lambda d: d.pop("audience")),
+     "its audience"),
+    ("a vector file with no cases", _vector(f"{VECTORS}token.json", lambda d: d.__setitem__("cases", [])),
+     "its cases are not"),
+    ("a vector case with no expected value", _vector(f"{VECTORS}token.json", lambda d: d["cases"][0].pop(
+        "expected")), "is not exactly a name, an input and an expected value"),
+    ("two vector cases of one name", _vector(f"{VECTORS}token.json", lambda d: d["cases"][1].__setitem__(
+        "name", "the lowest")), "two cases are named"),
+    ("a vector case whose input is not an object", _vector(f"{VECTORS}slot.json", lambda d: d["cases"][0]
+                                                           .__setitem__("input", "x")), "input is not an object"),
+    ("a vector file deeper than vectors/<family>.json", lambda f, b, p: (
+        f.__setitem__(f"{VECTORS}more/token.json", f[f"{VECTORS}token.json"]), _seal(f, b)),
+     "a vector file is vectors/<family>.json"),
     ("a component-only request no topic row is", _changed(REQUESTS, REQUESTED, 1, topic="y"),
      "is not a topics.json request row"),
     ("a component-only request on an operation's topic", _changed(REQUESTS, REQUESTED, 1, topic="t"),
@@ -872,8 +960,9 @@ def self_test() -> int:
     with tempfile.TemporaryDirectory() as scratch:
         root = pathlib.Path(scratch)
         for name, data in files.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_bytes(data)
-        if read(root) != files:
+        if read(root, nested=True) != files:
             failures.append("the files read back differ from those written")
     if failures:
         print(f"check-contract self-test FAILED: {len(failures)}")
@@ -895,7 +984,7 @@ def main() -> int:
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    files = read(pathlib.Path(args.contract))
+    files = read(pathlib.Path(args.contract), nested=True)
     found = problems(files, read(pathlib.Path(args.boundaries)), proto_files(pathlib.Path(args.proto)))
     try:
         manifest = json.loads(files.get(MANIFEST, b""))
