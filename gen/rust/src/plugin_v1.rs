@@ -507,6 +507,29 @@ pub struct DontKnowExecutionResult {
     #[prost(message, optional, tag = "2")]
     pub journal: ::core::option::Option<JournalRef>,
 }
+/// W3.34 (a preview): a plugin finds the deployment's instrument
+/// records by what a person typed -- an identifier's value of any scheme, or
+/// words of a name -- in the deployment's own instrument store, never the
+/// platform master's.
+/// The params of FindInstruments: meridian.v1.FindInstrumentsRequest, less what the sidecar sets.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FindInstrumentsParams {
+    /// What was typed; never empty.
+    #[prost(string, tag = "1")]
+    pub query: ::prost::alloc::string::String,
+    /// The most records answered: 1 to 25, 0 for 25.
+    #[prost(int32, tag = "2")]
+    pub limit: i32,
+}
+/// The result of FindInstruments: meridian.v1.FindInstrumentsReply.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FindInstrumentsResult {
+    #[prost(message, repeated, tag = "1")]
+    pub instruments: ::prost::alloc::vec::Vec<InstrumentRecord>,
+    /// More records matched than `limit` let the reply hold.
+    #[prost(bool, tag = "2")]
+    pub truncated: bool,
+}
 /// W11.28: hand a booked or held booking off to `operations`, or close a
 /// client's booking the firm does not settle.
 /// The params of HandOffBooking: meridian.v1.HandOffBookingRequest, less what the sidecar sets.
@@ -1000,6 +1023,31 @@ pub struct ListCustodialPositionsResult {
     /// The point in the store's record the page was read at.
     #[prost(message, optional, tag = "4")]
     pub watermark: ::core::option::Option<Watermark>,
+}
+/// W10.9: the subjects a dataset holds, a page at a time after a
+/// subject cursor, with the data types held for each. No totals. A pull
+/// dataset can serve a subject not listed; a row of several subjects is held
+/// under its first.
+/// The params of ListDatasetSubjects: meridian.v1.ListDatasetSubjectsRequest, less what the sidecar sets.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDatasetSubjectsParams {
+    #[prost(string, tag = "1")]
+    pub dataset: ::prost::alloc::string::String,
+    /// next_cursor from the page before; empty for the first page.
+    #[prost(string, tag = "2")]
+    pub cursor: ::prost::alloc::string::String,
+    /// 1 to 500; 0 for 500.
+    #[prost(uint32, tag = "3")]
+    pub limit: u32,
+}
+/// The result of ListDatasetSubjects: meridian.v1.ListDatasetSubjectsReply.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDatasetSubjectsResult {
+    #[prost(message, repeated, tag = "1")]
+    pub subjects: ::prost::alloc::vec::Vec<DatasetSubject>,
+    /// Where the next page starts; empty on the last page.
+    #[prost(string, tag = "2")]
+    pub next_cursor: ::prost::alloc::string::String,
 }
 /// The datasets a reader may read, with their catalogue entries; and, to the
 /// dashboard, every dataset with its licence and entitlements.
@@ -3245,6 +3293,28 @@ pub struct RecordEncumbrancesResult {
     #[prost(message, optional, tag = "6")]
     pub attributes: ::core::option::Option<AccountAttributes>,
 }
+/// A custody plugin's sidecar asks the conductor to keep the accounts its
+/// connection reaches, and publishes the event only after
+/// the conductor answers recorded or already recorded. The instance is the
+/// envelope's verified sender, never the payload's.
+/// The params of RecordExternalAccounts: meridian.v1.RecordExternalAccountsRequest, less what the sidecar sets.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RecordExternalAccountsParams {
+    #[prost(message, optional, tag = "1")]
+    pub accounts: ::core::option::Option<ExternalAccountsEvent>,
+    /// W4.9: the person this is sent for, as the assertion the plugin was
+    /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
+    /// acts as itself. Set, the sidecar admits a command on an account only
+    /// in a session at ACCESS_LEVEL_WRITE, when the person may write the
+    /// account it names, and stamps them on it; one to the deployment's
+    /// configuration (platform.config) only in a session at
+    /// ACCESS_LEVEL_ADMIN, and never without.
+    #[prost(message, optional, tag = "1000")]
+    pub acting_for: ::core::option::Option<super::super::v1::CallerAssertion>,
+}
+/// The result of RecordExternalAccounts: meridian.v1.RecordExternalAccountsReply.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct RecordExternalAccountsResult {}
 /// Contract v29 (W10.4): RecordFactors's command, batched, recorded whole or
 /// refused naming the item and field.
 /// The params of RecordFactors: meridian.v1.RecordFactorsRequest, less what the sidecar sets.
@@ -3766,6 +3836,28 @@ pub struct RecordLocateUseResult {
     #[prost(message, optional, tag = "3")]
     pub journal: ::core::option::Option<JournalRef>,
 }
+/// A plugin's sidecar asks the instrument store to keep a resolution it
+/// missed, and publishes the event only after the store
+/// answers recorded or already recorded. The instance is the envelope's
+/// verified sender, never the payload's.
+/// The params of RecordMissingInstrument: meridian.v1.RecordMissingInstrumentRequest, less what the sidecar sets.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RecordMissingInstrumentParams {
+    #[prost(message, optional, tag = "1")]
+    pub miss: ::core::option::Option<MissingInstrumentDetectedEvent>,
+    /// W4.9: the person this is sent for, as the assertion the plugin was
+    /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
+    /// acts as itself. Set, the sidecar admits a command on an account only
+    /// in a session at ACCESS_LEVEL_WRITE, when the person may write the
+    /// account it names, and stamps them on it; one to the deployment's
+    /// configuration (platform.config) only in a session at
+    /// ACCESS_LEVEL_ADMIN, and never without.
+    #[prost(message, optional, tag = "1000")]
+    pub acting_for: ::core::option::Option<super::super::v1::CallerAssertion>,
+}
+/// The result of RecordMissingInstrument: meridian.v1.RecordMissingInstrumentReply.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct RecordMissingInstrumentResult {}
 /// The params of RecordOpeningBalance: meridian.v1.RecordOpeningBalanceRequest, less what the sidecar sets.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RecordOpeningBalanceParams {
@@ -3855,6 +3947,11 @@ pub struct RecordOrderParams {
     /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "13")]
     pub idempotency_key: ::prost::alloc::string::String,
+    /// An FX order's quote currency, by its cash instrument's ID,
+    /// checked as ProposeOrderRequest's is. Empty keeps the behaviour before
+    /// it.
+    #[prost(string, tag = "14")]
+    pub quote_currency_instrument_id: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
     /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
     /// acts as itself. Set, the sidecar admits a command on an account only
@@ -4309,6 +4406,28 @@ pub struct RecordStatisticsResult {
     #[prost(bool, tag = "5")]
     pub already_recorded: bool,
 }
+/// A custody plugin's sidecar asks the street to keep a sync status (contract
+/// 32, R2), and publishes the event only after the street answers recorded or
+/// already recorded. The instance is the envelope's verified sender, never
+/// the payload's.
+/// The params of RecordSyncStatus: meridian.v1.RecordSyncStatusRequest, less what the sidecar sets.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RecordSyncStatusParams {
+    #[prost(message, optional, tag = "1")]
+    pub status: ::core::option::Option<SyncStatusEvent>,
+    /// W4.9: the person this is sent for, as the assertion the plugin was
+    /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
+    /// acts as itself. Set, the sidecar admits a command on an account only
+    /// in a session at ACCESS_LEVEL_WRITE, when the person may write the
+    /// account it names, and stamps them on it; one to the deployment's
+    /// configuration (platform.config) only in a session at
+    /// ACCESS_LEVEL_ADMIN, and never without.
+    #[prost(message, optional, tag = "1000")]
+    pub acting_for: ::core::option::Option<super::super::v1::CallerAssertion>,
+}
+/// The result of RecordSyncStatus: meridian.v1.RecordSyncStatusReply.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct RecordSyncStatusResult {}
 /// A batch of trades, recorded whole or refused naming the item and field:
 /// 1 to 500 (contract v19).
 /// The params of RecordTrades: meridian.v1.RecordTradesRequest, less what the sidecar sets.
@@ -4351,6 +4470,28 @@ pub struct RecordTradesResult {
     #[prost(bool, tag = "5")]
     pub already_recorded: bool,
 }
+/// A connectivity plugin's sidecar asks the conductor to keep its venue
+/// catalogue, and publishes the event only after the
+/// conductor answers recorded or already recorded. The instance is the
+/// envelope's verified sender, never the payload's.
+/// The params of RecordVenueCatalogue: meridian.v1.RecordVenueCatalogueRequest, less what the sidecar sets.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RecordVenueCatalogueParams {
+    #[prost(message, optional, tag = "1")]
+    pub catalogue: ::core::option::Option<VenueCatalogueEvent>,
+    /// W4.9: the person this is sent for, as the assertion the plugin was
+    /// handed for them (the Meridian-Caller header, decoded). Unset, the plugin
+    /// acts as itself. Set, the sidecar admits a command on an account only
+    /// in a session at ACCESS_LEVEL_WRITE, when the person may write the
+    /// account it names, and stamps them on it; one to the deployment's
+    /// configuration (platform.config) only in a session at
+    /// ACCESS_LEVEL_ADMIN, and never without.
+    #[prost(message, optional, tag = "1000")]
+    pub acting_for: ::core::option::Option<super::super::v1::CallerAssertion>,
+}
+/// The result of RecordVenueCatalogue: meridian.v1.RecordVenueCatalogueReply.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct RecordVenueCatalogueResult {}
 /// Contract v28 (W9.18): ReleaseLifecycleEvent's request.
 /// The params of ReleaseLifecycleEvent: meridian.v1.ReleaseLifecycleEventRequest, less what the sidecar sets.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -4893,6 +5034,10 @@ pub struct ReportPlacementParams {
     pub routed_at_ns: i64,
     #[prost(enumeration = "TimePrecision", tag = "5")]
     pub routed_precision: i32,
+    /// On a rejection: its reason, and the venue's as reported beside
+    /// REJECTION_REASON_VENUE_REJECTED, or beside another reason where the
+    /// plugin maps the venue's code to it, under AsReported.scheme naming the
+    /// plugin's own code set.
     #[prost(enumeration = "RejectionReason", tag = "6")]
     pub rejection_reason: i32,
     #[prost(message, optional, tag = "7")]
@@ -7059,8 +7204,10 @@ pub struct Placement {
     pub person_roles: ::core::option::Option<PersonRoles>,
     #[prost(message, repeated, tag = "21")]
     pub checks: ::prost::alloc::vec::Vec<Check>,
-    /// On a rejection: its reason, and the venue's as reported only beside
-    /// REJECTION_REASON_VENUE_REJECTED.
+    /// On a rejection: its reason, and the venue's as reported beside
+    /// REJECTION_REASON_VENUE_REJECTED, or beside another reason where the
+    /// plugin maps the venue's code to it, under AsReported.scheme naming the
+    /// plugin's own code set.
     #[prost(enumeration = "RejectionReason", tag = "22")]
     pub rejection_reason: i32,
     #[prost(message, optional, tag = "23")]
@@ -8237,6 +8384,907 @@ pub struct SubjectRef {
     #[prost(enumeration = "SubjectRole", tag = "2")]
     pub role: i32,
 }
+/// The canonical instrument record.
+///
+/// Three time axes, and conflating any two of them produces a resolution bug
+/// that only appears when an identifier is reused:
+///
+///    reference time  the as-of a resolution is FOR. A query parameter, never a
+///                    field here.
+///    effective time  valid_from_ns -- when this mapping became true in the world.
+///    record time     recorded_at_ns -- when the authority knew it.
+///
+/// Identifiers get reused: a ticker freed by a delisting is later reassigned to
+/// a different instrument. A consumer resolving a historical date must key on
+/// effective time, not on when it happened to learn the mapping.
+/// A mirror of meridian.v1.InstrumentRecord.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InstrumentRecord {
+    /// The record's key for life. On the platform's master, "INS-...", minted
+    /// by it (W1). In a deployment, the deployment's own (decisions/030): "LCL-"
+    /// for a record its instrument store minted (W3.7), which says who minted it
+    /// and nothing about whether it is resolved; or the "INS-" ID of a record
+    /// applied from the platform before contract v10, which it keeps. A global
+    /// ID the platform answers later joins `identifiers` (scheme
+    /// `open_meridian`), never replacing this. Never reused (decisions/034): a
+    /// retired, decommissioned or replaced record keeps its ID, and no other
+    /// record is ever given it, so a position or an order storing it names one
+    /// instrument for as long as it survives.
+    #[prost(string, tag = "1")]
+    pub instrument_id: ::prost::alloc::string::String,
+    /// The full identifier set. An amend replaces this authoritatively.
+    #[prost(message, repeated, tag = "2")]
+    pub identifiers: ::prost::alloc::vec::Vec<Identifier>,
+    #[prost(enumeration = "AssetClass", tag = "11")]
+    pub asset_class: i32,
+    /// ISO 4217.
+    #[prost(string, tag = "4")]
+    pub currency: ::prost::alloc::string::String,
+    /// ISO 10383 market identifier code. Empty where there is no listing venue.
+    /// Deprecated from contract v18 for `listing_venue_id`, the venue master's
+    /// ID, of which the MIC is one identifier; read until the platform's and
+    /// the deployments' records carry venue IDs.
+    /// INTERIM(v35): until the platform's records carry listing_venue_id, stored MICs
+    /// are backfilled to venue IDs as changes, and the readers move.
+    #[prost(string, tag = "5")]
+    pub exchange_mic: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(enumeration = "InstrumentLifecycleState", tag = "7")]
+    pub lifecycle_state: i32,
+    /// Monotonic, assigned by the store, starting at 1. An apply carrying a
+    /// version at or below the one held is a no-op, which is what makes replica
+    /// application idempotent and overlapping pulls harmless.
+    #[prost(int64, tag = "8")]
+    pub version: i64,
+    /// Effective time. When this version's mapping became true.
+    #[prost(int64, tag = "9")]
+    pub valid_from_ns: i64,
+    /// Record time. Stamped by the store, never accepted from a caller: knowledge
+    /// cannot be back-dated.
+    #[prost(int64, tag = "10")]
+    pub recorded_at_ns: i64,
+    /// In a deployment (contract v10): where each value in force came from --
+    /// the asset class, the currency, the description and each identifier --
+    /// with the person who set or accepted it, or the plugin that reported it
+    /// (W3, requirement 1). Empty on the platform's master, whose changelog
+    /// says it (W1.7).
+    #[prost(message, repeated, tag = "12")]
+    pub sources: ::prost::alloc::vec::Vec<InstrumentValueSource>,
+    /// In a deployment (contract v10): values offered by a plugin's source
+    /// (W3.1) or the platform (W3.3), in force only when a person accepts one
+    /// (W3.10). A later offer never overwrites a value in force.
+    #[prost(message, repeated, tag = "13")]
+    pub offers: ::prost::alloc::vec::Vec<OfferedValue>,
+    /// Its type within its asset class (contract v11), in force once a person
+    /// set or accepted it, as the asset class is. Unspecified where none is.
+    #[prost(enumeration = "InstrumentType", tag = "14")]
+    pub instrument_type: i32,
+    /// A money market fund's attributes (contract v11); set only on a record
+    /// whose type is money market fund.
+    #[prost(message, optional, tag = "15")]
+    pub money_market_fund: ::core::option::Option<MoneyMarketFund>,
+    /// The venue it is listed on, the venue master's ID (contract v18): a
+    /// segment's venue where the listing is on one. Empty where it is listed
+    /// on no venue, or its venue is not yet known.
+    #[prost(string, tag = "16")]
+    pub listing_venue_id: ::prost::alloc::string::String,
+    /// A binary event contract's attributes (contract v19); set only on a
+    /// record whose type is binary event contract.
+    #[prost(message, optional, tag = "17")]
+    pub binary_event_contract: ::core::option::Option<BinaryEventContract>,
+    /// Contract v24 (W3.7; decisions/037, point 2 as amended 2026-10-14; the
+    /// one-ID model): the deployment's own local record -- the platform
+    /// unreachable, the request waiting for its staff, or, at the current
+    /// stage, no open identifier to ask by. It names its template, may be
+    /// incomplete, is a local line in the book, never priced, and an order on
+    /// it the escape hatch (W9.1, W11). False on a record named by the
+    /// platform's INS- ID, or keyed before v10.
+    #[prost(bool, tag = "18")]
+    pub provisional: bool,
+    /// Contract v24 (W3.7, W3.24): the platform's template the record is held
+    /// to, a class's base template where its type has none; empty on a record
+    /// kept before v24 and not yet migrated, and on one whose source stated no
+    /// class ("class needed").
+    #[prost(string, tag = "19")]
+    pub template_id: ::prost::alloc::string::String,
+    /// A published version, immutable; empty where template_id is.
+    #[prost(string, tag = "20")]
+    pub template_version: ::prost::alloc::string::String,
+    /// Contract v24 (W3.7): each required field of its template the record
+    /// does not hold, by its path in the template (TemplateField.path); empty
+    /// on a complete record and on every INS- record the platform minted.
+    /// Never a gate on asking the platform.
+    #[prost(string, repeated, tag = "21")]
+    pub missing_fields: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Contract v28: the series' full terms, so the record read alone is complete
+    /// (ruling 575); an adjustment is a new version of them, the INS- ID kept.
+    /// Unset unless the record's type is listed_option or future_option.
+    #[prost(message, optional, tag = "22")]
+    pub listed_option: ::core::option::Option<ListedOption>,
+    /// Contract v28: one contract month's full terms. Unset unless the record's
+    /// type is future.
+    #[prost(message, optional, tag = "23")]
+    pub future: ::core::option::Option<FutureContract>,
+    /// Contract v29: a bond's terms: a Treasury, STRIPS component, agency,
+    /// corporate, municipal or (booked, not minted) SSA bond (676). Unset unless
+    /// the record's type is bond.
+    #[prost(message, optional, tag = "24")]
+    pub bond: ::core::option::Option<Bond>,
+    /// Contract v29: an agency pool's terms (680). Unset unless the record's type
+    /// is mbs_pool.
+    #[prost(message, optional, tag = "25")]
+    pub mbs_pool: ::core::option::Option<MbsPool>,
+    /// Contract v29: an agency TBA's terms (681). Unset unless the record's type
+    /// is tba.
+    #[prost(message, optional, tag = "26")]
+    pub tba: ::core::option::Option<Tba>,
+    /// Contract v29: an agency REMIC class's terms (682, 588). Unset unless the
+    /// record's type is cmo_tranche.
+    #[prost(message, optional, tag = "27")]
+    pub cmo_tranche: ::core::option::Option<CmoTranche>,
+    /// Contract v29: a brokered CD's terms (676). Unset unless the record's type
+    /// is certificate_of_deposit.
+    #[prost(message, optional, tag = "28")]
+    pub certificate_of_deposit: ::core::option::Option<CertificateOfDeposit>,
+}
+/// Where a value in force on a deployment's record came from (W3,
+/// requirements 1 and 3).
+/// A mirror of meridian.v1.InstrumentValueSource.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InstrumentValueSource {
+    #[prost(enumeration = "InstrumentField", tag = "1")]
+    pub field: i32,
+    /// For INSTRUMENT_FIELD_IDENTIFIER: which identifier.
+    #[prost(message, optional, tag = "2")]
+    pub identifier: ::core::option::Option<Identifier>,
+    /// In words, as the value was set with.
+    #[prost(string, tag = "3")]
+    pub source: ::prost::alloc::string::String,
+    /// The person who set or accepted it: the deployment-local subject core
+    /// stamped from the command's envelope (W4.9), never typed. Empty for an
+    /// identifier a plugin reported, the platform's global ID, and a value
+    /// applied from the platform before contract v10.
+    #[prost(string, tag = "4")]
+    pub person: ::prost::alloc::string::String,
+    /// The plugin instance whose resolve joined the identifier (W3.1). Empty
+    /// otherwise.
+    #[prost(string, tag = "5")]
+    pub instance_id: ::prost::alloc::string::String,
+    /// When the store recorded it.
+    #[prost(int64, tag = "6")]
+    pub recorded_at_ns: i64,
+    /// Why a value held was changed, where given.
+    #[prost(string, tag = "7")]
+    pub note: ::prost::alloc::string::String,
+    /// The delegation the person acted through, when they set or accepted the
+    /// value through a client -- an agent on the deployment's MCP surface --
+    /// rather than at the dashboard in a browser (W3.10, W6.20, contract v12):
+    /// stamped from the command's envelope (W4.9), never typed. Empty beside a
+    /// person at the dashboard, and wherever person is.
+    #[prost(string, tag = "8")]
+    pub acting_through_delegation: ::prost::alloc::string::String,
+    /// The client's registered name, beside acting_through_delegation, as the
+    /// envelope carried it; empty whenever it is.
+    #[prost(string, tag = "9")]
+    pub client_name: ::prost::alloc::string::String,
+    /// The prepared change it was made from, where a person made it from one
+    /// (W6.27, W4.9; contract v20): empty otherwise, and before v20.
+    #[prost(string, tag = "10")]
+    pub prepared_call_id: ::prost::alloc::string::String,
+}
+/// A value offered for a deployment's record (W3.1, W3.3), shown beside its
+/// field and in force only when a person accepts it (W3.10).
+/// A mirror of meridian.v1.OfferedValue.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct OfferedValue {
+    #[prost(message, optional, tag = "1")]
+    pub value: ::core::option::Option<InstrumentValue>,
+    /// The plugin instance whose source stated it. Empty for the platform's
+    /// answer and for an offer the store derives itself (ISO 4217 for an
+    /// `iso4217` identifier).
+    #[prost(string, tag = "2")]
+    pub instance_id: ::prost::alloc::string::String,
+    #[prost(int64, tag = "3")]
+    pub offered_at_ns: i64,
+}
+/// One value for a deployment's record, set or offered, with where it came
+/// from (W3.10, W3.1, W3.3).
+/// A mirror of meridian.v1.InstrumentValue.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InstrumentValue {
+    /// Where the value came from, in words: a statement, a prospectus, "ISO
+    /// 4217", "the platform, record INS-... version 3". Required on a value a
+    /// person sets.
+    #[prost(string, tag = "5")]
+    pub source: ::prost::alloc::string::String,
+    #[prost(oneof = "instrument_value::Value", tags = "1, 2, 3, 4, 6, 7, 8, 9")]
+    pub value: ::core::option::Option<instrument_value::Value>,
+}
+/// Nested message and enum types in `InstrumentValue`.
+pub mod instrument_value {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Value {
+        /// One of the closed list; never unspecified.
+        #[prost(enumeration = "super::AssetClass", tag = "1")]
+        AssetClass(i32),
+        /// An ISO 4217 code, three capital letters; never a pseudo-currency such
+        /// as BASE.
+        #[prost(string, tag = "2")]
+        Currency(::prost::alloc::string::String),
+        #[prost(string, tag = "3")]
+        Description(::prost::alloc::string::String),
+        #[prost(message, tag = "4")]
+        Identifier(super::Identifier),
+        /// Contract v11: one under the record's asset class; never unspecified.
+        #[prost(enumeration = "super::InstrumentType", tag = "6")]
+        InstrumentType(i32),
+        /// Contract v11: on a money market fund only, each attribute stated.
+        #[prost(message, tag = "7")]
+        MoneyMarketFund(super::MoneyMarketFund),
+        /// Contract v19: on a binary event contract only, its payout stated.
+        #[prost(message, tag = "8")]
+        BinaryEventContract(super::BinaryEventContract),
+        /// Contract v30 (W3.10; ruling 433, with core #84's term offers;
+        /// approved 2026-11-09): a bond's terms as a source offers them or a
+        /// deployment admin puts them in force, its source named under
+        /// INSTRUMENT_FIELD_BOND; refused on a record whose type is not bond.
+        /// Never a bond's prices, yields or current face, which are the lake's
+        /// and the engine's.
+        #[prost(message, tag = "9")]
+        Bond(super::Bond),
+    }
+}
+/// A money market fund's attributes, from SEC rule 2a-7 as amended in 2023
+/// (the product owner, 2026-10-02, the custody audit's Q4). Its observations
+/// -- its NAV on a day, its seven-day yield, its liquid assets, a fee imposed
+/// -- are the lake's, not the record's.
+/// A mirror of meridian.v1.MoneyMarketFund.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct MoneyMarketFund {
+    #[prost(enumeration = "MoneyMarketFundCategory", tag = "1")]
+    pub category: i32,
+    #[prost(enumeration = "MoneyMarketFundInvestors", tag = "2")]
+    pub investors: i32,
+    #[prost(enumeration = "MoneyMarketFundNav", tag = "3")]
+    pub nav: i32,
+    #[prost(enumeration = "LiquidityFeeRegime", tag = "4")]
+    pub liquidity_fee: i32,
+}
+/// A binary event contract's attributes (contract v19; plans/the-lake-prices-
+/// the-book, Q38): what it pays and when trading in it closes. Which outcome
+/// it pays on stays in its description, the venue's words, until the outcome
+/// is an observation (vL1c); the outcome and its settlement are not the
+/// record's.
+/// A mirror of meridian.v1.BinaryEventContract.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BinaryEventContract {
+    /// What one contract pays if the event happens, naming its cash instrument:
+    /// 1 USD at Kalshi, 1 in the venue's USDC instrument at Polymarket. A
+    /// contract's price divided by this is its implied probability, a reader's
+    /// computation, never stored. Optional from contract v30 (W3.1, ruling
+    /// 1035): a data plugin's stated_binary_event_contract may state its
+    /// category and not its payout, unset then not stated; on the record a
+    /// payout is never unset. The wire is unchanged.
+    #[prost(message, optional, tag = "1")]
+    pub payout: ::core::option::Option<Money>,
+    /// When trading in it closes, as the venue states it; 0 when it states none.
+    #[prost(int64, tag = "2")]
+    pub closes_at_ns: i64,
+    /// Contract v26 (W1.24; spec/the-contract-gaps-v26-and-v27-close, A4,
+    /// approved 2026-10-14): a range market's bounds, fields of the binary
+    /// event contract template's v26 version, never the group's. An open tail
+    /// has one bound only; neither set where the contract is no range.
+    #[prost(message, optional, tag = "3")]
+    pub floor: ::core::option::Option<EventContractBound>,
+    #[prost(message, optional, tag = "4")]
+    pub cap: ::core::option::Option<EventContractBound>,
+    /// The unit both bounds are in: an instrument's ID where the bound is a
+    /// price, otherwise the venue's unit word (`degrees_f`, `index_points`,
+    /// `percent`); empty where neither bound is set.
+    #[prost(string, tag = "5")]
+    pub bound_unit: ::prost::alloc::string::String,
+    /// Contract 28, amended 2026-10-31 (W1.1; ruling 954): the venue's primary
+    /// category for the market, in its own words -- a Kalshi series' category,
+    /// a Polymarket or Polymarket US event's primary tag label -- 0 to 64
+    /// characters; empty where the venue states none. No platform enum.
+    #[prost(string, tag = "6")]
+    pub category: ::prost::alloc::string::String,
+}
+/// One bound of a range market (A4): Kalshi's `greater` and
+/// `greater_or_equal` are inclusive false and true.
+/// A mirror of meridian.v1.EventContractBound.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct EventContractBound {
+    #[prost(message, optional, tag = "1")]
+    pub value: ::core::option::Option<Decimal>,
+    #[prost(bool, tag = "2")]
+    pub inclusive: bool,
+}
+/// Contract v29 (InstrumentRecord.bond; 676): a bond's terms -- a Treasury, a
+/// STRIPS component, an agency debenture or discount note, a corporate, a
+/// municipal, or (booked, not minted) an SSA bond -- with FIX SecurityType (167)
+/// a field.
+/// A mirror of meridian.v1.Bond.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Bond {
+    /// One of FIX's debt values, so one template carries every bond as FIX carries
+    /// every debt type in one instrument block (676). Never unspecified on a
+    /// record.
+    #[prost(enumeration = "DebtSecurityType", tag = "1")]
+    pub security_type: i32,
+    /// The issuer's ENT- company record (W1.32); a STRIPS component's is its whole
+    /// bond's issuer. Never empty on a record.
+    #[prost(string, tag = "2")]
+    pub issuer_company_id: ::prost::alloc::string::String,
+    /// One of six values, mapped to CDM's CollateralEntityTypeEnum; municipal and
+    /// sub-sovereign held apart because MSRB's rules and tax status follow
+    /// municipal. Never unspecified on a record.
+    #[prost(enumeration = "IssuerType", tag = "3")]
+    pub issuer_type: i32,
+    /// The guarantor's ENT- company record. Empty where none guarantees it.
+    #[prost(string, tag = "4")]
+    pub guarantor_company_id: ::prost::alloc::string::String,
+    /// An ISO 3166-1 alpha-2 country code, or ISO 3166-2 for a state: US-NY. Empty
+    /// where the platform's source states none.
+    #[prost(string, tag = "5")]
+    pub governing_law: ::prost::alloc::string::String,
+    /// States where the bond was issued (FIX CountryOfIssue, 470): an ISO 3166-1
+    /// alpha-2 code. Empty until the platform's source states it.
+    #[prost(string, tag = "6")]
+    pub country_of_issue: ::prost::alloc::string::String,
+    /// An ISO 3166-2 subdivision code without its country: NY. Empty on a bond
+    /// issued under no state.
+    #[prost(string, tag = "7")]
+    pub state_or_province_of_issue: ::prost::alloc::string::String,
+    /// A plain date; a trade before it is when-issued (the reporting intent's
+    /// derived row). Never empty on a record.
+    #[prost(string, tag = "8")]
+    pub issue_date: ::prost::alloc::string::String,
+    /// States the date interest accrues from (FIX DatedDate, 873): a plain date.
+    /// Empty until the source states it; a zero coupon's is its issue date.
+    #[prost(string, tag = "9")]
+    pub dated_date: ::prost::alloc::string::String,
+    /// A plain date; a short or long first period follows from it and the dated
+    /// date. Empty on a zero coupon.
+    #[prost(string, tag = "10")]
+    pub first_coupon_date: ::prost::alloc::string::String,
+    /// States when principal is repaid (FIX MaturityDate, 541): a plain date,
+    /// unadjusted. Never empty on a record.
+    #[prost(string, tag = "11")]
+    pub maturity_date: ::prost::alloc::string::String,
+    /// The annual rate; on a floater the current period's rate is the engine's,
+    /// never stored here. 0 on a zero coupon; on a when-issued Treasury empty
+    /// until the auction, the record incomplete listing it, filled as a dated term
+    /// version (decisions/034).
+    #[prost(message, optional, tag = "12")]
+    pub coupon_rate: ::core::option::Option<Decimal>,
+    /// States how the coupon is set (FIX CouponType, 1946): fixed, floating, zero
+    /// or step. Never unspecified on a record.
+    #[prost(enumeration = "CouponType", tag = "13")]
+    pub coupon_type: i32,
+    /// Payments a year: 2 semi-annual, 12 monthly. 0 on a zero coupon.
+    #[prost(uint32, tag = "14")]
+    pub coupon_frequency: u32,
+    /// One of FIX 1950's values, its variant exact: a corporate's 30/360 bond
+    /// basis, a Treasury's actual/actual ICMA. Never unspecified on a record;
+    /// DAY_COUNT_ACT_ACT and DAY_COUNT_THIRTY_360, which name no variant, are
+    /// refused here.
+    #[prost(enumeration = "DayCount", tag = "15")]
+    pub day_count: i32,
+    /// Following unless the terms say otherwise; accrual stays unadjusted.
+    /// Unspecified until stated.
+    #[prost(enumeration = "BusinessDayConvention", tag = "16")]
+    pub business_day_convention: i32,
+    /// A CAL- calendar: the SIFMA US government securities calendar for a Treasury
+    /// or an agency. Empty until stated.
+    #[prost(string, tag = "17")]
+    pub payment_calendar_id: ::prost::alloc::string::String,
+    /// True where a coupon date on a month's last day stays on each month's last
+    /// day. False: dates keep their day of month.
+    #[prost(bool, tag = "18")]
+    pub end_of_month: bool,
+    /// The rule, its days in record_date_days. Unspecified until stated.
+    #[prost(enumeration = "RecordDateRule", tag = "19")]
+    pub record_date_rule: i32,
+    /// Days before the payment date, as the rule counts them. 0 where the rule
+    /// needs no days.
+    #[prost(uint32, tag = "20")]
+    pub record_date_days: u32,
+    /// Face, in the record's currency. Unset until stated.
+    #[prost(message, optional, tag = "21")]
+    pub minimum_denomination: ::core::option::Option<Decimal>,
+    /// Face, in the record's currency. Unset until stated.
+    #[prost(message, optional, tag = "22")]
+    pub denomination_increment: ::core::option::Option<Decimal>,
+    /// Face, in the record's currency, at issue. Unset where not stated.
+    #[prost(message, optional, tag = "23")]
+    pub original_issue_amount: ::core::option::Option<Decimal>,
+    /// Secured, senior or subordinated. Unspecified where not stated.
+    #[prost(enumeration = "Seniority", tag = "24")]
+    pub seniority: i32,
+    /// True where sold under SEC Rule 144A. False: not a Rule 144A issue, or not
+    /// stated.
+    #[prost(bool, tag = "25")]
+    pub rule_144a: bool,
+    /// True where sold under SEC Regulation S. False: not a Regulation S issue, or
+    /// not stated.
+    #[prost(bool, tag = "26")]
+    pub reg_s: bool,
+    /// Its index, spread, multiplier, cap, floor, reset and lookback. Unset unless
+    /// the coupon type is floating; refused set otherwise.
+    #[prost(message, optional, tag = "27")]
+    pub floating: ::core::option::Option<FloatingRateTerms>,
+    /// A referential index record: CPI-U for TIPS (31 CFR 356, Appendix B). Empty
+    /// unless the security type is TIPS.
+    #[prost(string, tag = "28")]
+    pub inflation_index_instrument_id: ::prost::alloc::string::String,
+    /// The reference CPI the index ratio is taken against. Unset unless the
+    /// security type is TIPS.
+    #[prost(message, optional, tag = "29")]
+    pub base_index_level: ::core::option::Option<Decimal>,
+    /// States a step-up's rates by date: each row a rate from its date. None
+    /// unless the coupon type is step.
+    #[prost(message, repeated, tag = "30")]
+    pub coupon_steps: ::prost::alloc::vec::Vec<CouponStep>,
+    /// Each row a window: kind, dates, price or make-whole spread, notice and
+    /// style; yield to worst reads every row. None on a bond the issuer may not
+    /// call; a callable bond minted without them is incomplete, listing them (the
+    /// plan's risk 3).
+    #[prost(message, repeated, tag = "31")]
+    pub calls: ::prost::alloc::vec::Vec<RedemptionWindow>,
+    /// States the holder's put schedule (679): each row a window, as calls. None
+    /// on a bond with no put.
+    #[prost(message, repeated, tag = "32")]
+    pub puts: ::prost::alloc::vec::Vec<RedemptionWindow>,
+    /// Each row a date, the face redeemed and its price. None on a bond with no
+    /// mandatory sinking fund.
+    #[prost(message, repeated, tag = "33")]
+    pub sinking_funds: ::prost::alloc::vec::Vec<SinkingFundPayment>,
+    /// Its tax status, bank qualification, obligor, insurer and refunding. Unset
+    /// on a bond that is no municipal.
+    #[prost(message, optional, tag = "34")]
+    pub municipal: ::core::option::Option<MunicipalTerms>,
+    /// The whole bond's INS- record, a term on the record and never inferred.
+    /// Empty unless the security type is TINT or TPRN.
+    #[prost(string, tag = "35")]
+    pub stripped_from_instrument_id: ::prost::alloc::string::String,
+}
+/// Contract v29: a floater's terms -- its index, spread, multiplier, cap, floor,
+/// reset and lookback (ARRC's in-arrears convention) -- on a bond or a tranche.
+/// A mirror of meridian.v1.FloatingRateTerms.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FloatingRateTerms {
+    /// A referential record: SOFR, the 13-week bill's high rate (a Treasury FRN),
+    /// EFFR. Never empty when the terms are set.
+    #[prost(string, tag = "1")]
+    pub index_instrument_id: ::prost::alloc::string::String,
+    /// Signed, added to the index times the multiplier. 0 is a value.
+    #[prost(message, optional, tag = "2")]
+    pub spread_bps: ::core::option::Option<Decimal>,
+    /// Signed: negative on an inverse floater. Unset: 1.
+    #[prost(message, optional, tag = "3")]
+    pub multiplier: ::core::option::Option<Decimal>,
+    /// States the most the rate may be: the cap. Unset: no cap.
+    #[prost(message, optional, tag = "4")]
+    pub cap_rate: ::core::option::Option<Decimal>,
+    /// States the least the rate may be: the floor. Unset: no floor; 0 is a value
+    /// (a Treasury FRN's floor).
+    #[prost(message, optional, tag = "5")]
+    pub floor_rate: ::core::option::Option<Decimal>,
+    /// Resets a year: 52 for a Treasury FRN's weekly reset, 4 quarterly. 0 until
+    /// stated.
+    #[prost(uint32, tag = "6")]
+    pub reset_frequency: u32,
+    /// Business days before each accrual day. 0: no lookback.
+    #[prost(uint32, tag = "7")]
+    pub lookback_days: u32,
+    /// True for a SOFR in-arrears floater. False: set in advance.
+    #[prost(bool, tag = "8")]
+    pub in_arrears: bool,
+}
+/// Contract v29: one row of a step-up bond's schedule (574's repeated group).
+/// A mirror of meridian.v1.CouponStep.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CouponStep {
+    /// States when a step's rate starts: a plain date. Never empty.
+    #[prost(string, tag = "1")]
+    pub from_date: ::prost::alloc::string::String,
+    /// The annual rate from from_date. Never unset.
+    #[prost(message, optional, tag = "2")]
+    pub coupon_rate: ::core::option::Option<Decimal>,
+}
+/// Contract v29 (679, 747): one row of a call or put schedule, as US
+/// prospectuses state optional redemption: its kind, dates, price or the
+/// make-whole's spread and benchmark, notice and style. One message for calls
+/// and puts.
+/// A mirror of meridian.v1.RedemptionWindow.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RedemptionWindow {
+    /// Make-whole, par, premium or sinking fund; a put's is par or premium. Never
+    /// unspecified.
+    #[prost(enumeration = "RedemptionKind", tag = "1")]
+    pub kind: i32,
+    /// A plain date, inclusive: the par call date opens the par window. Never
+    /// empty.
+    #[prost(string, tag = "2")]
+    pub from_date: ::prost::alloc::string::String,
+    /// States when the window closes: a plain date, inclusive. Empty: to maturity.
+    #[prost(string, tag = "3")]
+    pub to_date: ::prost::alloc::string::String,
+    /// Per 100 of face, before accrued. Unset on a make-whole window.
+    #[prost(message, optional, tag = "4")]
+    pub price: ::core::option::Option<Decimal>,
+    /// Added to the benchmark to discount remaining payments, semi-annually on
+    /// 30/360, to the par call date (R2). Unset unless the kind is make-whole.
+    #[prost(message, optional, tag = "5")]
+    pub make_whole_spread_bps: ::core::option::Option<Decimal>,
+    /// A rate_curve record: the H.15 Treasury constant maturities, interpolated to
+    /// the par call date. Empty unless the kind is make-whole.
+    #[prost(string, tag = "6")]
+    pub make_whole_benchmark_instrument_id: ::prost::alloc::string::String,
+    /// Calendar days before the redemption date. 0 where not stated.
+    #[prost(uint32, tag = "7")]
+    pub notice_days_min: u32,
+    /// Calendar days before the redemption date. 0 where not stated.
+    #[prost(uint32, tag = "8")]
+    pub notice_days_max: u32,
+    /// One date, each coupon date, or any business day. Never unspecified.
+    #[prost(enumeration = "RedemptionStyle", tag = "9")]
+    pub style: i32,
+}
+/// Contract v29 (679): one mandatory sinking-fund redemption.
+/// A mirror of meridian.v1.SinkingFundPayment.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SinkingFundPayment {
+    /// States a mandatory redemption's date: a plain date. Never empty.
+    #[prost(string, tag = "1")]
+    pub date: ::prost::alloc::string::String,
+    /// Face, in the record's currency. Never unset.
+    #[prost(message, optional, tag = "2")]
+    pub face_amount: ::core::option::Option<Decimal>,
+    /// States the sinking-fund price: per 100 of face. Unset: par.
+    #[prost(message, optional, tag = "3")]
+    pub price: ::core::option::Option<Decimal>,
+}
+/// Contract v29: a municipal bond's terms, an optional group on bond (676).
+/// A mirror of meridian.v1.MunicipalTerms.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MunicipalTerms {
+    /// States the federal tax status: exempt or taxable. Unspecified until stated.
+    #[prost(enumeration = "FederalTaxStatus", tag = "1")]
+    pub federal_tax_status: i32,
+    /// True where interest is a preference item for the AMT. False: not subject to
+    /// the alternative minimum tax, or not stated.
+    #[prost(bool, tag = "2")]
+    pub subject_to_amt: bool,
+    /// True where exempt in state_or_province_of_issue. False: not stated.
+    #[prost(bool, tag = "3")]
+    pub state_tax_exempt: bool,
+    /// True where designated under IRC 265(b)(3). False: not bank qualified, or
+    /// not stated.
+    #[prost(bool, tag = "4")]
+    pub bank_qualified: bool,
+    /// Names the conduit obligor: the obligor's ENT- record. Empty unless a
+    /// conduit issue.
+    #[prost(string, tag = "5")]
+    pub obligor_company_id: ::prost::alloc::string::String,
+    /// Names the bond insurer: the insurer's ENT- record. Empty unless insured.
+    #[prost(string, tag = "6")]
+    pub insurer_company_id: ::prost::alloc::string::String,
+    /// Set by a dated term version on the event (decisions/034), refunded_to_date
+    /// with it. Unspecified: none.
+    #[prost(enumeration = "RefundingStatus", tag = "7")]
+    pub refunding_status: i32,
+    /// States the date a pre-refunded bond is redeemed on: a plain date. Empty
+    /// unless pre-refunded.
+    #[prost(string, tag = "8")]
+    pub refunded_to_date: ::prost::alloc::string::String,
+}
+/// Contract v28 (InstrumentRecord.listed_option): carries a listed option's
+/// terms.
+/// A mirror of meridian.v1.ListedOption.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListedOption {
+    /// The underlying's INS- record: an equity, a fund, an index, or for a
+    /// future_option a future record (FIX UnderlyingSecurityID, 309). Never
+    /// empty.
+    #[prost(string, tag = "1")]
+    pub underlying_instrument_id: ::prost::alloc::string::String,
+    /// The right the holder has. Unspecified is refused.
+    #[prost(enumeration = "PutOrCall", tag = "2")]
+    pub put_or_call: i32,
+    /// The price per unit of the underlying at which the option is exercised, as
+    /// listed; an adjusted strike is a new version. Never unset.
+    #[prost(message, optional, tag = "3")]
+    pub strike_price: ::core::option::Option<Money>,
+    /// A plain date, YYYY-MM-DD, the expiration the series is listed for. Never
+    /// empty.
+    #[prost(string, tag = "4")]
+    pub expiration_date: ::prost::alloc::string::String,
+    /// A plain date, YYYY-MM-DD. Empty until the platform's source states it: the
+    /// record is then incomplete, listing it.
+    #[prost(string, tag = "5")]
+    pub last_trade_date: ::prost::alloc::string::String,
+    /// The style the series is listed with; the calculation package binds its
+    /// model by it (ruling 576). Unspecified is refused.
+    #[prost(enumeration = "ExerciseStyle", tag = "6")]
+    pub exercise_style: i32,
+    /// Physical or cash, as listed. Unspecified is refused.
+    #[prost(enumeration = "SettlementMethod", tag = "7")]
+    pub settlement_method: i32,
+    /// When the settlement value is fixed, which is where time to expiry counts
+    /// to (minutes over 525,600). Unspecified: the record is incomplete on a
+    /// cash-settled option, listing it.
+    #[prost(enumeration = "SettlementTime", tag = "8")]
+    pub settlement_time: i32,
+    /// What one contract's premium is multiplied by: 100 on a standard equity
+    /// option; an adjustment may change it apart from the deliverable. Never
+    /// unset.
+    #[prost(message, optional, tag = "9")]
+    pub contract_multiplier: ::core::option::Option<Decimal>,
+    /// Each instrument and its quantity, cash among them as its cash instrument's
+    /// quantity: 100 shares on a standard option, 150 after a 3-for-2 split,
+    /// shares and cash after a merger. None until the platform's source states
+    /// it: the record is then incomplete, listing it; a cash-settled option's
+    /// states its cash.
+    #[prost(message, repeated, tag = "10")]
+    pub deliverable: ::prost::alloc::vec::Vec<DeliverableComponent>,
+    /// The OCC root (SPX, SPXW, AAPL, AAPL1 once adjusted); on a future option,
+    /// the exchange's option product code. Never empty.
+    #[prost(string, tag = "11")]
+    pub option_root: ::prost::alloc::string::String,
+    /// YYYYMM. Empty on a listed_option, and on a future option whose exchange
+    /// lists no serial month.
+    #[prost(string, tag = "12")]
+    pub contract_month: ::prost::alloc::string::String,
+}
+/// Contract v28 (ListedOption.deliverable): states what one contract delivers
+/// on exercise (ruling 559).
+/// A mirror of meridian.v1.DeliverableComponent.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeliverableComponent {
+    /// An INS- record: the underlying, another company's shares after a merger,
+    /// or a currency's cash instrument for cash. Never empty: a component naming
+    /// no instrument is refused.
+    #[prost(string, tag = "1")]
+    pub instrument_id: ::prost::alloc::string::String,
+    /// 100 shares; 150 after a 3-for-2 split; for cash, the amount in the cash
+    /// instrument's major unit. Never unset.
+    #[prost(message, optional, tag = "2")]
+    pub quantity: ::core::option::Option<Decimal>,
+}
+/// Contract v28 (InstrumentRecord.future): carries a listed future's terms.
+/// A mirror of meridian.v1.FutureContract.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FutureContract {
+    /// An index, an equity, a rate or a commodity's referential INS- record.
+    /// Never empty.
+    #[prost(string, tag = "1")]
+    pub underlying_instrument_id: ::prost::alloc::string::String,
+    /// The exchange's code for the product every month of it shares (ES, CL).
+    /// Never empty.
+    #[prost(string, tag = "2")]
+    pub product_code: ::prost::alloc::string::String,
+    /// YYYYMM. Never empty.
+    #[prost(string, tag = "3")]
+    pub contract_month: ::prost::alloc::string::String,
+    /// A plain date, YYYY-MM-DD. Empty until the source states it: the record is
+    /// then incomplete.
+    #[prost(string, tag = "4")]
+    pub last_trade_date: ::prost::alloc::string::String,
+    /// A plain date, YYYY-MM-DD: after it the platform marks the record expired
+    /// (ruling 579). Empty until the source states it: the record is then
+    /// incomplete.
+    #[prost(string, tag = "5")]
+    pub final_settlement_date: ::prost::alloc::string::String,
+    /// Physical or cash, as listed. Unspecified is refused.
+    #[prost(enumeration = "SettlementMethod", tag = "6")]
+    pub settlement_method: i32,
+    /// What a one-point move in the price is worth per contract: 50 USD on ES.
+    /// Never unset.
+    #[prost(message, optional, tag = "7")]
+    pub contract_multiplier: ::core::option::Option<Decimal>,
+    /// A plain date, YYYY-MM-DD; the oms warns before it (W11.4), since v28 books
+    /// no delivery. Empty on a cash-settled future; on a physically delivered one
+    /// the record is incomplete until it is stated.
+    #[prost(string, tag = "8")]
+    pub first_notice_date: ::prost::alloc::string::String,
+}
+/// Contract v29 (InstrumentRecord.mbs_pool; 680): an agency pass-through pool's
+/// terms. Its factor is the lake's Factor row (W10.4), never a term; lots stay
+/// in original face.
+/// A mirror of meridian.v1.MbsPool.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MbsPool {
+    /// Fannie Mae, Freddie Mac or Ginnie Mae. Never unspecified.
+    #[prost(enumeration = "MortgageAgency", tag = "1")]
+    pub agency: i32,
+    /// As the agency's disclosure names its prefix or program: UMBS 30-year,
+    /// Ginnie Mae II. Never empty.
+    #[prost(string, tag = "2")]
+    pub program: ::prost::alloc::string::String,
+    /// The agency's pool number, also the record's agency_pool identifier. Never
+    /// empty.
+    #[prost(string, tag = "3")]
+    pub pool_number: ::prost::alloc::string::String,
+    /// States the coupon passed to holders: the annual pass-through rate. Never
+    /// unset.
+    #[prost(message, optional, tag = "4")]
+    pub pass_through_rate: ::core::option::Option<Decimal>,
+    /// States the pool's issue date: a plain date. Never empty.
+    #[prost(string, tag = "5")]
+    pub issue_date: ::prost::alloc::string::String,
+    /// States the pool's final payment date: a plain date. Never empty.
+    #[prost(string, tag = "6")]
+    pub maturity_date: ::prost::alloc::string::String,
+    /// Face at issue; current face is original face times the latest Factor row
+    /// (680). Unset until stated.
+    #[prost(message, optional, tag = "7")]
+    pub original_face: ::core::option::Option<Decimal>,
+    /// States the loans' original term: months: 360, 180. 0 until stated.
+    #[prost(uint32, tag = "8")]
+    pub original_term_months: u32,
+    /// 30/360 bond basis for agency pools. Unspecified until stated.
+    #[prost(enumeration = "DayCount", tag = "9")]
+    pub day_count: i32,
+    /// Days from the accrual period's start to payment: 55 for UMBS, 45 for Ginnie
+    /// Mae I, 50 for Ginnie Mae II. 0 until stated.
+    #[prost(uint32, tag = "10")]
+    pub payment_delay_days: u32,
+    /// 25 for UMBS, 15 for Ginnie Mae I, 20 for Ginnie Mae II, rolled on the
+    /// payment calendar. 0 until stated.
+    #[prost(uint32, tag = "11")]
+    pub payment_day: u32,
+    /// The last day of the month before the payment month for agency pools.
+    /// Unspecified until stated.
+    #[prost(enumeration = "RecordDateRule", tag = "12")]
+    pub record_date_rule: i32,
+    /// Names the payment calendar: a CAL- calendar. Empty until stated.
+    #[prost(string, tag = "13")]
+    pub payment_calendar_id: ::prost::alloc::string::String,
+}
+/// Contract v29 (InstrumentRecord.tba; 681): an agency TBA by agency or program,
+/// coupon, term and settlement month, held as a forward in original face until a
+/// tba allocation record names the pools delivered.
+/// A mirror of meridian.v1.Tba.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Tba {
+    /// Fannie Mae or Freddie Mac for a UMBS TBA (either delivers), Ginnie Mae for
+    /// its own. Never unspecified.
+    #[prost(enumeration = "MortgageAgency", tag = "1")]
+    pub agency: i32,
+    /// UMBS 30-year, UMBS 15-year, Ginnie Mae II 30-year. Never empty.
+    #[prost(string, tag = "2")]
+    pub program: ::prost::alloc::string::String,
+    /// The pass-through rate the delivered pools carry. Never unset.
+    #[prost(message, optional, tag = "3")]
+    pub pass_through_rate: ::core::option::Option<Decimal>,
+    /// States the term: 360 or 180. Never 0.
+    #[prost(uint32, tag = "4")]
+    pub original_term_months: u32,
+    /// YYYYMM; the settlement date is SIFMA's class date in it. Never empty.
+    #[prost(string, tag = "5")]
+    pub settlement_month: ::prost::alloc::string::String,
+    /// Which of SIFMA's monthly class dates it settles on. Unspecified until
+    /// stated.
+    #[prost(enumeration = "SifmaSettlementClass", tag = "6")]
+    pub sifma_class: i32,
+    /// A plain date from SIFMA's calendar; pools are notified 48 hours before.
+    /// Empty until SIFMA publishes the month's date.
+    #[prost(string, tag = "7")]
+    pub settlement_date: ::prost::alloc::string::String,
+}
+/// Contract v29 (InstrumentRecord.cmo_tranche; 682, 588): an agency REMIC
+/// class's terms, book-first: held, valued and paid down from the agency's
+/// published factors. No waterfall model is held.
+/// A mirror of meridian.v1.CmoTranche.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CmoTranche {
+    /// Fannie Mae, Freddie Mac or Ginnie Mae (agency REMICs only, 588). Never
+    /// unspecified.
+    #[prost(enumeration = "MortgageAgency", tag = "1")]
+    pub agency: i32,
+    /// The series as the agency's prospectus supplement names it: 2024-12. Never
+    /// empty.
+    #[prost(string, tag = "2")]
+    pub deal: ::prost::alloc::string::String,
+    /// As the prospectus supplement names it: PA, Z, IO. Never empty.
+    #[prost(string, tag = "3")]
+    pub class_name: ::prost::alloc::string::String,
+    /// Each as the supplement's principal-type column lists it. None until stated.
+    #[prost(enumeration = "PrincipalType", repeated, tag = "4")]
+    pub principal_types: ::prost::alloc::vec::Vec<i32>,
+    /// Each as the supplement's interest-type column lists it; a Z's accretion and
+    /// an IO's notional fall are accretion records (W9.16). None until stated.
+    #[prost(enumeration = "InterestType", repeated, tag = "5")]
+    pub interest_types: ::prost::alloc::vec::Vec<i32>,
+    /// Face at issue, or an IO's original notional. Unset until stated.
+    #[prost(message, optional, tag = "6")]
+    pub original_face: ::core::option::Option<Decimal>,
+    /// States a fixed class's coupon: the annual rate. 0 on a PO; unset on a
+    /// floater, whose rate floating sets.
+    #[prost(message, optional, tag = "7")]
+    pub coupon_rate: ::core::option::Option<Decimal>,
+    /// Carries a floater's index, multiplier, cap and floor: as on a bond. Unset
+    /// unless a floater or an inverse floater.
+    #[prost(message, optional, tag = "8")]
+    pub floating: ::core::option::Option<FloatingRateTerms>,
+    /// States the deal's closing date: a plain date. Never empty.
+    #[prost(string, tag = "9")]
+    pub issue_date: ::prost::alloc::string::String,
+    /// States the class's final distribution date: a plain date. Empty until
+    /// stated.
+    #[prost(string, tag = "10")]
+    pub maturity_date: ::prost::alloc::string::String,
+    /// States the accrual basis: as the supplement states it. Unspecified until
+    /// stated.
+    #[prost(enumeration = "DayCount", tag = "11")]
+    pub day_count: i32,
+    /// Days from the accrual period's start to payment. 0: no delay (a floater
+    /// often has none).
+    #[prost(uint32, tag = "12")]
+    pub payment_delay_days: u32,
+    /// Rolled on the payment calendar. 0 until stated.
+    #[prost(uint32, tag = "13")]
+    pub payment_day: u32,
+    /// States the class's record date rule: as the supplement states it.
+    /// Unspecified until stated.
+    #[prost(enumeration = "RecordDateRule", tag = "14")]
+    pub record_date_rule: i32,
+    /// States the record date's offset: days before the payment date. 0 where the
+    /// rule needs none.
+    #[prost(uint32, tag = "15")]
+    pub record_date_days: u32,
+}
+/// Contract v29 (InstrumentRecord.certificate_of_deposit; 676): a brokered
+/// certificate of deposit's terms.
+/// A mirror of meridian.v1.CertificateOfDeposit.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CertificateOfDeposit {
+    /// Its ENT- record, its FDIC certificate number an identifier there. Never
+    /// empty.
+    #[prost(string, tag = "1")]
+    pub issuer_company_id: ::prost::alloc::string::String,
+    /// States the issue date: a plain date. Never empty.
+    #[prost(string, tag = "2")]
+    pub issue_date: ::prost::alloc::string::String,
+    /// States the maturity: a plain date. Never empty.
+    #[prost(string, tag = "3")]
+    pub maturity_date: ::prost::alloc::string::String,
+    /// States the rate: the annual rate. 0 on a zero-coupon CD.
+    #[prost(message, optional, tag = "4")]
+    pub coupon_rate: ::core::option::Option<Decimal>,
+    /// Payments a year. 0 on a CD paying at maturity.
+    #[prost(uint32, tag = "5")]
+    pub coupon_frequency: u32,
+    /// As the disclosure states it, often actual/365 fixed. Unspecified until
+    /// stated.
+    #[prost(enumeration = "DayCount", tag = "6")]
+    pub day_count: i32,
+    /// States how a payment date moves: following unless stated. Unspecified until
+    /// stated.
+    #[prost(enumeration = "BusinessDayConvention", tag = "7")]
+    pub business_day_convention: i32,
+    /// Names the payment calendar: a CAL- calendar. Empty until stated.
+    #[prost(string, tag = "8")]
+    pub payment_calendar_id: ::prost::alloc::string::String,
+    /// Face, in the record's currency. Unset until stated.
+    #[prost(message, optional, tag = "9")]
+    pub minimum_denomination: ::core::option::Option<Decimal>,
+    /// True where the disclosure states FDIC insurance, to the FDIC's limit per
+    /// depositor and bank. False: not stated as insured.
+    #[prost(bool, tag = "10")]
+    pub deposit_insured: bool,
+    /// States the bank's call schedule: each row a window. None on a non-callable
+    /// CD.
+    #[prost(message, repeated, tag = "11")]
+    pub calls: ::prost::alloc::vec::Vec<RedemptionWindow>,
+    /// True where an estate may redeem at par on the holder's death. False: none,
+    /// or not stated.
+    #[prost(bool, tag = "12")]
+    pub survivor_option: bool,
+}
 /// The only thing holdings are recorded against. A plugin creates one only by
 /// linking an external account to a new one, acting for a deployment admin in
 /// a session opened by Manage (W6.4).
@@ -9065,6 +10113,15 @@ pub struct UnresolvedHolding {
     /// The raw record the row was converted from (contract v11).
     #[prost(message, optional, tag = "12")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+}
+/// A subject a dataset holds, and the data types held for it.
+/// A mirror of meridian.v1.DatasetSubject.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DatasetSubject {
+    #[prost(message, optional, tag = "1")]
+    pub subject: ::core::option::Option<SubjectRef>,
+    #[prost(string, repeated, tag = "2")]
+    pub data_types: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// A dataset's licence: its catalogue's default terms (unset dataset and
 /// author), or the deployment's licence a deployment admin set, which is what
@@ -10095,6 +11152,10 @@ pub struct ReportPlacementRequest {
     pub routed_at_ns: i64,
     #[prost(enumeration = "TimePrecision", tag = "5")]
     pub routed_precision: i32,
+    /// On a rejection: its reason, and the venue's as reported beside
+    /// REJECTION_REASON_VENUE_REJECTED, or beside another reason where the
+    /// plugin maps the venue's code to it, under AsReported.scheme naming the
+    /// plugin's own code set.
     #[prost(enumeration = "RejectionReason", tag = "6")]
     pub rejection_reason: i32,
     #[prost(message, optional, tag = "7")]
@@ -10446,6 +11507,11 @@ pub struct Rate {
     pub transaction_count: ::core::option::Option<u64>,
     #[prost(message, repeated, tag = "10")]
     pub percentiles: ::prost::alloc::vec::Vec<RatePercentile>,
+    /// Who published the rate, as the source states it; empty
+    /// means the dataset's vendor published it, and is not refused. Not the
+    /// rate's administrator, and not in the row key.
+    #[prost(string, tag = "11")]
+    pub published_by: ::prost::alloc::string::String,
 }
 /// One percentile of a rate's distribution, as the source states it.
 /// A mirror of meridian.v1.RatePercentile.
@@ -10505,907 +11571,6 @@ pub struct InstrumentReplacedEvent {
     /// after it. Zero only on a replacement recorded before v24.
     #[prost(int64, tag = "5")]
     pub sequence: i64,
-}
-/// The canonical instrument record.
-///
-/// Three time axes, and conflating any two of them produces a resolution bug
-/// that only appears when an identifier is reused:
-///
-///    reference time  the as-of a resolution is FOR. A query parameter, never a
-///                    field here.
-///    effective time  valid_from_ns -- when this mapping became true in the world.
-///    record time     recorded_at_ns -- when the authority knew it.
-///
-/// Identifiers get reused: a ticker freed by a delisting is later reassigned to
-/// a different instrument. A consumer resolving a historical date must key on
-/// effective time, not on when it happened to learn the mapping.
-/// A mirror of meridian.v1.InstrumentRecord.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct InstrumentRecord {
-    /// The record's key for life. On the platform's master, "INS-...", minted
-    /// by it (W1). In a deployment, the deployment's own (decisions/030): "LCL-"
-    /// for a record its instrument store minted (W3.7), which says who minted it
-    /// and nothing about whether it is resolved; or the "INS-" ID of a record
-    /// applied from the platform before contract v10, which it keeps. A global
-    /// ID the platform answers later joins `identifiers` (scheme
-    /// `open_meridian`), never replacing this. Never reused (decisions/034): a
-    /// retired, decommissioned or replaced record keeps its ID, and no other
-    /// record is ever given it, so a position or an order storing it names one
-    /// instrument for as long as it survives.
-    #[prost(string, tag = "1")]
-    pub instrument_id: ::prost::alloc::string::String,
-    /// The full identifier set. An amend replaces this authoritatively.
-    #[prost(message, repeated, tag = "2")]
-    pub identifiers: ::prost::alloc::vec::Vec<Identifier>,
-    #[prost(enumeration = "AssetClass", tag = "11")]
-    pub asset_class: i32,
-    /// ISO 4217.
-    #[prost(string, tag = "4")]
-    pub currency: ::prost::alloc::string::String,
-    /// ISO 10383 market identifier code. Empty where there is no listing venue.
-    /// Deprecated from contract v18 for `listing_venue_id`, the venue master's
-    /// ID, of which the MIC is one identifier; read until the platform's and
-    /// the deployments' records carry venue IDs.
-    /// INTERIM(v35): until the platform's records carry listing_venue_id, stored MICs
-    /// are backfilled to venue IDs as changes, and the readers move.
-    #[prost(string, tag = "5")]
-    pub exchange_mic: ::prost::alloc::string::String,
-    #[prost(string, tag = "6")]
-    pub description: ::prost::alloc::string::String,
-    #[prost(enumeration = "InstrumentLifecycleState", tag = "7")]
-    pub lifecycle_state: i32,
-    /// Monotonic, assigned by the store, starting at 1. An apply carrying a
-    /// version at or below the one held is a no-op, which is what makes replica
-    /// application idempotent and overlapping pulls harmless.
-    #[prost(int64, tag = "8")]
-    pub version: i64,
-    /// Effective time. When this version's mapping became true.
-    #[prost(int64, tag = "9")]
-    pub valid_from_ns: i64,
-    /// Record time. Stamped by the store, never accepted from a caller: knowledge
-    /// cannot be back-dated.
-    #[prost(int64, tag = "10")]
-    pub recorded_at_ns: i64,
-    /// In a deployment (contract v10): where each value in force came from --
-    /// the asset class, the currency, the description and each identifier --
-    /// with the person who set or accepted it, or the plugin that reported it
-    /// (W3, requirement 1). Empty on the platform's master, whose changelog
-    /// says it (W1.7).
-    #[prost(message, repeated, tag = "12")]
-    pub sources: ::prost::alloc::vec::Vec<InstrumentValueSource>,
-    /// In a deployment (contract v10): values offered by a plugin's source
-    /// (W3.1) or the platform (W3.3), in force only when a person accepts one
-    /// (W3.10). A later offer never overwrites a value in force.
-    #[prost(message, repeated, tag = "13")]
-    pub offers: ::prost::alloc::vec::Vec<OfferedValue>,
-    /// Its type within its asset class (contract v11), in force once a person
-    /// set or accepted it, as the asset class is. Unspecified where none is.
-    #[prost(enumeration = "InstrumentType", tag = "14")]
-    pub instrument_type: i32,
-    /// A money market fund's attributes (contract v11); set only on a record
-    /// whose type is money market fund.
-    #[prost(message, optional, tag = "15")]
-    pub money_market_fund: ::core::option::Option<MoneyMarketFund>,
-    /// The venue it is listed on, the venue master's ID (contract v18): a
-    /// segment's venue where the listing is on one. Empty where it is listed
-    /// on no venue, or its venue is not yet known.
-    #[prost(string, tag = "16")]
-    pub listing_venue_id: ::prost::alloc::string::String,
-    /// A binary event contract's attributes (contract v19); set only on a
-    /// record whose type is binary event contract.
-    #[prost(message, optional, tag = "17")]
-    pub binary_event_contract: ::core::option::Option<BinaryEventContract>,
-    /// Contract v24 (W3.7; decisions/037, point 2 as amended 2026-10-14; the
-    /// one-ID model): the deployment's own local record -- the platform
-    /// unreachable, the request waiting for its staff, or, at the current
-    /// stage, no open identifier to ask by. It names its template, may be
-    /// incomplete, is a local line in the book, never priced, and an order on
-    /// it the escape hatch (W9.1, W11). False on a record named by the
-    /// platform's INS- ID, or keyed before v10.
-    #[prost(bool, tag = "18")]
-    pub provisional: bool,
-    /// Contract v24 (W3.7, W3.24): the platform's template the record is held
-    /// to, a class's base template where its type has none; empty on a record
-    /// kept before v24 and not yet migrated, and on one whose source stated no
-    /// class ("class needed").
-    #[prost(string, tag = "19")]
-    pub template_id: ::prost::alloc::string::String,
-    /// A published version, immutable; empty where template_id is.
-    #[prost(string, tag = "20")]
-    pub template_version: ::prost::alloc::string::String,
-    /// Contract v24 (W3.7): each required field of its template the record
-    /// does not hold, by its path in the template (TemplateField.path); empty
-    /// on a complete record and on every INS- record the platform minted.
-    /// Never a gate on asking the platform.
-    #[prost(string, repeated, tag = "21")]
-    pub missing_fields: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Contract v28: the series' full terms, so the record read alone is complete
-    /// (ruling 575); an adjustment is a new version of them, the INS- ID kept.
-    /// Unset unless the record's type is listed_option or future_option.
-    #[prost(message, optional, tag = "22")]
-    pub listed_option: ::core::option::Option<ListedOption>,
-    /// Contract v28: one contract month's full terms. Unset unless the record's
-    /// type is future.
-    #[prost(message, optional, tag = "23")]
-    pub future: ::core::option::Option<FutureContract>,
-    /// Contract v29: a bond's terms: a Treasury, STRIPS component, agency,
-    /// corporate, municipal or (booked, not minted) SSA bond (676). Unset unless
-    /// the record's type is bond.
-    #[prost(message, optional, tag = "24")]
-    pub bond: ::core::option::Option<Bond>,
-    /// Contract v29: an agency pool's terms (680). Unset unless the record's type
-    /// is mbs_pool.
-    #[prost(message, optional, tag = "25")]
-    pub mbs_pool: ::core::option::Option<MbsPool>,
-    /// Contract v29: an agency TBA's terms (681). Unset unless the record's type
-    /// is tba.
-    #[prost(message, optional, tag = "26")]
-    pub tba: ::core::option::Option<Tba>,
-    /// Contract v29: an agency REMIC class's terms (682, 588). Unset unless the
-    /// record's type is cmo_tranche.
-    #[prost(message, optional, tag = "27")]
-    pub cmo_tranche: ::core::option::Option<CmoTranche>,
-    /// Contract v29: a brokered CD's terms (676). Unset unless the record's type
-    /// is certificate_of_deposit.
-    #[prost(message, optional, tag = "28")]
-    pub certificate_of_deposit: ::core::option::Option<CertificateOfDeposit>,
-}
-/// Where a value in force on a deployment's record came from (W3,
-/// requirements 1 and 3).
-/// A mirror of meridian.v1.InstrumentValueSource.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct InstrumentValueSource {
-    #[prost(enumeration = "InstrumentField", tag = "1")]
-    pub field: i32,
-    /// For INSTRUMENT_FIELD_IDENTIFIER: which identifier.
-    #[prost(message, optional, tag = "2")]
-    pub identifier: ::core::option::Option<Identifier>,
-    /// In words, as the value was set with.
-    #[prost(string, tag = "3")]
-    pub source: ::prost::alloc::string::String,
-    /// The person who set or accepted it: the deployment-local subject core
-    /// stamped from the command's envelope (W4.9), never typed. Empty for an
-    /// identifier a plugin reported, the platform's global ID, and a value
-    /// applied from the platform before contract v10.
-    #[prost(string, tag = "4")]
-    pub person: ::prost::alloc::string::String,
-    /// The plugin instance whose resolve joined the identifier (W3.1). Empty
-    /// otherwise.
-    #[prost(string, tag = "5")]
-    pub instance_id: ::prost::alloc::string::String,
-    /// When the store recorded it.
-    #[prost(int64, tag = "6")]
-    pub recorded_at_ns: i64,
-    /// Why a value held was changed, where given.
-    #[prost(string, tag = "7")]
-    pub note: ::prost::alloc::string::String,
-    /// The delegation the person acted through, when they set or accepted the
-    /// value through a client -- an agent on the deployment's MCP surface --
-    /// rather than at the dashboard in a browser (W3.10, W6.20, contract v12):
-    /// stamped from the command's envelope (W4.9), never typed. Empty beside a
-    /// person at the dashboard, and wherever person is.
-    #[prost(string, tag = "8")]
-    pub acting_through_delegation: ::prost::alloc::string::String,
-    /// The client's registered name, beside acting_through_delegation, as the
-    /// envelope carried it; empty whenever it is.
-    #[prost(string, tag = "9")]
-    pub client_name: ::prost::alloc::string::String,
-    /// The prepared change it was made from, where a person made it from one
-    /// (W6.27, W4.9; contract v20): empty otherwise, and before v20.
-    #[prost(string, tag = "10")]
-    pub prepared_call_id: ::prost::alloc::string::String,
-}
-/// A value offered for a deployment's record (W3.1, W3.3), shown beside its
-/// field and in force only when a person accepts it (W3.10).
-/// A mirror of meridian.v1.OfferedValue.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct OfferedValue {
-    #[prost(message, optional, tag = "1")]
-    pub value: ::core::option::Option<InstrumentValue>,
-    /// The plugin instance whose source stated it. Empty for the platform's
-    /// answer and for an offer the store derives itself (ISO 4217 for an
-    /// `iso4217` identifier).
-    #[prost(string, tag = "2")]
-    pub instance_id: ::prost::alloc::string::String,
-    #[prost(int64, tag = "3")]
-    pub offered_at_ns: i64,
-}
-/// One value for a deployment's record, set or offered, with where it came
-/// from (W3.10, W3.1, W3.3).
-/// A mirror of meridian.v1.InstrumentValue.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct InstrumentValue {
-    /// Where the value came from, in words: a statement, a prospectus, "ISO
-    /// 4217", "the platform, record INS-... version 3". Required on a value a
-    /// person sets.
-    #[prost(string, tag = "5")]
-    pub source: ::prost::alloc::string::String,
-    #[prost(oneof = "instrument_value::Value", tags = "1, 2, 3, 4, 6, 7, 8, 9")]
-    pub value: ::core::option::Option<instrument_value::Value>,
-}
-/// Nested message and enum types in `InstrumentValue`.
-pub mod instrument_value {
-    #[derive(Clone, PartialEq, ::prost::Oneof)]
-    pub enum Value {
-        /// One of the closed list; never unspecified.
-        #[prost(enumeration = "super::AssetClass", tag = "1")]
-        AssetClass(i32),
-        /// An ISO 4217 code, three capital letters; never a pseudo-currency such
-        /// as BASE.
-        #[prost(string, tag = "2")]
-        Currency(::prost::alloc::string::String),
-        #[prost(string, tag = "3")]
-        Description(::prost::alloc::string::String),
-        #[prost(message, tag = "4")]
-        Identifier(super::Identifier),
-        /// Contract v11: one under the record's asset class; never unspecified.
-        #[prost(enumeration = "super::InstrumentType", tag = "6")]
-        InstrumentType(i32),
-        /// Contract v11: on a money market fund only, each attribute stated.
-        #[prost(message, tag = "7")]
-        MoneyMarketFund(super::MoneyMarketFund),
-        /// Contract v19: on a binary event contract only, its payout stated.
-        #[prost(message, tag = "8")]
-        BinaryEventContract(super::BinaryEventContract),
-        /// Contract v30 (W3.10; ruling 433, with core #84's term offers;
-        /// approved 2026-11-09): a bond's terms as a source offers them or a
-        /// deployment admin puts them in force, its source named under
-        /// INSTRUMENT_FIELD_BOND; refused on a record whose type is not bond.
-        /// Never a bond's prices, yields or current face, which are the lake's
-        /// and the engine's.
-        #[prost(message, tag = "9")]
-        Bond(super::Bond),
-    }
-}
-/// A money market fund's attributes, from SEC rule 2a-7 as amended in 2023
-/// (the product owner, 2026-10-02, the custody audit's Q4). Its observations
-/// -- its NAV on a day, its seven-day yield, its liquid assets, a fee imposed
-/// -- are the lake's, not the record's.
-/// A mirror of meridian.v1.MoneyMarketFund.
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct MoneyMarketFund {
-    #[prost(enumeration = "MoneyMarketFundCategory", tag = "1")]
-    pub category: i32,
-    #[prost(enumeration = "MoneyMarketFundInvestors", tag = "2")]
-    pub investors: i32,
-    #[prost(enumeration = "MoneyMarketFundNav", tag = "3")]
-    pub nav: i32,
-    #[prost(enumeration = "LiquidityFeeRegime", tag = "4")]
-    pub liquidity_fee: i32,
-}
-/// A binary event contract's attributes (contract v19; plans/the-lake-prices-
-/// the-book, Q38): what it pays and when trading in it closes. Which outcome
-/// it pays on stays in its description, the venue's words, until the outcome
-/// is an observation (vL1c); the outcome and its settlement are not the
-/// record's.
-/// A mirror of meridian.v1.BinaryEventContract.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct BinaryEventContract {
-    /// What one contract pays if the event happens, naming its cash instrument:
-    /// 1 USD at Kalshi, 1 in the venue's USDC instrument at Polymarket. A
-    /// contract's price divided by this is its implied probability, a reader's
-    /// computation, never stored. Optional from contract v30 (W3.1, ruling
-    /// 1035): a data plugin's stated_binary_event_contract may state its
-    /// category and not its payout, unset then not stated; on the record a
-    /// payout is never unset. The wire is unchanged.
-    #[prost(message, optional, tag = "1")]
-    pub payout: ::core::option::Option<Money>,
-    /// When trading in it closes, as the venue states it; 0 when it states none.
-    #[prost(int64, tag = "2")]
-    pub closes_at_ns: i64,
-    /// Contract v26 (W1.24; spec/the-contract-gaps-v26-and-v27-close, A4,
-    /// approved 2026-10-14): a range market's bounds, fields of the binary
-    /// event contract template's v26 version, never the group's. An open tail
-    /// has one bound only; neither set where the contract is no range.
-    #[prost(message, optional, tag = "3")]
-    pub floor: ::core::option::Option<EventContractBound>,
-    #[prost(message, optional, tag = "4")]
-    pub cap: ::core::option::Option<EventContractBound>,
-    /// The unit both bounds are in: an instrument's ID where the bound is a
-    /// price, otherwise the venue's unit word (`degrees_f`, `index_points`,
-    /// `percent`); empty where neither bound is set.
-    #[prost(string, tag = "5")]
-    pub bound_unit: ::prost::alloc::string::String,
-    /// Contract 28, amended 2026-10-31 (W1.1; ruling 954): the venue's primary
-    /// category for the market, in its own words -- a Kalshi series' category,
-    /// a Polymarket or Polymarket US event's primary tag label -- 0 to 64
-    /// characters; empty where the venue states none. No platform enum.
-    #[prost(string, tag = "6")]
-    pub category: ::prost::alloc::string::String,
-}
-/// One bound of a range market (A4): Kalshi's `greater` and
-/// `greater_or_equal` are inclusive false and true.
-/// A mirror of meridian.v1.EventContractBound.
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct EventContractBound {
-    #[prost(message, optional, tag = "1")]
-    pub value: ::core::option::Option<Decimal>,
-    #[prost(bool, tag = "2")]
-    pub inclusive: bool,
-}
-/// Contract v29 (InstrumentRecord.bond; 676): a bond's terms -- a Treasury, a
-/// STRIPS component, an agency debenture or discount note, a corporate, a
-/// municipal, or (booked, not minted) an SSA bond -- with FIX SecurityType (167)
-/// a field.
-/// A mirror of meridian.v1.Bond.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct Bond {
-    /// One of FIX's debt values, so one template carries every bond as FIX carries
-    /// every debt type in one instrument block (676). Never unspecified on a
-    /// record.
-    #[prost(enumeration = "DebtSecurityType", tag = "1")]
-    pub security_type: i32,
-    /// The issuer's ENT- company record (W1.32); a STRIPS component's is its whole
-    /// bond's issuer. Never empty on a record.
-    #[prost(string, tag = "2")]
-    pub issuer_company_id: ::prost::alloc::string::String,
-    /// One of six values, mapped to CDM's CollateralEntityTypeEnum; municipal and
-    /// sub-sovereign held apart because MSRB's rules and tax status follow
-    /// municipal. Never unspecified on a record.
-    #[prost(enumeration = "IssuerType", tag = "3")]
-    pub issuer_type: i32,
-    /// The guarantor's ENT- company record. Empty where none guarantees it.
-    #[prost(string, tag = "4")]
-    pub guarantor_company_id: ::prost::alloc::string::String,
-    /// An ISO 3166-1 alpha-2 country code, or ISO 3166-2 for a state: US-NY. Empty
-    /// where the platform's source states none.
-    #[prost(string, tag = "5")]
-    pub governing_law: ::prost::alloc::string::String,
-    /// States where the bond was issued (FIX CountryOfIssue, 470): an ISO 3166-1
-    /// alpha-2 code. Empty until the platform's source states it.
-    #[prost(string, tag = "6")]
-    pub country_of_issue: ::prost::alloc::string::String,
-    /// An ISO 3166-2 subdivision code without its country: NY. Empty on a bond
-    /// issued under no state.
-    #[prost(string, tag = "7")]
-    pub state_or_province_of_issue: ::prost::alloc::string::String,
-    /// A plain date; a trade before it is when-issued (the reporting intent's
-    /// derived row). Never empty on a record.
-    #[prost(string, tag = "8")]
-    pub issue_date: ::prost::alloc::string::String,
-    /// States the date interest accrues from (FIX DatedDate, 873): a plain date.
-    /// Empty until the source states it; a zero coupon's is its issue date.
-    #[prost(string, tag = "9")]
-    pub dated_date: ::prost::alloc::string::String,
-    /// A plain date; a short or long first period follows from it and the dated
-    /// date. Empty on a zero coupon.
-    #[prost(string, tag = "10")]
-    pub first_coupon_date: ::prost::alloc::string::String,
-    /// States when principal is repaid (FIX MaturityDate, 541): a plain date,
-    /// unadjusted. Never empty on a record.
-    #[prost(string, tag = "11")]
-    pub maturity_date: ::prost::alloc::string::String,
-    /// The annual rate; on a floater the current period's rate is the engine's,
-    /// never stored here. 0 on a zero coupon; on a when-issued Treasury empty
-    /// until the auction, the record incomplete listing it, filled as a dated term
-    /// version (decisions/034).
-    #[prost(message, optional, tag = "12")]
-    pub coupon_rate: ::core::option::Option<Decimal>,
-    /// States how the coupon is set (FIX CouponType, 1946): fixed, floating, zero
-    /// or step. Never unspecified on a record.
-    #[prost(enumeration = "CouponType", tag = "13")]
-    pub coupon_type: i32,
-    /// Payments a year: 2 semi-annual, 12 monthly. 0 on a zero coupon.
-    #[prost(uint32, tag = "14")]
-    pub coupon_frequency: u32,
-    /// One of FIX 1950's values, its variant exact: a corporate's 30/360 bond
-    /// basis, a Treasury's actual/actual ICMA. Never unspecified on a record;
-    /// DAY_COUNT_ACT_ACT and DAY_COUNT_THIRTY_360, which name no variant, are
-    /// refused here.
-    #[prost(enumeration = "DayCount", tag = "15")]
-    pub day_count: i32,
-    /// Following unless the terms say otherwise; accrual stays unadjusted.
-    /// Unspecified until stated.
-    #[prost(enumeration = "BusinessDayConvention", tag = "16")]
-    pub business_day_convention: i32,
-    /// A CAL- calendar: the SIFMA US government securities calendar for a Treasury
-    /// or an agency. Empty until stated.
-    #[prost(string, tag = "17")]
-    pub payment_calendar_id: ::prost::alloc::string::String,
-    /// True where a coupon date on a month's last day stays on each month's last
-    /// day. False: dates keep their day of month.
-    #[prost(bool, tag = "18")]
-    pub end_of_month: bool,
-    /// The rule, its days in record_date_days. Unspecified until stated.
-    #[prost(enumeration = "RecordDateRule", tag = "19")]
-    pub record_date_rule: i32,
-    /// Days before the payment date, as the rule counts them. 0 where the rule
-    /// needs no days.
-    #[prost(uint32, tag = "20")]
-    pub record_date_days: u32,
-    /// Face, in the record's currency. Unset until stated.
-    #[prost(message, optional, tag = "21")]
-    pub minimum_denomination: ::core::option::Option<Decimal>,
-    /// Face, in the record's currency. Unset until stated.
-    #[prost(message, optional, tag = "22")]
-    pub denomination_increment: ::core::option::Option<Decimal>,
-    /// Face, in the record's currency, at issue. Unset where not stated.
-    #[prost(message, optional, tag = "23")]
-    pub original_issue_amount: ::core::option::Option<Decimal>,
-    /// Secured, senior or subordinated. Unspecified where not stated.
-    #[prost(enumeration = "Seniority", tag = "24")]
-    pub seniority: i32,
-    /// True where sold under SEC Rule 144A. False: not a Rule 144A issue, or not
-    /// stated.
-    #[prost(bool, tag = "25")]
-    pub rule_144a: bool,
-    /// True where sold under SEC Regulation S. False: not a Regulation S issue, or
-    /// not stated.
-    #[prost(bool, tag = "26")]
-    pub reg_s: bool,
-    /// Its index, spread, multiplier, cap, floor, reset and lookback. Unset unless
-    /// the coupon type is floating; refused set otherwise.
-    #[prost(message, optional, tag = "27")]
-    pub floating: ::core::option::Option<FloatingRateTerms>,
-    /// A referential index record: CPI-U for TIPS (31 CFR 356, Appendix B). Empty
-    /// unless the security type is TIPS.
-    #[prost(string, tag = "28")]
-    pub inflation_index_instrument_id: ::prost::alloc::string::String,
-    /// The reference CPI the index ratio is taken against. Unset unless the
-    /// security type is TIPS.
-    #[prost(message, optional, tag = "29")]
-    pub base_index_level: ::core::option::Option<Decimal>,
-    /// States a step-up's rates by date: each row a rate from its date. None
-    /// unless the coupon type is step.
-    #[prost(message, repeated, tag = "30")]
-    pub coupon_steps: ::prost::alloc::vec::Vec<CouponStep>,
-    /// Each row a window: kind, dates, price or make-whole spread, notice and
-    /// style; yield to worst reads every row. None on a bond the issuer may not
-    /// call; a callable bond minted without them is incomplete, listing them (the
-    /// plan's risk 3).
-    #[prost(message, repeated, tag = "31")]
-    pub calls: ::prost::alloc::vec::Vec<RedemptionWindow>,
-    /// States the holder's put schedule (679): each row a window, as calls. None
-    /// on a bond with no put.
-    #[prost(message, repeated, tag = "32")]
-    pub puts: ::prost::alloc::vec::Vec<RedemptionWindow>,
-    /// Each row a date, the face redeemed and its price. None on a bond with no
-    /// mandatory sinking fund.
-    #[prost(message, repeated, tag = "33")]
-    pub sinking_funds: ::prost::alloc::vec::Vec<SinkingFundPayment>,
-    /// Its tax status, bank qualification, obligor, insurer and refunding. Unset
-    /// on a bond that is no municipal.
-    #[prost(message, optional, tag = "34")]
-    pub municipal: ::core::option::Option<MunicipalTerms>,
-    /// The whole bond's INS- record, a term on the record and never inferred.
-    /// Empty unless the security type is TINT or TPRN.
-    #[prost(string, tag = "35")]
-    pub stripped_from_instrument_id: ::prost::alloc::string::String,
-}
-/// Contract v29: a floater's terms -- its index, spread, multiplier, cap, floor,
-/// reset and lookback (ARRC's in-arrears convention) -- on a bond or a tranche.
-/// A mirror of meridian.v1.FloatingRateTerms.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct FloatingRateTerms {
-    /// A referential record: SOFR, the 13-week bill's high rate (a Treasury FRN),
-    /// EFFR. Never empty when the terms are set.
-    #[prost(string, tag = "1")]
-    pub index_instrument_id: ::prost::alloc::string::String,
-    /// Signed, added to the index times the multiplier. 0 is a value.
-    #[prost(message, optional, tag = "2")]
-    pub spread_bps: ::core::option::Option<Decimal>,
-    /// Signed: negative on an inverse floater. Unset: 1.
-    #[prost(message, optional, tag = "3")]
-    pub multiplier: ::core::option::Option<Decimal>,
-    /// States the most the rate may be: the cap. Unset: no cap.
-    #[prost(message, optional, tag = "4")]
-    pub cap_rate: ::core::option::Option<Decimal>,
-    /// States the least the rate may be: the floor. Unset: no floor; 0 is a value
-    /// (a Treasury FRN's floor).
-    #[prost(message, optional, tag = "5")]
-    pub floor_rate: ::core::option::Option<Decimal>,
-    /// Resets a year: 52 for a Treasury FRN's weekly reset, 4 quarterly. 0 until
-    /// stated.
-    #[prost(uint32, tag = "6")]
-    pub reset_frequency: u32,
-    /// Business days before each accrual day. 0: no lookback.
-    #[prost(uint32, tag = "7")]
-    pub lookback_days: u32,
-    /// True for a SOFR in-arrears floater. False: set in advance.
-    #[prost(bool, tag = "8")]
-    pub in_arrears: bool,
-}
-/// Contract v29: one row of a step-up bond's schedule (574's repeated group).
-/// A mirror of meridian.v1.CouponStep.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CouponStep {
-    /// States when a step's rate starts: a plain date. Never empty.
-    #[prost(string, tag = "1")]
-    pub from_date: ::prost::alloc::string::String,
-    /// The annual rate from from_date. Never unset.
-    #[prost(message, optional, tag = "2")]
-    pub coupon_rate: ::core::option::Option<Decimal>,
-}
-/// Contract v29 (679, 747): one row of a call or put schedule, as US
-/// prospectuses state optional redemption: its kind, dates, price or the
-/// make-whole's spread and benchmark, notice and style. One message for calls
-/// and puts.
-/// A mirror of meridian.v1.RedemptionWindow.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct RedemptionWindow {
-    /// Make-whole, par, premium or sinking fund; a put's is par or premium. Never
-    /// unspecified.
-    #[prost(enumeration = "RedemptionKind", tag = "1")]
-    pub kind: i32,
-    /// A plain date, inclusive: the par call date opens the par window. Never
-    /// empty.
-    #[prost(string, tag = "2")]
-    pub from_date: ::prost::alloc::string::String,
-    /// States when the window closes: a plain date, inclusive. Empty: to maturity.
-    #[prost(string, tag = "3")]
-    pub to_date: ::prost::alloc::string::String,
-    /// Per 100 of face, before accrued. Unset on a make-whole window.
-    #[prost(message, optional, tag = "4")]
-    pub price: ::core::option::Option<Decimal>,
-    /// Added to the benchmark to discount remaining payments, semi-annually on
-    /// 30/360, to the par call date (R2). Unset unless the kind is make-whole.
-    #[prost(message, optional, tag = "5")]
-    pub make_whole_spread_bps: ::core::option::Option<Decimal>,
-    /// A rate_curve record: the H.15 Treasury constant maturities, interpolated to
-    /// the par call date. Empty unless the kind is make-whole.
-    #[prost(string, tag = "6")]
-    pub make_whole_benchmark_instrument_id: ::prost::alloc::string::String,
-    /// Calendar days before the redemption date. 0 where not stated.
-    #[prost(uint32, tag = "7")]
-    pub notice_days_min: u32,
-    /// Calendar days before the redemption date. 0 where not stated.
-    #[prost(uint32, tag = "8")]
-    pub notice_days_max: u32,
-    /// One date, each coupon date, or any business day. Never unspecified.
-    #[prost(enumeration = "RedemptionStyle", tag = "9")]
-    pub style: i32,
-}
-/// Contract v29 (679): one mandatory sinking-fund redemption.
-/// A mirror of meridian.v1.SinkingFundPayment.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SinkingFundPayment {
-    /// States a mandatory redemption's date: a plain date. Never empty.
-    #[prost(string, tag = "1")]
-    pub date: ::prost::alloc::string::String,
-    /// Face, in the record's currency. Never unset.
-    #[prost(message, optional, tag = "2")]
-    pub face_amount: ::core::option::Option<Decimal>,
-    /// States the sinking-fund price: per 100 of face. Unset: par.
-    #[prost(message, optional, tag = "3")]
-    pub price: ::core::option::Option<Decimal>,
-}
-/// Contract v29: a municipal bond's terms, an optional group on bond (676).
-/// A mirror of meridian.v1.MunicipalTerms.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct MunicipalTerms {
-    /// States the federal tax status: exempt or taxable. Unspecified until stated.
-    #[prost(enumeration = "FederalTaxStatus", tag = "1")]
-    pub federal_tax_status: i32,
-    /// True where interest is a preference item for the AMT. False: not subject to
-    /// the alternative minimum tax, or not stated.
-    #[prost(bool, tag = "2")]
-    pub subject_to_amt: bool,
-    /// True where exempt in state_or_province_of_issue. False: not stated.
-    #[prost(bool, tag = "3")]
-    pub state_tax_exempt: bool,
-    /// True where designated under IRC 265(b)(3). False: not bank qualified, or
-    /// not stated.
-    #[prost(bool, tag = "4")]
-    pub bank_qualified: bool,
-    /// Names the conduit obligor: the obligor's ENT- record. Empty unless a
-    /// conduit issue.
-    #[prost(string, tag = "5")]
-    pub obligor_company_id: ::prost::alloc::string::String,
-    /// Names the bond insurer: the insurer's ENT- record. Empty unless insured.
-    #[prost(string, tag = "6")]
-    pub insurer_company_id: ::prost::alloc::string::String,
-    /// Set by a dated term version on the event (decisions/034), refunded_to_date
-    /// with it. Unspecified: none.
-    #[prost(enumeration = "RefundingStatus", tag = "7")]
-    pub refunding_status: i32,
-    /// States the date a pre-refunded bond is redeemed on: a plain date. Empty
-    /// unless pre-refunded.
-    #[prost(string, tag = "8")]
-    pub refunded_to_date: ::prost::alloc::string::String,
-}
-/// Contract v28 (InstrumentRecord.listed_option): carries a listed option's
-/// terms.
-/// A mirror of meridian.v1.ListedOption.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListedOption {
-    /// The underlying's INS- record: an equity, a fund, an index, or for a
-    /// future_option a future record (FIX UnderlyingSecurityID, 309). Never
-    /// empty.
-    #[prost(string, tag = "1")]
-    pub underlying_instrument_id: ::prost::alloc::string::String,
-    /// The right the holder has. Unspecified is refused.
-    #[prost(enumeration = "PutOrCall", tag = "2")]
-    pub put_or_call: i32,
-    /// The price per unit of the underlying at which the option is exercised, as
-    /// listed; an adjusted strike is a new version. Never unset.
-    #[prost(message, optional, tag = "3")]
-    pub strike_price: ::core::option::Option<Money>,
-    /// A plain date, YYYY-MM-DD, the expiration the series is listed for. Never
-    /// empty.
-    #[prost(string, tag = "4")]
-    pub expiration_date: ::prost::alloc::string::String,
-    /// A plain date, YYYY-MM-DD. Empty until the platform's source states it: the
-    /// record is then incomplete, listing it.
-    #[prost(string, tag = "5")]
-    pub last_trade_date: ::prost::alloc::string::String,
-    /// The style the series is listed with; the calculation package binds its
-    /// model by it (ruling 576). Unspecified is refused.
-    #[prost(enumeration = "ExerciseStyle", tag = "6")]
-    pub exercise_style: i32,
-    /// Physical or cash, as listed. Unspecified is refused.
-    #[prost(enumeration = "SettlementMethod", tag = "7")]
-    pub settlement_method: i32,
-    /// When the settlement value is fixed, which is where time to expiry counts
-    /// to (minutes over 525,600). Unspecified: the record is incomplete on a
-    /// cash-settled option, listing it.
-    #[prost(enumeration = "SettlementTime", tag = "8")]
-    pub settlement_time: i32,
-    /// What one contract's premium is multiplied by: 100 on a standard equity
-    /// option; an adjustment may change it apart from the deliverable. Never
-    /// unset.
-    #[prost(message, optional, tag = "9")]
-    pub contract_multiplier: ::core::option::Option<Decimal>,
-    /// Each instrument and its quantity, cash among them as its cash instrument's
-    /// quantity: 100 shares on a standard option, 150 after a 3-for-2 split,
-    /// shares and cash after a merger. None until the platform's source states
-    /// it: the record is then incomplete, listing it; a cash-settled option's
-    /// states its cash.
-    #[prost(message, repeated, tag = "10")]
-    pub deliverable: ::prost::alloc::vec::Vec<DeliverableComponent>,
-    /// The OCC root (SPX, SPXW, AAPL, AAPL1 once adjusted); on a future option,
-    /// the exchange's option product code. Never empty.
-    #[prost(string, tag = "11")]
-    pub option_root: ::prost::alloc::string::String,
-    /// YYYYMM. Empty on a listed_option, and on a future option whose exchange
-    /// lists no serial month.
-    #[prost(string, tag = "12")]
-    pub contract_month: ::prost::alloc::string::String,
-}
-/// Contract v28 (ListedOption.deliverable): states what one contract delivers
-/// on exercise (ruling 559).
-/// A mirror of meridian.v1.DeliverableComponent.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct DeliverableComponent {
-    /// An INS- record: the underlying, another company's shares after a merger,
-    /// or a currency's cash instrument for cash. Never empty: a component naming
-    /// no instrument is refused.
-    #[prost(string, tag = "1")]
-    pub instrument_id: ::prost::alloc::string::String,
-    /// 100 shares; 150 after a 3-for-2 split; for cash, the amount in the cash
-    /// instrument's major unit. Never unset.
-    #[prost(message, optional, tag = "2")]
-    pub quantity: ::core::option::Option<Decimal>,
-}
-/// Contract v28 (InstrumentRecord.future): carries a listed future's terms.
-/// A mirror of meridian.v1.FutureContract.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct FutureContract {
-    /// An index, an equity, a rate or a commodity's referential INS- record.
-    /// Never empty.
-    #[prost(string, tag = "1")]
-    pub underlying_instrument_id: ::prost::alloc::string::String,
-    /// The exchange's code for the product every month of it shares (ES, CL).
-    /// Never empty.
-    #[prost(string, tag = "2")]
-    pub product_code: ::prost::alloc::string::String,
-    /// YYYYMM. Never empty.
-    #[prost(string, tag = "3")]
-    pub contract_month: ::prost::alloc::string::String,
-    /// A plain date, YYYY-MM-DD. Empty until the source states it: the record is
-    /// then incomplete.
-    #[prost(string, tag = "4")]
-    pub last_trade_date: ::prost::alloc::string::String,
-    /// A plain date, YYYY-MM-DD: after it the platform marks the record expired
-    /// (ruling 579). Empty until the source states it: the record is then
-    /// incomplete.
-    #[prost(string, tag = "5")]
-    pub final_settlement_date: ::prost::alloc::string::String,
-    /// Physical or cash, as listed. Unspecified is refused.
-    #[prost(enumeration = "SettlementMethod", tag = "6")]
-    pub settlement_method: i32,
-    /// What a one-point move in the price is worth per contract: 50 USD on ES.
-    /// Never unset.
-    #[prost(message, optional, tag = "7")]
-    pub contract_multiplier: ::core::option::Option<Decimal>,
-    /// A plain date, YYYY-MM-DD; the oms warns before it (W11.4), since v28 books
-    /// no delivery. Empty on a cash-settled future; on a physically delivered one
-    /// the record is incomplete until it is stated.
-    #[prost(string, tag = "8")]
-    pub first_notice_date: ::prost::alloc::string::String,
-}
-/// Contract v29 (InstrumentRecord.mbs_pool; 680): an agency pass-through pool's
-/// terms. Its factor is the lake's Factor row (W10.4), never a term; lots stay
-/// in original face.
-/// A mirror of meridian.v1.MbsPool.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct MbsPool {
-    /// Fannie Mae, Freddie Mac or Ginnie Mae. Never unspecified.
-    #[prost(enumeration = "MortgageAgency", tag = "1")]
-    pub agency: i32,
-    /// As the agency's disclosure names its prefix or program: UMBS 30-year,
-    /// Ginnie Mae II. Never empty.
-    #[prost(string, tag = "2")]
-    pub program: ::prost::alloc::string::String,
-    /// The agency's pool number, also the record's agency_pool identifier. Never
-    /// empty.
-    #[prost(string, tag = "3")]
-    pub pool_number: ::prost::alloc::string::String,
-    /// States the coupon passed to holders: the annual pass-through rate. Never
-    /// unset.
-    #[prost(message, optional, tag = "4")]
-    pub pass_through_rate: ::core::option::Option<Decimal>,
-    /// States the pool's issue date: a plain date. Never empty.
-    #[prost(string, tag = "5")]
-    pub issue_date: ::prost::alloc::string::String,
-    /// States the pool's final payment date: a plain date. Never empty.
-    #[prost(string, tag = "6")]
-    pub maturity_date: ::prost::alloc::string::String,
-    /// Face at issue; current face is original face times the latest Factor row
-    /// (680). Unset until stated.
-    #[prost(message, optional, tag = "7")]
-    pub original_face: ::core::option::Option<Decimal>,
-    /// States the loans' original term: months: 360, 180. 0 until stated.
-    #[prost(uint32, tag = "8")]
-    pub original_term_months: u32,
-    /// 30/360 bond basis for agency pools. Unspecified until stated.
-    #[prost(enumeration = "DayCount", tag = "9")]
-    pub day_count: i32,
-    /// Days from the accrual period's start to payment: 55 for UMBS, 45 for Ginnie
-    /// Mae I, 50 for Ginnie Mae II. 0 until stated.
-    #[prost(uint32, tag = "10")]
-    pub payment_delay_days: u32,
-    /// 25 for UMBS, 15 for Ginnie Mae I, 20 for Ginnie Mae II, rolled on the
-    /// payment calendar. 0 until stated.
-    #[prost(uint32, tag = "11")]
-    pub payment_day: u32,
-    /// The last day of the month before the payment month for agency pools.
-    /// Unspecified until stated.
-    #[prost(enumeration = "RecordDateRule", tag = "12")]
-    pub record_date_rule: i32,
-    /// Names the payment calendar: a CAL- calendar. Empty until stated.
-    #[prost(string, tag = "13")]
-    pub payment_calendar_id: ::prost::alloc::string::String,
-}
-/// Contract v29 (InstrumentRecord.tba; 681): an agency TBA by agency or program,
-/// coupon, term and settlement month, held as a forward in original face until a
-/// tba allocation record names the pools delivered.
-/// A mirror of meridian.v1.Tba.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct Tba {
-    /// Fannie Mae or Freddie Mac for a UMBS TBA (either delivers), Ginnie Mae for
-    /// its own. Never unspecified.
-    #[prost(enumeration = "MortgageAgency", tag = "1")]
-    pub agency: i32,
-    /// UMBS 30-year, UMBS 15-year, Ginnie Mae II 30-year. Never empty.
-    #[prost(string, tag = "2")]
-    pub program: ::prost::alloc::string::String,
-    /// The pass-through rate the delivered pools carry. Never unset.
-    #[prost(message, optional, tag = "3")]
-    pub pass_through_rate: ::core::option::Option<Decimal>,
-    /// States the term: 360 or 180. Never 0.
-    #[prost(uint32, tag = "4")]
-    pub original_term_months: u32,
-    /// YYYYMM; the settlement date is SIFMA's class date in it. Never empty.
-    #[prost(string, tag = "5")]
-    pub settlement_month: ::prost::alloc::string::String,
-    /// Which of SIFMA's monthly class dates it settles on. Unspecified until
-    /// stated.
-    #[prost(enumeration = "SifmaSettlementClass", tag = "6")]
-    pub sifma_class: i32,
-    /// A plain date from SIFMA's calendar; pools are notified 48 hours before.
-    /// Empty until SIFMA publishes the month's date.
-    #[prost(string, tag = "7")]
-    pub settlement_date: ::prost::alloc::string::String,
-}
-/// Contract v29 (InstrumentRecord.cmo_tranche; 682, 588): an agency REMIC
-/// class's terms, book-first: held, valued and paid down from the agency's
-/// published factors. No waterfall model is held.
-/// A mirror of meridian.v1.CmoTranche.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CmoTranche {
-    /// Fannie Mae, Freddie Mac or Ginnie Mae (agency REMICs only, 588). Never
-    /// unspecified.
-    #[prost(enumeration = "MortgageAgency", tag = "1")]
-    pub agency: i32,
-    /// The series as the agency's prospectus supplement names it: 2024-12. Never
-    /// empty.
-    #[prost(string, tag = "2")]
-    pub deal: ::prost::alloc::string::String,
-    /// As the prospectus supplement names it: PA, Z, IO. Never empty.
-    #[prost(string, tag = "3")]
-    pub class_name: ::prost::alloc::string::String,
-    /// Each as the supplement's principal-type column lists it. None until stated.
-    #[prost(enumeration = "PrincipalType", repeated, tag = "4")]
-    pub principal_types: ::prost::alloc::vec::Vec<i32>,
-    /// Each as the supplement's interest-type column lists it; a Z's accretion and
-    /// an IO's notional fall are accretion records (W9.16). None until stated.
-    #[prost(enumeration = "InterestType", repeated, tag = "5")]
-    pub interest_types: ::prost::alloc::vec::Vec<i32>,
-    /// Face at issue, or an IO's original notional. Unset until stated.
-    #[prost(message, optional, tag = "6")]
-    pub original_face: ::core::option::Option<Decimal>,
-    /// States a fixed class's coupon: the annual rate. 0 on a PO; unset on a
-    /// floater, whose rate floating sets.
-    #[prost(message, optional, tag = "7")]
-    pub coupon_rate: ::core::option::Option<Decimal>,
-    /// Carries a floater's index, multiplier, cap and floor: as on a bond. Unset
-    /// unless a floater or an inverse floater.
-    #[prost(message, optional, tag = "8")]
-    pub floating: ::core::option::Option<FloatingRateTerms>,
-    /// States the deal's closing date: a plain date. Never empty.
-    #[prost(string, tag = "9")]
-    pub issue_date: ::prost::alloc::string::String,
-    /// States the class's final distribution date: a plain date. Empty until
-    /// stated.
-    #[prost(string, tag = "10")]
-    pub maturity_date: ::prost::alloc::string::String,
-    /// States the accrual basis: as the supplement states it. Unspecified until
-    /// stated.
-    #[prost(enumeration = "DayCount", tag = "11")]
-    pub day_count: i32,
-    /// Days from the accrual period's start to payment. 0: no delay (a floater
-    /// often has none).
-    #[prost(uint32, tag = "12")]
-    pub payment_delay_days: u32,
-    /// Rolled on the payment calendar. 0 until stated.
-    #[prost(uint32, tag = "13")]
-    pub payment_day: u32,
-    /// States the class's record date rule: as the supplement states it.
-    /// Unspecified until stated.
-    #[prost(enumeration = "RecordDateRule", tag = "14")]
-    pub record_date_rule: i32,
-    /// States the record date's offset: days before the payment date. 0 where the
-    /// rule needs none.
-    #[prost(uint32, tag = "15")]
-    pub record_date_days: u32,
-}
-/// Contract v29 (InstrumentRecord.certificate_of_deposit; 676): a brokered
-/// certificate of deposit's terms.
-/// A mirror of meridian.v1.CertificateOfDeposit.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CertificateOfDeposit {
-    /// Its ENT- record, its FDIC certificate number an identifier there. Never
-    /// empty.
-    #[prost(string, tag = "1")]
-    pub issuer_company_id: ::prost::alloc::string::String,
-    /// States the issue date: a plain date. Never empty.
-    #[prost(string, tag = "2")]
-    pub issue_date: ::prost::alloc::string::String,
-    /// States the maturity: a plain date. Never empty.
-    #[prost(string, tag = "3")]
-    pub maturity_date: ::prost::alloc::string::String,
-    /// States the rate: the annual rate. 0 on a zero-coupon CD.
-    #[prost(message, optional, tag = "4")]
-    pub coupon_rate: ::core::option::Option<Decimal>,
-    /// Payments a year. 0 on a CD paying at maturity.
-    #[prost(uint32, tag = "5")]
-    pub coupon_frequency: u32,
-    /// As the disclosure states it, often actual/365 fixed. Unspecified until
-    /// stated.
-    #[prost(enumeration = "DayCount", tag = "6")]
-    pub day_count: i32,
-    /// States how a payment date moves: following unless stated. Unspecified until
-    /// stated.
-    #[prost(enumeration = "BusinessDayConvention", tag = "7")]
-    pub business_day_convention: i32,
-    /// Names the payment calendar: a CAL- calendar. Empty until stated.
-    #[prost(string, tag = "8")]
-    pub payment_calendar_id: ::prost::alloc::string::String,
-    /// Face, in the record's currency. Unset until stated.
-    #[prost(message, optional, tag = "9")]
-    pub minimum_denomination: ::core::option::Option<Decimal>,
-    /// True where the disclosure states FDIC insurance, to the FDIC's limit per
-    /// depositor and bank. False: not stated as insured.
-    #[prost(bool, tag = "10")]
-    pub deposit_insured: bool,
-    /// States the bank's call schedule: each row a window. None on a non-callable
-    /// CD.
-    #[prost(message, repeated, tag = "11")]
-    pub calls: ::prost::alloc::vec::Vec<RedemptionWindow>,
-    /// True where an estate may redeem at par on the holder's death. False: none,
-    /// or not stated.
-    #[prost(bool, tag = "12")]
-    pub survivor_option: bool,
 }
 /// Contract v28: a value a filer reported for a concept and period, each later
 /// filing's different value the next version (contract v28).
@@ -12568,6 +12733,46 @@ pub struct PositionEncumbrances {
     #[prost(message, repeated, tag = "3")]
     pub encumbrances: ::prost::alloc::vec::Vec<Encumbrance>,
 }
+/// Every external account a connection reaches, as the connector sees it now.
+///
+/// Published before anything is recorded against any of them, so linking one
+/// (W6.4) is a choice among the accounts on offer rather than a guess made
+/// after a statement was refused for want of a link: one SnapTrade connection
+/// can reach several brokerage accounts, and an administrator links the ones
+/// they mean. The whole list each time, so an account missing from it is one
+/// the connection no longer reaches.
+/// A mirror of meridian.v1.ExternalAccountsEvent.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExternalAccountsEvent {
+    #[prost(message, repeated, tag = "1")]
+    pub accounts: ::prost::alloc::vec::Vec<ExternalAccount>,
+}
+/// One account a connection reaches, as the custodian presents it.
+/// A mirror of meridian.v1.ExternalAccount.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExternalAccount {
+    /// Stable: the connector makes it so where the venue does not, and it is the
+    /// `external_account_id` the account's rows name. SnapTrade's changes on
+    /// reconnect unless its `institution_account_id` is used; Kalshi's is a
+    /// subaccount and a matching engine joined. A handle the venue wants on each
+    /// call (E*TRADE's accountIdKey, Schwab's hash) stays inside the plugin.
+    #[prost(string, tag = "1")]
+    pub external_account_id: ::prost::alloc::string::String,
+    /// The custodian's own name for it, as a person there would recognise it.
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+    /// The account's kind, converted by the plugin from the venue's own type
+    /// (contract v11). For display and for grouping accounts across plugins;
+    /// nothing gates on it, and what an account may do is the platform's
+    /// restriction set when that is ruled.
+    #[prost(enumeration = "AccountKind", tag = "4")]
+    pub account_kind: i32,
+    /// The venue's type as reported, set only when the kind is not known
+    /// because the type did not convert (spec/vendor-differences-have-a-place-
+    /// in-the-contract, requirement 4). For a person to map; never read.
+    #[prost(message, optional, tag = "5")]
+    pub account_kind_as_reported: ::core::option::Option<AsReported>,
+}
 /// A write marked as a backfill (requirement 27): a field a contract revision
 /// added, re-converted from the plugin's raw records and sent for a row
 /// already recorded. The store journals it as an amendment beside the row as
@@ -12581,6 +12786,42 @@ pub struct Backfill {
     /// The field, by its path in the message.
     #[prost(string, tag = "2")]
     pub field: ::prost::alloc::string::String,
+}
+/// A resolution missed. A fact, not a request.
+///
+/// The publisher reports what it held and continues. It does not ask for a mint,
+/// does not wait for one, and has no authority to perform one. Keeping the
+/// authority to create identity on the far side of an event boundary is what
+/// stops a misbehaving feed from filling the master with junk.
+/// A mirror of meridian.v1.MissingInstrumentDetectedEvent.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MissingInstrumentDetectedEvent {
+    /// The namespace the miss occurred in, e.g. "snaptrade".
+    #[prost(string, tag = "1")]
+    pub source: ::prost::alloc::string::String,
+    /// Unspecified when the publisher does not know it.
+    #[prost(enumeration = "AssetClass", tag = "9")]
+    pub asset_class: i32,
+    /// Everything the publisher held at the miss. Enough for a reader to attempt a
+    /// pull against a global scheme, or to mint a stub carrying them.
+    #[prost(message, repeated, tag = "3")]
+    pub identifiers: ::prost::alloc::vec::Vec<Identifier>,
+    /// Reference time of the missed resolve. The reaction must target the mapping
+    /// effective then, not the mapping effective now.
+    #[prost(int64, tag = "4")]
+    pub as_of_ns: i64,
+    #[prost(string, tag = "5")]
+    pub publisher_instance_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "MissReason", tag = "6")]
+    pub reason: i32,
+    #[prost(int64, tag = "7")]
+    pub observed_at_ns: i64,
+    /// The source's kind as reported, set only when it did not convert to an
+    /// asset class and `asset_class` is unspecified (contract v11;
+    /// spec/vendor-differences-have-a-place-in-the-contract, requirement 4).
+    /// For a person setting the class; never read.
+    #[prost(message, optional, tag = "10")]
+    pub asset_class_as_reported: ::core::option::Option<AsReported>,
 }
 /// A mirror of meridian.v1.OpeningPosition.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -12678,6 +12919,18 @@ pub struct SleeveCross {
     #[prost(string, tag = "10")]
     pub reason: ::prost::alloc::string::String,
 }
+/// W11.20. Published by a connectivity plugin, per venue account code its
+/// `ems` mapped; kept by the conductor, latest per code, each change its own
+/// record; heard by the `ems` and the `oms`.
+/// A mirror of meridian.v1.VenueCatalogueEvent.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VenueCatalogueEvent {
+    #[prost(message, optional, tag = "1")]
+    pub catalogue: ::core::option::Option<VenueCatalogue>,
+    /// Stamped by the sidecar, whatever the plugin sent.
+    #[prost(string, tag = "2")]
+    pub publisher_instance_id: ::prost::alloc::string::String,
+}
 /// One range member's bounds as its venue states them (contract v27; ruling
 /// 464): the binary event contract template's floor, cap and bound_unit.
 /// A mirror of meridian.v1.EventGroupMemberBound.
@@ -12692,32 +12945,6 @@ pub struct EventGroupMemberBound {
     pub cap: ::core::option::Option<EventContractBound>,
     #[prost(string, tag = "4")]
     pub bound_unit: ::prost::alloc::string::String,
-}
-/// One account a connection reaches, as the custodian presents it.
-/// A mirror of meridian.v1.ExternalAccount.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExternalAccount {
-    /// Stable: the connector makes it so where the venue does not, and it is the
-    /// `external_account_id` the account's rows name. SnapTrade's changes on
-    /// reconnect unless its `institution_account_id` is used; Kalshi's is a
-    /// subaccount and a matching engine joined. A handle the venue wants on each
-    /// call (E*TRADE's accountIdKey, Schwab's hash) stays inside the plugin.
-    #[prost(string, tag = "1")]
-    pub external_account_id: ::prost::alloc::string::String,
-    /// The custodian's own name for it, as a person there would recognise it.
-    #[prost(string, tag = "2")]
-    pub name: ::prost::alloc::string::String,
-    /// The account's kind, converted by the plugin from the venue's own type
-    /// (contract v11). For display and for grouping accounts across plugins;
-    /// nothing gates on it, and what an account may do is the platform's
-    /// restriction set when that is ruled.
-    #[prost(enumeration = "AccountKind", tag = "4")]
-    pub account_kind: i32,
-    /// The venue's type as reported, set only when the kind is not known
-    /// because the type did not convert (spec/vendor-differences-have-a-place-
-    /// in-the-contract, requirement 4). For a person to map; never read.
-    #[prost(message, optional, tag = "5")]
-    pub account_kind_as_reported: ::core::option::Option<AsReported>,
 }
 /// One histogram snapshot over an interval: a session's metric, or a dataset's
 /// age at a hop.
@@ -13437,18 +13664,6 @@ pub struct LocateChangedEvent {
     pub journal: ::core::option::Option<JournalRef>,
     #[prost(message, optional, tag = "4")]
     pub cause: ::core::option::Option<ChangeCause>,
-}
-/// W11.20. Published by a connectivity plugin, per venue account code its
-/// `ems` mapped; kept by the conductor, latest per code, each change its own
-/// record; heard by the `ems` and the `oms`.
-/// A mirror of meridian.v1.VenueCatalogueEvent.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct VenueCatalogueEvent {
-    #[prost(message, optional, tag = "1")]
-    pub catalogue: ::core::option::Option<VenueCatalogue>,
-    /// Stamped by the sidecar, whatever the plugin sent.
-    #[prost(string, tag = "2")]
-    pub publisher_instance_id: ::prost::alloc::string::String,
 }
 /// An outcome the lake recorded, on its dataset's subject (contract v23).
 /// Never conflated: every version is delivered, and a reader that lost some
@@ -16705,6 +16920,12 @@ pub enum UnansweredReason {
     /// invalid: left out, never fallen back to, named so a reader can tell it from
     /// silence (ruling 619 (1)).
     Quarantined = 8,
+    /// Nothing recorded for the subject, and the dataset's source
+    /// was not asked; it is asked when a plugin reads it.
+    NotAsked = 9,
+    /// Not asked; another dataset was asked first, under the read's
+    /// priority.
+    AskedAnotherDataset = 10,
 }
 impl UnansweredReason {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -16722,6 +16943,8 @@ impl UnansweredReason {
             Self::BeyondHistory => "UNANSWERED_REASON_BEYOND_HISTORY",
             Self::NotKept => "UNANSWERED_REASON_NOT_KEPT",
             Self::Quarantined => "UNANSWERED_REASON_QUARANTINED",
+            Self::NotAsked => "UNANSWERED_REASON_NOT_ASKED",
+            Self::AskedAnotherDataset => "UNANSWERED_REASON_ASKED_ANOTHER_DATASET",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -16736,6 +16959,1155 @@ impl UnansweredReason {
             "UNANSWERED_REASON_BEYOND_HISTORY" => Some(Self::BeyondHistory),
             "UNANSWERED_REASON_NOT_KEPT" => Some(Self::NotKept),
             "UNANSWERED_REASON_QUARANTINED" => Some(Self::Quarantined),
+            "UNANSWERED_REASON_NOT_ASKED" => Some(Self::NotAsked),
+            "UNANSWERED_REASON_ASKED_ANOTHER_DATASET" => Some(Self::AskedAnotherDataset),
+            _ => None,
+        }
+    }
+}
+/// The kind of claim holding an instrument gives. A closed list, ruled by the
+/// product owner (sdk-contract/asset-class-is-an-enum, 2026-09-28 and
+/// 2026-09-30); a class joins it by a ruling, never because a feed sent one.
+/// Spelled in text as the value's name without its prefix, lower case:
+/// `equity`, `debt`, `fund`, `derivative`, `crypto_asset`, `event_contract`,
+/// `cash`.
+///
+/// What kind of instrument within a class is its instrument type
+/// (InstrumentType, contract v11), which grows one type at a time as a
+/// workflow needs it.
+/// A mirror of meridian.v1.AssetClass.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AssetClass {
+    /// No class. Held only by a stub minted from a deployment's miss (W3.4),
+    /// which may not know one; activating an instrument requires a class (W1.8).
+    Unspecified = 0,
+    /// A share of ownership.
+    Equity = 1,
+    /// Somebody owes the holder.
+    Debt = 2,
+    /// A share of a pool: ETFs and mutual funds among them.
+    Fund = 3,
+    /// A contract whose value comes from something else: options and futures
+    /// among them.
+    Derivative = 4,
+    CryptoAsset = 5,
+    /// Pays on whether an event happens.
+    EventContract = 6,
+    /// A holding of a currency's cash instrument (spec/the-account-side-fits-every-venue).
+    Cash = 7,
+    /// Contract v27 (W1.1; spec/a-public-rates-and-filings-data-plugin, Q3):
+    /// what the lake observes and nobody holds -- an interest rate, a rate
+    /// curve, an index -- following ISO 10962's category T. Never held: W9
+    /// refuses a position in one.
+    Referential = 8,
+}
+impl AssetClass {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ASSET_CLASS_UNSPECIFIED",
+            Self::Equity => "ASSET_CLASS_EQUITY",
+            Self::Debt => "ASSET_CLASS_DEBT",
+            Self::Fund => "ASSET_CLASS_FUND",
+            Self::Derivative => "ASSET_CLASS_DERIVATIVE",
+            Self::CryptoAsset => "ASSET_CLASS_CRYPTO_ASSET",
+            Self::EventContract => "ASSET_CLASS_EVENT_CONTRACT",
+            Self::Cash => "ASSET_CLASS_CASH",
+            Self::Referential => "ASSET_CLASS_REFERENTIAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ASSET_CLASS_UNSPECIFIED" => Some(Self::Unspecified),
+            "ASSET_CLASS_EQUITY" => Some(Self::Equity),
+            "ASSET_CLASS_DEBT" => Some(Self::Debt),
+            "ASSET_CLASS_FUND" => Some(Self::Fund),
+            "ASSET_CLASS_DERIVATIVE" => Some(Self::Derivative),
+            "ASSET_CLASS_CRYPTO_ASSET" => Some(Self::CryptoAsset),
+            "ASSET_CLASS_EVENT_CONTRACT" => Some(Self::EventContract),
+            "ASSET_CLASS_CASH" => Some(Self::Cash),
+            "ASSET_CLASS_REFERENTIAL" => Some(Self::Referential),
+            _ => None,
+        }
+    }
+}
+/// Lifecycle. The transition verbs are the commands; nothing sets this directly.
+/// A mirror of meridian.v1.InstrumentLifecycleState.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum InstrumentLifecycleState {
+    Unspecified = 0,
+    /// Identity exists, attributes may be incomplete. A holding can reference it,
+    /// which is the point: a position may arrive before anyone has decided what
+    /// the instrument is.
+    Define = 1,
+    /// Fully defined.
+    Active = 2,
+    /// Retired. Existing holdings stay resolvable, because history does not stop
+    /// being true when an instrument stops trading.
+    Decommissioned = 3,
+    /// Contract v28: A listed series past its last lifecycle date, marked by the
+    /// platform: still resolvable for a date it traded, never reused; never set
+    /// on a venue.
+    Expired = 4,
+}
+impl InstrumentLifecycleState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INSTRUMENT_LIFECYCLE_STATE_UNSPECIFIED",
+            Self::Define => "INSTRUMENT_LIFECYCLE_STATE_DEFINE",
+            Self::Active => "INSTRUMENT_LIFECYCLE_STATE_ACTIVE",
+            Self::Decommissioned => "INSTRUMENT_LIFECYCLE_STATE_DECOMMISSIONED",
+            Self::Expired => "INSTRUMENT_LIFECYCLE_STATE_EXPIRED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INSTRUMENT_LIFECYCLE_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "INSTRUMENT_LIFECYCLE_STATE_DEFINE" => Some(Self::Define),
+            "INSTRUMENT_LIFECYCLE_STATE_ACTIVE" => Some(Self::Active),
+            "INSTRUMENT_LIFECYCLE_STATE_DECOMMISSIONED" => Some(Self::Decommissioned),
+            "INSTRUMENT_LIFECYCLE_STATE_EXPIRED" => Some(Self::Expired),
+            _ => None,
+        }
+    }
+}
+/// Which value of a deployment's instrument record (W3, contract v10).
+/// A mirror of meridian.v1.InstrumentField.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum InstrumentField {
+    Unspecified = 0,
+    AssetClass = 1,
+    Currency = 2,
+    Description = 3,
+    /// One of its identifiers, named beside the field.
+    Identifier = 4,
+    /// Contract v11.
+    InstrumentType = 5,
+    MoneyMarketFund = 6,
+    /// Contract v19.
+    BinaryEventContract = 7,
+    /// Contract v30 (ruling 433; approved 2026-11-09): a bond's terms.
+    Bond = 8,
+}
+impl InstrumentField {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INSTRUMENT_FIELD_UNSPECIFIED",
+            Self::AssetClass => "INSTRUMENT_FIELD_ASSET_CLASS",
+            Self::Currency => "INSTRUMENT_FIELD_CURRENCY",
+            Self::Description => "INSTRUMENT_FIELD_DESCRIPTION",
+            Self::Identifier => "INSTRUMENT_FIELD_IDENTIFIER",
+            Self::InstrumentType => "INSTRUMENT_FIELD_INSTRUMENT_TYPE",
+            Self::MoneyMarketFund => "INSTRUMENT_FIELD_MONEY_MARKET_FUND",
+            Self::BinaryEventContract => "INSTRUMENT_FIELD_BINARY_EVENT_CONTRACT",
+            Self::Bond => "INSTRUMENT_FIELD_BOND",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INSTRUMENT_FIELD_UNSPECIFIED" => Some(Self::Unspecified),
+            "INSTRUMENT_FIELD_ASSET_CLASS" => Some(Self::AssetClass),
+            "INSTRUMENT_FIELD_CURRENCY" => Some(Self::Currency),
+            "INSTRUMENT_FIELD_DESCRIPTION" => Some(Self::Description),
+            "INSTRUMENT_FIELD_IDENTIFIER" => Some(Self::Identifier),
+            "INSTRUMENT_FIELD_INSTRUMENT_TYPE" => Some(Self::InstrumentType),
+            "INSTRUMENT_FIELD_MONEY_MARKET_FUND" => Some(Self::MoneyMarketFund),
+            "INSTRUMENT_FIELD_BINARY_EVENT_CONTRACT" => Some(Self::BinaryEventContract),
+            "INSTRUMENT_FIELD_BOND" => Some(Self::Bond),
+            _ => None,
+        }
+    }
+}
+/// What kind of instrument within its asset class (contract v11; the product
+/// owner, 2026-10-02: "Yes to put instrument type into v11 scope"). In the
+/// contract's own words, ISO 10962 (CFI) a reference and not the vocabulary;
+/// a type joins when a workflow needs it, each with its dictionary entry, and
+/// each is under one asset class. Spelled in text as the value's name without
+/// its prefix, lower case: `money_market_fund`.
+/// A mirror of meridian.v1.InstrumentType.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum InstrumentType {
+    /// No type stated: the asset class says all the record says.
+    Unspecified = 0,
+    /// Under fund: a fund that invests in short-term debt under SEC rule 2a-7
+    /// and aims to keep its value, with the attributes of MoneyMarketFund.
+    /// Held as a fund, never as cash, even where a custodian sweeps cash into it.
+    MoneyMarketFund = 1,
+    /// Under event_contract (contract v19): a contract paying a fixed amount if
+    /// an event happens and nothing if it does not, with the attributes of
+    /// BinaryEventContract. A venue's YES and NO tokens are two instruments,
+    /// each one.
+    BinaryEventContract = 2,
+    /// Under referential (contract v27; the rates slice): a reference rate --
+    /// SOFR, EFFR, €STR, an average, a bound of the FOMC range.
+    InterestRate = 3,
+    /// Under referential (contract v27): a rate curve, one record whose points
+    /// are the lake's rows by tenor -- Treasury's par curves, the Board's zero
+    /// curve.
+    RateCurve = 4,
+    /// Under referential (contract v27): an index -- the SOFR Index.
+    Index = 5,
+    /// Contract v28: Under derivative: a listed equity, ETF or index option, one
+    /// series a record, with the attributes of ListedOption.
+    ListedOption = 6,
+    /// Contract v28: Under derivative: a listed future, one contract month a
+    /// record, with the attributes of FutureContract.
+    Future = 7,
+    /// Contract v28: Under derivative: an option whose underlying is a future
+    /// record, with the attributes of ListedOption.
+    FutureOption = 8,
+    /// Contract v28: Under referential: a commodity a future is written on, never
+    /// held.
+    Commodity = 9,
+    /// Contract v29: under debt: a bond -- a Treasury, a STRIPS component, an
+    /// agency debenture or discount note, a corporate, a municipal; FIX
+    /// SecurityType (167) a field of Bond.
+    Bond = 10,
+    /// Contract v29: under debt: an agency pass-through pool, with the attributes
+    /// of MbsPool; its factor the lake's.
+    MbsPool = 11,
+    /// Contract v29: under debt: an agency TBA by program, coupon, term and
+    /// settlement month, with the attributes of Tba.
+    Tba = 12,
+    /// Contract v29: under debt: an agency REMIC class, with the attributes of
+    /// CmoTranche.
+    CmoTranche = 13,
+    /// Contract v29: under debt: a brokered certificate of deposit, with the
+    /// attributes of CertificateOfDeposit.
+    CertificateOfDeposit = 14,
+}
+impl InstrumentType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INSTRUMENT_TYPE_UNSPECIFIED",
+            Self::MoneyMarketFund => "INSTRUMENT_TYPE_MONEY_MARKET_FUND",
+            Self::BinaryEventContract => "INSTRUMENT_TYPE_BINARY_EVENT_CONTRACT",
+            Self::InterestRate => "INSTRUMENT_TYPE_INTEREST_RATE",
+            Self::RateCurve => "INSTRUMENT_TYPE_RATE_CURVE",
+            Self::Index => "INSTRUMENT_TYPE_INDEX",
+            Self::ListedOption => "INSTRUMENT_TYPE_LISTED_OPTION",
+            Self::Future => "INSTRUMENT_TYPE_FUTURE",
+            Self::FutureOption => "INSTRUMENT_TYPE_FUTURE_OPTION",
+            Self::Commodity => "INSTRUMENT_TYPE_COMMODITY",
+            Self::Bond => "INSTRUMENT_TYPE_BOND",
+            Self::MbsPool => "INSTRUMENT_TYPE_MBS_POOL",
+            Self::Tba => "INSTRUMENT_TYPE_TBA",
+            Self::CmoTranche => "INSTRUMENT_TYPE_CMO_TRANCHE",
+            Self::CertificateOfDeposit => "INSTRUMENT_TYPE_CERTIFICATE_OF_DEPOSIT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INSTRUMENT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "INSTRUMENT_TYPE_MONEY_MARKET_FUND" => Some(Self::MoneyMarketFund),
+            "INSTRUMENT_TYPE_BINARY_EVENT_CONTRACT" => Some(Self::BinaryEventContract),
+            "INSTRUMENT_TYPE_INTEREST_RATE" => Some(Self::InterestRate),
+            "INSTRUMENT_TYPE_RATE_CURVE" => Some(Self::RateCurve),
+            "INSTRUMENT_TYPE_INDEX" => Some(Self::Index),
+            "INSTRUMENT_TYPE_LISTED_OPTION" => Some(Self::ListedOption),
+            "INSTRUMENT_TYPE_FUTURE" => Some(Self::Future),
+            "INSTRUMENT_TYPE_FUTURE_OPTION" => Some(Self::FutureOption),
+            "INSTRUMENT_TYPE_COMMODITY" => Some(Self::Commodity),
+            "INSTRUMENT_TYPE_BOND" => Some(Self::Bond),
+            "INSTRUMENT_TYPE_MBS_POOL" => Some(Self::MbsPool),
+            "INSTRUMENT_TYPE_TBA" => Some(Self::Tba),
+            "INSTRUMENT_TYPE_CMO_TRANCHE" => Some(Self::CmoTranche),
+            "INSTRUMENT_TYPE_CERTIFICATE_OF_DEPOSIT" => Some(Self::CertificateOfDeposit),
+            _ => None,
+        }
+    }
+}
+/// What a money market fund invests in.
+/// A mirror of meridian.v1.MoneyMarketFundCategory.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MoneyMarketFundCategory {
+    Unspecified = 0,
+    /// Cash, government securities and repurchase agreements backed by them.
+    Government = 1,
+    /// Also corporate short-term debt.
+    Prime = 2,
+    /// Short-term municipal debt.
+    TaxExempt = 3,
+}
+impl MoneyMarketFundCategory {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "MONEY_MARKET_FUND_CATEGORY_UNSPECIFIED",
+            Self::Government => "MONEY_MARKET_FUND_CATEGORY_GOVERNMENT",
+            Self::Prime => "MONEY_MARKET_FUND_CATEGORY_PRIME",
+            Self::TaxExempt => "MONEY_MARKET_FUND_CATEGORY_TAX_EXEMPT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "MONEY_MARKET_FUND_CATEGORY_UNSPECIFIED" => Some(Self::Unspecified),
+            "MONEY_MARKET_FUND_CATEGORY_GOVERNMENT" => Some(Self::Government),
+            "MONEY_MARKET_FUND_CATEGORY_PRIME" => Some(Self::Prime),
+            "MONEY_MARKET_FUND_CATEGORY_TAX_EXEMPT" => Some(Self::TaxExempt),
+            _ => None,
+        }
+    }
+}
+/// Whom a money market fund is offered to.
+/// A mirror of meridian.v1.MoneyMarketFundInvestors.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MoneyMarketFundInvestors {
+    Unspecified = 0,
+    /// Natural persons only.
+    Retail = 1,
+    Institutional = 2,
+}
+impl MoneyMarketFundInvestors {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "MONEY_MARKET_FUND_INVESTORS_UNSPECIFIED",
+            Self::Retail => "MONEY_MARKET_FUND_INVESTORS_RETAIL",
+            Self::Institutional => "MONEY_MARKET_FUND_INVESTORS_INSTITUTIONAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "MONEY_MARKET_FUND_INVESTORS_UNSPECIFIED" => Some(Self::Unspecified),
+            "MONEY_MARKET_FUND_INVESTORS_RETAIL" => Some(Self::Retail),
+            "MONEY_MARKET_FUND_INVESTORS_INSTITUTIONAL" => Some(Self::Institutional),
+            _ => None,
+        }
+    }
+}
+/// How a money market fund prices its shares.
+/// A mirror of meridian.v1.MoneyMarketFundNav.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MoneyMarketFundNav {
+    Unspecified = 0,
+    /// A stable share price of 1.00: the book takes its position as one lot at
+    /// stable value (W9.1).
+    Stable = 1,
+    /// A share price that floats with its holdings: lots like any fund.
+    Floating = 2,
+}
+impl MoneyMarketFundNav {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "MONEY_MARKET_FUND_NAV_UNSPECIFIED",
+            Self::Stable => "MONEY_MARKET_FUND_NAV_STABLE",
+            Self::Floating => "MONEY_MARKET_FUND_NAV_FLOATING",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "MONEY_MARKET_FUND_NAV_UNSPECIFIED" => Some(Self::Unspecified),
+            "MONEY_MARKET_FUND_NAV_STABLE" => Some(Self::Stable),
+            "MONEY_MARKET_FUND_NAV_FLOATING" => Some(Self::Floating),
+            _ => None,
+        }
+    }
+}
+/// When a money market fund charges a fee on redemptions.
+/// A mirror of meridian.v1.LiquidityFeeRegime.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum LiquidityFeeRegime {
+    Unspecified = 0,
+    /// Charged when daily net redemptions pass 5% of net assets: an
+    /// institutional prime or tax-exempt fund.
+    Mandatory = 1,
+    /// At the board's discretion, where in the fund's interest.
+    Discretionary = 2,
+    /// No liquidity fee: a government fund that has not chosen one, which
+    /// neither of the others describes (contract v12).
+    None = 3,
+}
+impl LiquidityFeeRegime {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "LIQUIDITY_FEE_REGIME_UNSPECIFIED",
+            Self::Mandatory => "LIQUIDITY_FEE_REGIME_MANDATORY",
+            Self::Discretionary => "LIQUIDITY_FEE_REGIME_DISCRETIONARY",
+            Self::None => "LIQUIDITY_FEE_REGIME_NONE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "LIQUIDITY_FEE_REGIME_UNSPECIFIED" => Some(Self::Unspecified),
+            "LIQUIDITY_FEE_REGIME_MANDATORY" => Some(Self::Mandatory),
+            "LIQUIDITY_FEE_REGIME_DISCRETIONARY" => Some(Self::Discretionary),
+            "LIQUIDITY_FEE_REGIME_NONE" => Some(Self::None),
+            _ => None,
+        }
+    }
+}
+/// Contract v29 (676): which kind of debt security a bond is, after FIX
+/// SecurityType (167).
+/// A mirror of meridian.v1.DebtSecurityType.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum DebtSecurityType {
+    /// Refused.
+    Unspecified = 0,
+    /// A US Treasury bill (FIX 167 TBILL), a zero coupon.
+    Tbill = 1,
+    /// A US Treasury note (TNOTE).
+    Tnote = 2,
+    /// A US Treasury bond (TBOND).
+    Tbond = 3,
+    /// A Treasury inflation-protected security (TIPS).
+    Tips = 4,
+    /// A floating rate note (FRN): a Treasury FRN indexed to the 13-week bill, or
+    /// an agency or corporate floater.
+    Frn = 5,
+    /// A STRIPS interest component (TINT), a zero coupon.
+    Tint = 6,
+    /// A STRIPS principal component (TPRN), a zero coupon.
+    Tprn = 7,
+    /// A US agency coupon debenture (FAC).
+    Fac = 8,
+    /// A US agency discount note (FADN).
+    Fadn = 9,
+    /// A corporate bond (CORP).
+    Corp = 10,
+    /// A Yankee bond: a USD bond of a foreign issuer registered in the US (YANK).
+    Yank = 11,
+    /// A municipal general obligation bond (GO).
+    Go = 12,
+    /// A municipal revenue bond (REV).
+    Rev = 13,
+    /// A supranational bond (SUPRA); booked, its minting and curation wait for USD
+    /// EM (675).
+    Supra = 14,
+}
+impl DebtSecurityType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "DEBT_SECURITY_TYPE_UNSPECIFIED",
+            Self::Tbill => "DEBT_SECURITY_TYPE_TBILL",
+            Self::Tnote => "DEBT_SECURITY_TYPE_TNOTE",
+            Self::Tbond => "DEBT_SECURITY_TYPE_TBOND",
+            Self::Tips => "DEBT_SECURITY_TYPE_TIPS",
+            Self::Frn => "DEBT_SECURITY_TYPE_FRN",
+            Self::Tint => "DEBT_SECURITY_TYPE_TINT",
+            Self::Tprn => "DEBT_SECURITY_TYPE_TPRN",
+            Self::Fac => "DEBT_SECURITY_TYPE_FAC",
+            Self::Fadn => "DEBT_SECURITY_TYPE_FADN",
+            Self::Corp => "DEBT_SECURITY_TYPE_CORP",
+            Self::Yank => "DEBT_SECURITY_TYPE_YANK",
+            Self::Go => "DEBT_SECURITY_TYPE_GO",
+            Self::Rev => "DEBT_SECURITY_TYPE_REV",
+            Self::Supra => "DEBT_SECURITY_TYPE_SUPRA",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "DEBT_SECURITY_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "DEBT_SECURITY_TYPE_TBILL" => Some(Self::Tbill),
+            "DEBT_SECURITY_TYPE_TNOTE" => Some(Self::Tnote),
+            "DEBT_SECURITY_TYPE_TBOND" => Some(Self::Tbond),
+            "DEBT_SECURITY_TYPE_TIPS" => Some(Self::Tips),
+            "DEBT_SECURITY_TYPE_FRN" => Some(Self::Frn),
+            "DEBT_SECURITY_TYPE_TINT" => Some(Self::Tint),
+            "DEBT_SECURITY_TYPE_TPRN" => Some(Self::Tprn),
+            "DEBT_SECURITY_TYPE_FAC" => Some(Self::Fac),
+            "DEBT_SECURITY_TYPE_FADN" => Some(Self::Fadn),
+            "DEBT_SECURITY_TYPE_CORP" => Some(Self::Corp),
+            "DEBT_SECURITY_TYPE_YANK" => Some(Self::Yank),
+            "DEBT_SECURITY_TYPE_GO" => Some(Self::Go),
+            "DEBT_SECURITY_TYPE_REV" => Some(Self::Rev),
+            "DEBT_SECURITY_TYPE_SUPRA" => Some(Self::Supra),
+            _ => None,
+        }
+    }
+}
+/// Contract v29 (587, 677): the issuer's class, mapped to CDM's
+/// CollateralEntityTypeEnum.
+/// A mirror of meridian.v1.IssuerType.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IssuerType {
+    /// Refused.
+    Unspecified = 0,
+    /// A national government or its treasury: CDM SovereignCentralBank.
+    Sovereign = 1,
+    /// A government agency or sponsored enterprise (FHLB, Farm Credit, Fannie Mae,
+    /// Freddie Mac, TVA, Ginnie Mae): CDM QuasiGovernment.
+    Agency = 2,
+    /// A supranational entity: CDM SupraNational.
+    Supranational = 3,
+    /// A state, province or region issuing outside a municipal regime: CDM
+    /// RegionalGovernment.
+    SubSovereign = 4,
+    /// A company: CDM Corporate.
+    Corporate = 5,
+    /// A US state or local issuer under MSRB's rules: CDM RegionalGovernment, held
+    /// apart on purpose.
+    Municipal = 6,
+}
+impl IssuerType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ISSUER_TYPE_UNSPECIFIED",
+            Self::Sovereign => "ISSUER_TYPE_SOVEREIGN",
+            Self::Agency => "ISSUER_TYPE_AGENCY",
+            Self::Supranational => "ISSUER_TYPE_SUPRANATIONAL",
+            Self::SubSovereign => "ISSUER_TYPE_SUB_SOVEREIGN",
+            Self::Corporate => "ISSUER_TYPE_CORPORATE",
+            Self::Municipal => "ISSUER_TYPE_MUNICIPAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ISSUER_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "ISSUER_TYPE_SOVEREIGN" => Some(Self::Sovereign),
+            "ISSUER_TYPE_AGENCY" => Some(Self::Agency),
+            "ISSUER_TYPE_SUPRANATIONAL" => Some(Self::Supranational),
+            "ISSUER_TYPE_SUB_SOVEREIGN" => Some(Self::SubSovereign),
+            "ISSUER_TYPE_CORPORATE" => Some(Self::Corporate),
+            "ISSUER_TYPE_MUNICIPAL" => Some(Self::Municipal),
+            _ => None,
+        }
+    }
+}
+/// Contract v29: how a coupon is set (FIX CouponType, 1946).
+/// A mirror of meridian.v1.CouponType.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum CouponType {
+    /// Refused.
+    Unspecified = 0,
+    /// A fixed rate (FIX CouponType 1946 = 1, fixed rate).
+    Fixed = 1,
+    /// An index plus a spread, reset by `floating` (1946 = 2, floating rate).
+    Floating = 2,
+    /// No coupon: a bill, a STRIPS component, a zero (1946 = 0, zero).
+    Zero = 3,
+    /// Fixed rates stepping on dates in `coupon_steps` (1946 = 3, structured).
+    Step = 4,
+}
+impl CouponType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COUPON_TYPE_UNSPECIFIED",
+            Self::Fixed => "COUPON_TYPE_FIXED",
+            Self::Floating => "COUPON_TYPE_FLOATING",
+            Self::Zero => "COUPON_TYPE_ZERO",
+            Self::Step => "COUPON_TYPE_STEP",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COUPON_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "COUPON_TYPE_FIXED" => Some(Self::Fixed),
+            "COUPON_TYPE_FLOATING" => Some(Self::Floating),
+            "COUPON_TYPE_ZERO" => Some(Self::Zero),
+            "COUPON_TYPE_STEP" => Some(Self::Step),
+            _ => None,
+        }
+    }
+}
+/// Contract v29: how a payment's record date is set.
+/// A mirror of meridian.v1.RecordDateRule.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RecordDateRule {
+    /// Not stated: the record is incomplete, listing it.
+    Unspecified = 0,
+    /// Record_date_days calendar days before each payment date (a corporate's 15th
+    /// of the month before).
+    CalendarDaysBeforePayment = 1,
+    /// Record_date_days business days before each payment date, on the payment
+    /// calendar.
+    BusinessDaysBeforePayment = 2,
+    /// The last calendar day of the month before the payment month, as agency
+    /// pools record holders.
+    LastDayOfPriorMonth = 3,
+}
+impl RecordDateRule {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RECORD_DATE_RULE_UNSPECIFIED",
+            Self::CalendarDaysBeforePayment => {
+                "RECORD_DATE_RULE_CALENDAR_DAYS_BEFORE_PAYMENT"
+            }
+            Self::BusinessDaysBeforePayment => {
+                "RECORD_DATE_RULE_BUSINESS_DAYS_BEFORE_PAYMENT"
+            }
+            Self::LastDayOfPriorMonth => "RECORD_DATE_RULE_LAST_DAY_OF_PRIOR_MONTH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RECORD_DATE_RULE_UNSPECIFIED" => Some(Self::Unspecified),
+            "RECORD_DATE_RULE_CALENDAR_DAYS_BEFORE_PAYMENT" => {
+                Some(Self::CalendarDaysBeforePayment)
+            }
+            "RECORD_DATE_RULE_BUSINESS_DAYS_BEFORE_PAYMENT" => {
+                Some(Self::BusinessDaysBeforePayment)
+            }
+            "RECORD_DATE_RULE_LAST_DAY_OF_PRIOR_MONTH" => Some(Self::LastDayOfPriorMonth),
+            _ => None,
+        }
+    }
+}
+/// Contract v29: a bond's claim rank (CDM DebtSeniorityEnum).
+/// A mirror of meridian.v1.Seniority.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum Seniority {
+    /// Not stated by the platform's source.
+    Unspecified = 0,
+    /// Secured: CDM DebtSeniorityEnum Secured.
+    Secured = 1,
+    /// Senior unsecured: CDM Senior.
+    Senior = 2,
+    /// Subordinated: CDM Subordinated.
+    Subordinated = 3,
+}
+impl Seniority {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SENIORITY_UNSPECIFIED",
+            Self::Secured => "SENIORITY_SECURED",
+            Self::Senior => "SENIORITY_SENIOR",
+            Self::Subordinated => "SENIORITY_SUBORDINATED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SENIORITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "SENIORITY_SECURED" => Some(Self::Secured),
+            "SENIORITY_SENIOR" => Some(Self::Senior),
+            "SENIORITY_SUBORDINATED" => Some(Self::Subordinated),
+            _ => None,
+        }
+    }
+}
+/// Contract v29 (679): a redemption window's kind.
+/// A mirror of meridian.v1.RedemptionKind.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RedemptionKind {
+    /// Refused.
+    Unspecified = 0,
+    /// The greater of par and the present value of the remaining payments at the
+    /// benchmark plus a spread, to the par call date (a corporate's make-whole).
+    MakeWhole = 1,
+    /// At par, 100.
+    Par = 2,
+    /// At a stated price above par, stepping down by row.
+    Premium = 3,
+    /// An optional redemption at the sinking-fund price, beside the mandatory
+    /// schedule in sinking_funds.
+    SinkingFund = 4,
+}
+impl RedemptionKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "REDEMPTION_KIND_UNSPECIFIED",
+            Self::MakeWhole => "REDEMPTION_KIND_MAKE_WHOLE",
+            Self::Par => "REDEMPTION_KIND_PAR",
+            Self::Premium => "REDEMPTION_KIND_PREMIUM",
+            Self::SinkingFund => "REDEMPTION_KIND_SINKING_FUND",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "REDEMPTION_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "REDEMPTION_KIND_MAKE_WHOLE" => Some(Self::MakeWhole),
+            "REDEMPTION_KIND_PAR" => Some(Self::Par),
+            "REDEMPTION_KIND_PREMIUM" => Some(Self::Premium),
+            "REDEMPTION_KIND_SINKING_FUND" => Some(Self::SinkingFund),
+            _ => None,
+        }
+    }
+}
+/// Contract v29 (679): when in its window a redemption may be made.
+/// A mirror of meridian.v1.RedemptionStyle.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RedemptionStyle {
+    /// Refused.
+    Unspecified = 0,
+    /// On from_date only.
+    OneDate = 1,
+    /// On each coupon date from from_date to to_date.
+    Bermudan = 2,
+    /// On any business day from from_date to to_date, after its notice.
+    Continuous = 3,
+}
+impl RedemptionStyle {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "REDEMPTION_STYLE_UNSPECIFIED",
+            Self::OneDate => "REDEMPTION_STYLE_ONE_DATE",
+            Self::Bermudan => "REDEMPTION_STYLE_BERMUDAN",
+            Self::Continuous => "REDEMPTION_STYLE_CONTINUOUS",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "REDEMPTION_STYLE_UNSPECIFIED" => Some(Self::Unspecified),
+            "REDEMPTION_STYLE_ONE_DATE" => Some(Self::OneDate),
+            "REDEMPTION_STYLE_BERMUDAN" => Some(Self::Bermudan),
+            "REDEMPTION_STYLE_CONTINUOUS" => Some(Self::Continuous),
+            _ => None,
+        }
+    }
+}
+/// Contract v29: a municipal's federal tax status.
+/// A mirror of meridian.v1.FederalTaxStatus.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FederalTaxStatus {
+    /// Not stated: the record is incomplete, listing it.
+    Unspecified = 0,
+    /// Interest exempt from federal income tax.
+    Exempt = 1,
+    /// Interest taxable federally (a taxable municipal).
+    Taxable = 2,
+}
+impl FederalTaxStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "FEDERAL_TAX_STATUS_UNSPECIFIED",
+            Self::Exempt => "FEDERAL_TAX_STATUS_EXEMPT",
+            Self::Taxable => "FEDERAL_TAX_STATUS_TAXABLE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FEDERAL_TAX_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "FEDERAL_TAX_STATUS_EXEMPT" => Some(Self::Exempt),
+            "FEDERAL_TAX_STATUS_TAXABLE" => Some(Self::Taxable),
+            _ => None,
+        }
+    }
+}
+/// Contract v29: a municipal's refunding, a dated term version on the event
+/// (decisions/034).
+/// A mirror of meridian.v1.RefundingStatus.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RefundingStatus {
+    /// None stated.
+    Unspecified = 0,
+    /// Pre-refunded: escrowed to a call date, refunded_to_date.
+    PreRefunded = 1,
+    /// Escrowed to maturity.
+    EscrowedToMaturity = 2,
+}
+impl RefundingStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "REFUNDING_STATUS_UNSPECIFIED",
+            Self::PreRefunded => "REFUNDING_STATUS_PRE_REFUNDED",
+            Self::EscrowedToMaturity => "REFUNDING_STATUS_ESCROWED_TO_MATURITY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "REFUNDING_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "REFUNDING_STATUS_PRE_REFUNDED" => Some(Self::PreRefunded),
+            "REFUNDING_STATUS_ESCROWED_TO_MATURITY" => Some(Self::EscrowedToMaturity),
+            _ => None,
+        }
+    }
+}
+/// A mirror of meridian.v1.PutOrCall.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum PutOrCall {
+    /// Refused.
+    Unspecified = 0,
+    /// A put: the right to sell the deliverable at the strike.
+    Put = 1,
+    /// A call: the right to buy the deliverable at the strike.
+    Call = 2,
+}
+impl PutOrCall {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PUT_OR_CALL_UNSPECIFIED",
+            Self::Put => "PUT_OR_CALL_PUT",
+            Self::Call => "PUT_OR_CALL_CALL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PUT_OR_CALL_UNSPECIFIED" => Some(Self::Unspecified),
+            "PUT_OR_CALL_PUT" => Some(Self::Put),
+            "PUT_OR_CALL_CALL" => Some(Self::Call),
+            _ => None,
+        }
+    }
+}
+/// A mirror of meridian.v1.ExerciseStyle.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ExerciseStyle {
+    /// Refused.
+    Unspecified = 0,
+    /// Exercisable on any business day to expiration.
+    American = 1,
+    /// Exercisable at expiration only.
+    European = 2,
+}
+impl ExerciseStyle {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EXERCISE_STYLE_UNSPECIFIED",
+            Self::American => "EXERCISE_STYLE_AMERICAN",
+            Self::European => "EXERCISE_STYLE_EUROPEAN",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EXERCISE_STYLE_UNSPECIFIED" => Some(Self::Unspecified),
+            "EXERCISE_STYLE_AMERICAN" => Some(Self::American),
+            "EXERCISE_STYLE_EUROPEAN" => Some(Self::European),
+            _ => None,
+        }
+    }
+}
+/// A mirror of meridian.v1.SettlementMethod.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SettlementMethod {
+    /// Refused.
+    Unspecified = 0,
+    /// The deliverable changes hands on exercise; for a future option, the
+    /// future.
+    Physical = 1,
+    /// Cash against the settlement value on exercise.
+    Cash = 2,
+}
+impl SettlementMethod {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SETTLEMENT_METHOD_UNSPECIFIED",
+            Self::Physical => "SETTLEMENT_METHOD_PHYSICAL",
+            Self::Cash => "SETTLEMENT_METHOD_CASH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SETTLEMENT_METHOD_UNSPECIFIED" => Some(Self::Unspecified),
+            "SETTLEMENT_METHOD_PHYSICAL" => Some(Self::Physical),
+            "SETTLEMENT_METHOD_CASH" => Some(Self::Cash),
+            _ => None,
+        }
+    }
+}
+/// A mirror of meridian.v1.SettlementTime.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SettlementTime {
+    /// Not stated: on a physically settled option, where it does not apply.
+    Unspecified = 0,
+    /// Settled on the expiration day's opening prints (SPX's monthly series).
+    Am = 1,
+    /// Settled on the expiration day's close (SPXW).
+    Pm = 2,
+}
+impl SettlementTime {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SETTLEMENT_TIME_UNSPECIFIED",
+            Self::Am => "SETTLEMENT_TIME_AM",
+            Self::Pm => "SETTLEMENT_TIME_PM",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SETTLEMENT_TIME_UNSPECIFIED" => Some(Self::Unspecified),
+            "SETTLEMENT_TIME_AM" => Some(Self::Am),
+            "SETTLEMENT_TIME_PM" => Some(Self::Pm),
+            _ => None,
+        }
+    }
+}
+/// Contract v29: the agency of a pool, a TBA or a REMIC class.
+/// A mirror of meridian.v1.MortgageAgency.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MortgageAgency {
+    /// Refused.
+    Unspecified = 0,
+    /// Fannie Mae.
+    Fnma = 1,
+    /// Freddie Mac.
+    Fhlmc = 2,
+    /// Ginnie Mae.
+    Gnma = 3,
+}
+impl MortgageAgency {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "MORTGAGE_AGENCY_UNSPECIFIED",
+            Self::Fnma => "MORTGAGE_AGENCY_FNMA",
+            Self::Fhlmc => "MORTGAGE_AGENCY_FHLMC",
+            Self::Gnma => "MORTGAGE_AGENCY_GNMA",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "MORTGAGE_AGENCY_UNSPECIFIED" => Some(Self::Unspecified),
+            "MORTGAGE_AGENCY_FNMA" => Some(Self::Fnma),
+            "MORTGAGE_AGENCY_FHLMC" => Some(Self::Fhlmc),
+            "MORTGAGE_AGENCY_GNMA" => Some(Self::Gnma),
+            _ => None,
+        }
+    }
+}
+/// Contract v29 (681): which of SIFMA's monthly class dates a TBA settles on.
+/// A mirror of meridian.v1.SifmaSettlementClass.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SifmaSettlementClass {
+    /// Not stated: the record is incomplete, listing it.
+    Unspecified = 0,
+    /// SIFMA class A: 30-year UMBS.
+    A = 1,
+    /// SIFMA class B: 15-year UMBS and Ginnie Mae.
+    B = 2,
+    /// SIFMA class C: 30-year Ginnie Mae.
+    C = 3,
+    /// SIFMA class D: balloons and ARMs.
+    D = 4,
+}
+impl SifmaSettlementClass {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SIFMA_SETTLEMENT_CLASS_UNSPECIFIED",
+            Self::A => "SIFMA_SETTLEMENT_CLASS_A",
+            Self::B => "SIFMA_SETTLEMENT_CLASS_B",
+            Self::C => "SIFMA_SETTLEMENT_CLASS_C",
+            Self::D => "SIFMA_SETTLEMENT_CLASS_D",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SIFMA_SETTLEMENT_CLASS_UNSPECIFIED" => Some(Self::Unspecified),
+            "SIFMA_SETTLEMENT_CLASS_A" => Some(Self::A),
+            "SIFMA_SETTLEMENT_CLASS_B" => Some(Self::B),
+            "SIFMA_SETTLEMENT_CLASS_C" => Some(Self::C),
+            "SIFMA_SETTLEMENT_CLASS_D" => Some(Self::D),
+            _ => None,
+        }
+    }
+}
+/// Contract v29 (682): a REMIC class's principal type, as the prospectus
+/// supplement's principal-type column lists it.
+/// A mirror of meridian.v1.PrincipalType.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum PrincipalType {
+    /// Refused.
+    Unspecified = 0,
+    /// Sequential pay.
+    Sequential = 1,
+    /// Planned amortization class.
+    Pac = 2,
+    /// Targeted amortization class.
+    Tac = 3,
+    /// Support (companion) class.
+    Support = 4,
+    /// Notional: no principal, an IO's balance a notional amount.
+    Notional = 5,
+}
+impl PrincipalType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PRINCIPAL_TYPE_UNSPECIFIED",
+            Self::Sequential => "PRINCIPAL_TYPE_SEQUENTIAL",
+            Self::Pac => "PRINCIPAL_TYPE_PAC",
+            Self::Tac => "PRINCIPAL_TYPE_TAC",
+            Self::Support => "PRINCIPAL_TYPE_SUPPORT",
+            Self::Notional => "PRINCIPAL_TYPE_NOTIONAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PRINCIPAL_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "PRINCIPAL_TYPE_SEQUENTIAL" => Some(Self::Sequential),
+            "PRINCIPAL_TYPE_PAC" => Some(Self::Pac),
+            "PRINCIPAL_TYPE_TAC" => Some(Self::Tac),
+            "PRINCIPAL_TYPE_SUPPORT" => Some(Self::Support),
+            "PRINCIPAL_TYPE_NOTIONAL" => Some(Self::Notional),
+            _ => None,
+        }
+    }
+}
+/// Contract v29 (682): a REMIC class's interest type, as the prospectus
+/// supplement's interest-type column lists it.
+/// A mirror of meridian.v1.InterestType.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum InterestType {
+    /// Refused.
+    Unspecified = 0,
+    /// Fixed rate.
+    Fixed = 1,
+    /// Floating rate, by `floating`.
+    Floater = 2,
+    /// Inverse floater: a negative multiplier in `floating`.
+    InverseFloater = 3,
+    /// Interest only.
+    Io = 4,
+    /// Principal only.
+    Po = 5,
+    /// Accrual (Z): interest accretes to face until it pays.
+    Z = 6,
+}
+impl InterestType {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INTEREST_TYPE_UNSPECIFIED",
+            Self::Fixed => "INTEREST_TYPE_FIXED",
+            Self::Floater => "INTEREST_TYPE_FLOATER",
+            Self::InverseFloater => "INTEREST_TYPE_INVERSE_FLOATER",
+            Self::Io => "INTEREST_TYPE_IO",
+            Self::Po => "INTEREST_TYPE_PO",
+            Self::Z => "INTEREST_TYPE_Z",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INTEREST_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "INTEREST_TYPE_FIXED" => Some(Self::Fixed),
+            "INTEREST_TYPE_FLOATER" => Some(Self::Floater),
+            "INTEREST_TYPE_INVERSE_FLOATER" => Some(Self::InverseFloater),
+            "INTEREST_TYPE_IO" => Some(Self::Io),
+            "INTEREST_TYPE_PO" => Some(Self::Po),
+            "INTEREST_TYPE_Z" => Some(Self::Z),
             _ => None,
         }
     }
@@ -18022,111 +19394,6 @@ impl TcaUnanswered {
         }
     }
 }
-/// What kind of instrument within its asset class (contract v11; the product
-/// owner, 2026-10-02: "Yes to put instrument type into v11 scope"). In the
-/// contract's own words, ISO 10962 (CFI) a reference and not the vocabulary;
-/// a type joins when a workflow needs it, each with its dictionary entry, and
-/// each is under one asset class. Spelled in text as the value's name without
-/// its prefix, lower case: `money_market_fund`.
-/// A mirror of meridian.v1.InstrumentType.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum InstrumentType {
-    /// No type stated: the asset class says all the record says.
-    Unspecified = 0,
-    /// Under fund: a fund that invests in short-term debt under SEC rule 2a-7
-    /// and aims to keep its value, with the attributes of MoneyMarketFund.
-    /// Held as a fund, never as cash, even where a custodian sweeps cash into it.
-    MoneyMarketFund = 1,
-    /// Under event_contract (contract v19): a contract paying a fixed amount if
-    /// an event happens and nothing if it does not, with the attributes of
-    /// BinaryEventContract. A venue's YES and NO tokens are two instruments,
-    /// each one.
-    BinaryEventContract = 2,
-    /// Under referential (contract v27; the rates slice): a reference rate --
-    /// SOFR, EFFR, €STR, an average, a bound of the FOMC range.
-    InterestRate = 3,
-    /// Under referential (contract v27): a rate curve, one record whose points
-    /// are the lake's rows by tenor -- Treasury's par curves, the Board's zero
-    /// curve.
-    RateCurve = 4,
-    /// Under referential (contract v27): an index -- the SOFR Index.
-    Index = 5,
-    /// Contract v28: Under derivative: a listed equity, ETF or index option, one
-    /// series a record, with the attributes of ListedOption.
-    ListedOption = 6,
-    /// Contract v28: Under derivative: a listed future, one contract month a
-    /// record, with the attributes of FutureContract.
-    Future = 7,
-    /// Contract v28: Under derivative: an option whose underlying is a future
-    /// record, with the attributes of ListedOption.
-    FutureOption = 8,
-    /// Contract v28: Under referential: a commodity a future is written on, never
-    /// held.
-    Commodity = 9,
-    /// Contract v29: under debt: a bond -- a Treasury, a STRIPS component, an
-    /// agency debenture or discount note, a corporate, a municipal; FIX
-    /// SecurityType (167) a field of Bond.
-    Bond = 10,
-    /// Contract v29: under debt: an agency pass-through pool, with the attributes
-    /// of MbsPool; its factor the lake's.
-    MbsPool = 11,
-    /// Contract v29: under debt: an agency TBA by program, coupon, term and
-    /// settlement month, with the attributes of Tba.
-    Tba = 12,
-    /// Contract v29: under debt: an agency REMIC class, with the attributes of
-    /// CmoTranche.
-    CmoTranche = 13,
-    /// Contract v29: under debt: a brokered certificate of deposit, with the
-    /// attributes of CertificateOfDeposit.
-    CertificateOfDeposit = 14,
-}
-impl InstrumentType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INSTRUMENT_TYPE_UNSPECIFIED",
-            Self::MoneyMarketFund => "INSTRUMENT_TYPE_MONEY_MARKET_FUND",
-            Self::BinaryEventContract => "INSTRUMENT_TYPE_BINARY_EVENT_CONTRACT",
-            Self::InterestRate => "INSTRUMENT_TYPE_INTEREST_RATE",
-            Self::RateCurve => "INSTRUMENT_TYPE_RATE_CURVE",
-            Self::Index => "INSTRUMENT_TYPE_INDEX",
-            Self::ListedOption => "INSTRUMENT_TYPE_LISTED_OPTION",
-            Self::Future => "INSTRUMENT_TYPE_FUTURE",
-            Self::FutureOption => "INSTRUMENT_TYPE_FUTURE_OPTION",
-            Self::Commodity => "INSTRUMENT_TYPE_COMMODITY",
-            Self::Bond => "INSTRUMENT_TYPE_BOND",
-            Self::MbsPool => "INSTRUMENT_TYPE_MBS_POOL",
-            Self::Tba => "INSTRUMENT_TYPE_TBA",
-            Self::CmoTranche => "INSTRUMENT_TYPE_CMO_TRANCHE",
-            Self::CertificateOfDeposit => "INSTRUMENT_TYPE_CERTIFICATE_OF_DEPOSIT",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INSTRUMENT_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "INSTRUMENT_TYPE_MONEY_MARKET_FUND" => Some(Self::MoneyMarketFund),
-            "INSTRUMENT_TYPE_BINARY_EVENT_CONTRACT" => Some(Self::BinaryEventContract),
-            "INSTRUMENT_TYPE_INTEREST_RATE" => Some(Self::InterestRate),
-            "INSTRUMENT_TYPE_RATE_CURVE" => Some(Self::RateCurve),
-            "INSTRUMENT_TYPE_INDEX" => Some(Self::Index),
-            "INSTRUMENT_TYPE_LISTED_OPTION" => Some(Self::ListedOption),
-            "INSTRUMENT_TYPE_FUTURE" => Some(Self::Future),
-            "INSTRUMENT_TYPE_FUTURE_OPTION" => Some(Self::FutureOption),
-            "INSTRUMENT_TYPE_COMMODITY" => Some(Self::Commodity),
-            "INSTRUMENT_TYPE_BOND" => Some(Self::Bond),
-            "INSTRUMENT_TYPE_MBS_POOL" => Some(Self::MbsPool),
-            "INSTRUMENT_TYPE_TBA" => Some(Self::Tba),
-            "INSTRUMENT_TYPE_CMO_TRANCHE" => Some(Self::CmoTranche),
-            "INSTRUMENT_TYPE_CERTIFICATE_OF_DEPOSIT" => Some(Self::CertificateOfDeposit),
-            _ => None,
-        }
-    }
-}
 /// A mirror of meridian.v1.FilingKind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -18884,1048 +20151,6 @@ impl RatingActionKind {
         }
     }
 }
-/// The kind of claim holding an instrument gives. A closed list, ruled by the
-/// product owner (sdk-contract/asset-class-is-an-enum, 2026-09-28 and
-/// 2026-09-30); a class joins it by a ruling, never because a feed sent one.
-/// Spelled in text as the value's name without its prefix, lower case:
-/// `equity`, `debt`, `fund`, `derivative`, `crypto_asset`, `event_contract`,
-/// `cash`.
-///
-/// What kind of instrument within a class is its instrument type
-/// (InstrumentType, contract v11), which grows one type at a time as a
-/// workflow needs it.
-/// A mirror of meridian.v1.AssetClass.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum AssetClass {
-    /// No class. Held only by a stub minted from a deployment's miss (W3.4),
-    /// which may not know one; activating an instrument requires a class (W1.8).
-    Unspecified = 0,
-    /// A share of ownership.
-    Equity = 1,
-    /// Somebody owes the holder.
-    Debt = 2,
-    /// A share of a pool: ETFs and mutual funds among them.
-    Fund = 3,
-    /// A contract whose value comes from something else: options and futures
-    /// among them.
-    Derivative = 4,
-    CryptoAsset = 5,
-    /// Pays on whether an event happens.
-    EventContract = 6,
-    /// A holding of a currency's cash instrument (spec/the-account-side-fits-every-venue).
-    Cash = 7,
-    /// Contract v27 (W1.1; spec/a-public-rates-and-filings-data-plugin, Q3):
-    /// what the lake observes and nobody holds -- an interest rate, a rate
-    /// curve, an index -- following ISO 10962's category T. Never held: W9
-    /// refuses a position in one.
-    Referential = 8,
-}
-impl AssetClass {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "ASSET_CLASS_UNSPECIFIED",
-            Self::Equity => "ASSET_CLASS_EQUITY",
-            Self::Debt => "ASSET_CLASS_DEBT",
-            Self::Fund => "ASSET_CLASS_FUND",
-            Self::Derivative => "ASSET_CLASS_DERIVATIVE",
-            Self::CryptoAsset => "ASSET_CLASS_CRYPTO_ASSET",
-            Self::EventContract => "ASSET_CLASS_EVENT_CONTRACT",
-            Self::Cash => "ASSET_CLASS_CASH",
-            Self::Referential => "ASSET_CLASS_REFERENTIAL",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "ASSET_CLASS_UNSPECIFIED" => Some(Self::Unspecified),
-            "ASSET_CLASS_EQUITY" => Some(Self::Equity),
-            "ASSET_CLASS_DEBT" => Some(Self::Debt),
-            "ASSET_CLASS_FUND" => Some(Self::Fund),
-            "ASSET_CLASS_DERIVATIVE" => Some(Self::Derivative),
-            "ASSET_CLASS_CRYPTO_ASSET" => Some(Self::CryptoAsset),
-            "ASSET_CLASS_EVENT_CONTRACT" => Some(Self::EventContract),
-            "ASSET_CLASS_CASH" => Some(Self::Cash),
-            "ASSET_CLASS_REFERENTIAL" => Some(Self::Referential),
-            _ => None,
-        }
-    }
-}
-/// Lifecycle. The transition verbs are the commands; nothing sets this directly.
-/// A mirror of meridian.v1.InstrumentLifecycleState.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum InstrumentLifecycleState {
-    Unspecified = 0,
-    /// Identity exists, attributes may be incomplete. A holding can reference it,
-    /// which is the point: a position may arrive before anyone has decided what
-    /// the instrument is.
-    Define = 1,
-    /// Fully defined.
-    Active = 2,
-    /// Retired. Existing holdings stay resolvable, because history does not stop
-    /// being true when an instrument stops trading.
-    Decommissioned = 3,
-    /// Contract v28: A listed series past its last lifecycle date, marked by the
-    /// platform: still resolvable for a date it traded, never reused; never set
-    /// on a venue.
-    Expired = 4,
-}
-impl InstrumentLifecycleState {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INSTRUMENT_LIFECYCLE_STATE_UNSPECIFIED",
-            Self::Define => "INSTRUMENT_LIFECYCLE_STATE_DEFINE",
-            Self::Active => "INSTRUMENT_LIFECYCLE_STATE_ACTIVE",
-            Self::Decommissioned => "INSTRUMENT_LIFECYCLE_STATE_DECOMMISSIONED",
-            Self::Expired => "INSTRUMENT_LIFECYCLE_STATE_EXPIRED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INSTRUMENT_LIFECYCLE_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-            "INSTRUMENT_LIFECYCLE_STATE_DEFINE" => Some(Self::Define),
-            "INSTRUMENT_LIFECYCLE_STATE_ACTIVE" => Some(Self::Active),
-            "INSTRUMENT_LIFECYCLE_STATE_DECOMMISSIONED" => Some(Self::Decommissioned),
-            "INSTRUMENT_LIFECYCLE_STATE_EXPIRED" => Some(Self::Expired),
-            _ => None,
-        }
-    }
-}
-/// Which value of a deployment's instrument record (W3, contract v10).
-/// A mirror of meridian.v1.InstrumentField.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum InstrumentField {
-    Unspecified = 0,
-    AssetClass = 1,
-    Currency = 2,
-    Description = 3,
-    /// One of its identifiers, named beside the field.
-    Identifier = 4,
-    /// Contract v11.
-    InstrumentType = 5,
-    MoneyMarketFund = 6,
-    /// Contract v19.
-    BinaryEventContract = 7,
-    /// Contract v30 (ruling 433; approved 2026-11-09): a bond's terms.
-    Bond = 8,
-}
-impl InstrumentField {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INSTRUMENT_FIELD_UNSPECIFIED",
-            Self::AssetClass => "INSTRUMENT_FIELD_ASSET_CLASS",
-            Self::Currency => "INSTRUMENT_FIELD_CURRENCY",
-            Self::Description => "INSTRUMENT_FIELD_DESCRIPTION",
-            Self::Identifier => "INSTRUMENT_FIELD_IDENTIFIER",
-            Self::InstrumentType => "INSTRUMENT_FIELD_INSTRUMENT_TYPE",
-            Self::MoneyMarketFund => "INSTRUMENT_FIELD_MONEY_MARKET_FUND",
-            Self::BinaryEventContract => "INSTRUMENT_FIELD_BINARY_EVENT_CONTRACT",
-            Self::Bond => "INSTRUMENT_FIELD_BOND",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INSTRUMENT_FIELD_UNSPECIFIED" => Some(Self::Unspecified),
-            "INSTRUMENT_FIELD_ASSET_CLASS" => Some(Self::AssetClass),
-            "INSTRUMENT_FIELD_CURRENCY" => Some(Self::Currency),
-            "INSTRUMENT_FIELD_DESCRIPTION" => Some(Self::Description),
-            "INSTRUMENT_FIELD_IDENTIFIER" => Some(Self::Identifier),
-            "INSTRUMENT_FIELD_INSTRUMENT_TYPE" => Some(Self::InstrumentType),
-            "INSTRUMENT_FIELD_MONEY_MARKET_FUND" => Some(Self::MoneyMarketFund),
-            "INSTRUMENT_FIELD_BINARY_EVENT_CONTRACT" => Some(Self::BinaryEventContract),
-            "INSTRUMENT_FIELD_BOND" => Some(Self::Bond),
-            _ => None,
-        }
-    }
-}
-/// What a money market fund invests in.
-/// A mirror of meridian.v1.MoneyMarketFundCategory.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum MoneyMarketFundCategory {
-    Unspecified = 0,
-    /// Cash, government securities and repurchase agreements backed by them.
-    Government = 1,
-    /// Also corporate short-term debt.
-    Prime = 2,
-    /// Short-term municipal debt.
-    TaxExempt = 3,
-}
-impl MoneyMarketFundCategory {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "MONEY_MARKET_FUND_CATEGORY_UNSPECIFIED",
-            Self::Government => "MONEY_MARKET_FUND_CATEGORY_GOVERNMENT",
-            Self::Prime => "MONEY_MARKET_FUND_CATEGORY_PRIME",
-            Self::TaxExempt => "MONEY_MARKET_FUND_CATEGORY_TAX_EXEMPT",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "MONEY_MARKET_FUND_CATEGORY_UNSPECIFIED" => Some(Self::Unspecified),
-            "MONEY_MARKET_FUND_CATEGORY_GOVERNMENT" => Some(Self::Government),
-            "MONEY_MARKET_FUND_CATEGORY_PRIME" => Some(Self::Prime),
-            "MONEY_MARKET_FUND_CATEGORY_TAX_EXEMPT" => Some(Self::TaxExempt),
-            _ => None,
-        }
-    }
-}
-/// Whom a money market fund is offered to.
-/// A mirror of meridian.v1.MoneyMarketFundInvestors.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum MoneyMarketFundInvestors {
-    Unspecified = 0,
-    /// Natural persons only.
-    Retail = 1,
-    Institutional = 2,
-}
-impl MoneyMarketFundInvestors {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "MONEY_MARKET_FUND_INVESTORS_UNSPECIFIED",
-            Self::Retail => "MONEY_MARKET_FUND_INVESTORS_RETAIL",
-            Self::Institutional => "MONEY_MARKET_FUND_INVESTORS_INSTITUTIONAL",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "MONEY_MARKET_FUND_INVESTORS_UNSPECIFIED" => Some(Self::Unspecified),
-            "MONEY_MARKET_FUND_INVESTORS_RETAIL" => Some(Self::Retail),
-            "MONEY_MARKET_FUND_INVESTORS_INSTITUTIONAL" => Some(Self::Institutional),
-            _ => None,
-        }
-    }
-}
-/// How a money market fund prices its shares.
-/// A mirror of meridian.v1.MoneyMarketFundNav.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum MoneyMarketFundNav {
-    Unspecified = 0,
-    /// A stable share price of 1.00: the book takes its position as one lot at
-    /// stable value (W9.1).
-    Stable = 1,
-    /// A share price that floats with its holdings: lots like any fund.
-    Floating = 2,
-}
-impl MoneyMarketFundNav {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "MONEY_MARKET_FUND_NAV_UNSPECIFIED",
-            Self::Stable => "MONEY_MARKET_FUND_NAV_STABLE",
-            Self::Floating => "MONEY_MARKET_FUND_NAV_FLOATING",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "MONEY_MARKET_FUND_NAV_UNSPECIFIED" => Some(Self::Unspecified),
-            "MONEY_MARKET_FUND_NAV_STABLE" => Some(Self::Stable),
-            "MONEY_MARKET_FUND_NAV_FLOATING" => Some(Self::Floating),
-            _ => None,
-        }
-    }
-}
-/// When a money market fund charges a fee on redemptions.
-/// A mirror of meridian.v1.LiquidityFeeRegime.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum LiquidityFeeRegime {
-    Unspecified = 0,
-    /// Charged when daily net redemptions pass 5% of net assets: an
-    /// institutional prime or tax-exempt fund.
-    Mandatory = 1,
-    /// At the board's discretion, where in the fund's interest.
-    Discretionary = 2,
-    /// No liquidity fee: a government fund that has not chosen one, which
-    /// neither of the others describes (contract v12).
-    None = 3,
-}
-impl LiquidityFeeRegime {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "LIQUIDITY_FEE_REGIME_UNSPECIFIED",
-            Self::Mandatory => "LIQUIDITY_FEE_REGIME_MANDATORY",
-            Self::Discretionary => "LIQUIDITY_FEE_REGIME_DISCRETIONARY",
-            Self::None => "LIQUIDITY_FEE_REGIME_NONE",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "LIQUIDITY_FEE_REGIME_UNSPECIFIED" => Some(Self::Unspecified),
-            "LIQUIDITY_FEE_REGIME_MANDATORY" => Some(Self::Mandatory),
-            "LIQUIDITY_FEE_REGIME_DISCRETIONARY" => Some(Self::Discretionary),
-            "LIQUIDITY_FEE_REGIME_NONE" => Some(Self::None),
-            _ => None,
-        }
-    }
-}
-/// Contract v29 (676): which kind of debt security a bond is, after FIX
-/// SecurityType (167).
-/// A mirror of meridian.v1.DebtSecurityType.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum DebtSecurityType {
-    /// Refused.
-    Unspecified = 0,
-    /// A US Treasury bill (FIX 167 TBILL), a zero coupon.
-    Tbill = 1,
-    /// A US Treasury note (TNOTE).
-    Tnote = 2,
-    /// A US Treasury bond (TBOND).
-    Tbond = 3,
-    /// A Treasury inflation-protected security (TIPS).
-    Tips = 4,
-    /// A floating rate note (FRN): a Treasury FRN indexed to the 13-week bill, or
-    /// an agency or corporate floater.
-    Frn = 5,
-    /// A STRIPS interest component (TINT), a zero coupon.
-    Tint = 6,
-    /// A STRIPS principal component (TPRN), a zero coupon.
-    Tprn = 7,
-    /// A US agency coupon debenture (FAC).
-    Fac = 8,
-    /// A US agency discount note (FADN).
-    Fadn = 9,
-    /// A corporate bond (CORP).
-    Corp = 10,
-    /// A Yankee bond: a USD bond of a foreign issuer registered in the US (YANK).
-    Yank = 11,
-    /// A municipal general obligation bond (GO).
-    Go = 12,
-    /// A municipal revenue bond (REV).
-    Rev = 13,
-    /// A supranational bond (SUPRA); booked, its minting and curation wait for USD
-    /// EM (675).
-    Supra = 14,
-}
-impl DebtSecurityType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "DEBT_SECURITY_TYPE_UNSPECIFIED",
-            Self::Tbill => "DEBT_SECURITY_TYPE_TBILL",
-            Self::Tnote => "DEBT_SECURITY_TYPE_TNOTE",
-            Self::Tbond => "DEBT_SECURITY_TYPE_TBOND",
-            Self::Tips => "DEBT_SECURITY_TYPE_TIPS",
-            Self::Frn => "DEBT_SECURITY_TYPE_FRN",
-            Self::Tint => "DEBT_SECURITY_TYPE_TINT",
-            Self::Tprn => "DEBT_SECURITY_TYPE_TPRN",
-            Self::Fac => "DEBT_SECURITY_TYPE_FAC",
-            Self::Fadn => "DEBT_SECURITY_TYPE_FADN",
-            Self::Corp => "DEBT_SECURITY_TYPE_CORP",
-            Self::Yank => "DEBT_SECURITY_TYPE_YANK",
-            Self::Go => "DEBT_SECURITY_TYPE_GO",
-            Self::Rev => "DEBT_SECURITY_TYPE_REV",
-            Self::Supra => "DEBT_SECURITY_TYPE_SUPRA",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "DEBT_SECURITY_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "DEBT_SECURITY_TYPE_TBILL" => Some(Self::Tbill),
-            "DEBT_SECURITY_TYPE_TNOTE" => Some(Self::Tnote),
-            "DEBT_SECURITY_TYPE_TBOND" => Some(Self::Tbond),
-            "DEBT_SECURITY_TYPE_TIPS" => Some(Self::Tips),
-            "DEBT_SECURITY_TYPE_FRN" => Some(Self::Frn),
-            "DEBT_SECURITY_TYPE_TINT" => Some(Self::Tint),
-            "DEBT_SECURITY_TYPE_TPRN" => Some(Self::Tprn),
-            "DEBT_SECURITY_TYPE_FAC" => Some(Self::Fac),
-            "DEBT_SECURITY_TYPE_FADN" => Some(Self::Fadn),
-            "DEBT_SECURITY_TYPE_CORP" => Some(Self::Corp),
-            "DEBT_SECURITY_TYPE_YANK" => Some(Self::Yank),
-            "DEBT_SECURITY_TYPE_GO" => Some(Self::Go),
-            "DEBT_SECURITY_TYPE_REV" => Some(Self::Rev),
-            "DEBT_SECURITY_TYPE_SUPRA" => Some(Self::Supra),
-            _ => None,
-        }
-    }
-}
-/// Contract v29 (587, 677): the issuer's class, mapped to CDM's
-/// CollateralEntityTypeEnum.
-/// A mirror of meridian.v1.IssuerType.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum IssuerType {
-    /// Refused.
-    Unspecified = 0,
-    /// A national government or its treasury: CDM SovereignCentralBank.
-    Sovereign = 1,
-    /// A government agency or sponsored enterprise (FHLB, Farm Credit, Fannie Mae,
-    /// Freddie Mac, TVA, Ginnie Mae): CDM QuasiGovernment.
-    Agency = 2,
-    /// A supranational entity: CDM SupraNational.
-    Supranational = 3,
-    /// A state, province or region issuing outside a municipal regime: CDM
-    /// RegionalGovernment.
-    SubSovereign = 4,
-    /// A company: CDM Corporate.
-    Corporate = 5,
-    /// A US state or local issuer under MSRB's rules: CDM RegionalGovernment, held
-    /// apart on purpose.
-    Municipal = 6,
-}
-impl IssuerType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "ISSUER_TYPE_UNSPECIFIED",
-            Self::Sovereign => "ISSUER_TYPE_SOVEREIGN",
-            Self::Agency => "ISSUER_TYPE_AGENCY",
-            Self::Supranational => "ISSUER_TYPE_SUPRANATIONAL",
-            Self::SubSovereign => "ISSUER_TYPE_SUB_SOVEREIGN",
-            Self::Corporate => "ISSUER_TYPE_CORPORATE",
-            Self::Municipal => "ISSUER_TYPE_MUNICIPAL",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "ISSUER_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "ISSUER_TYPE_SOVEREIGN" => Some(Self::Sovereign),
-            "ISSUER_TYPE_AGENCY" => Some(Self::Agency),
-            "ISSUER_TYPE_SUPRANATIONAL" => Some(Self::Supranational),
-            "ISSUER_TYPE_SUB_SOVEREIGN" => Some(Self::SubSovereign),
-            "ISSUER_TYPE_CORPORATE" => Some(Self::Corporate),
-            "ISSUER_TYPE_MUNICIPAL" => Some(Self::Municipal),
-            _ => None,
-        }
-    }
-}
-/// Contract v29: how a coupon is set (FIX CouponType, 1946).
-/// A mirror of meridian.v1.CouponType.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum CouponType {
-    /// Refused.
-    Unspecified = 0,
-    /// A fixed rate (FIX CouponType 1946 = 1, fixed rate).
-    Fixed = 1,
-    /// An index plus a spread, reset by `floating` (1946 = 2, floating rate).
-    Floating = 2,
-    /// No coupon: a bill, a STRIPS component, a zero (1946 = 0, zero).
-    Zero = 3,
-    /// Fixed rates stepping on dates in `coupon_steps` (1946 = 3, structured).
-    Step = 4,
-}
-impl CouponType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "COUPON_TYPE_UNSPECIFIED",
-            Self::Fixed => "COUPON_TYPE_FIXED",
-            Self::Floating => "COUPON_TYPE_FLOATING",
-            Self::Zero => "COUPON_TYPE_ZERO",
-            Self::Step => "COUPON_TYPE_STEP",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "COUPON_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "COUPON_TYPE_FIXED" => Some(Self::Fixed),
-            "COUPON_TYPE_FLOATING" => Some(Self::Floating),
-            "COUPON_TYPE_ZERO" => Some(Self::Zero),
-            "COUPON_TYPE_STEP" => Some(Self::Step),
-            _ => None,
-        }
-    }
-}
-/// Contract v29: how a payment's record date is set.
-/// A mirror of meridian.v1.RecordDateRule.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum RecordDateRule {
-    /// Not stated: the record is incomplete, listing it.
-    Unspecified = 0,
-    /// Record_date_days calendar days before each payment date (a corporate's 15th
-    /// of the month before).
-    CalendarDaysBeforePayment = 1,
-    /// Record_date_days business days before each payment date, on the payment
-    /// calendar.
-    BusinessDaysBeforePayment = 2,
-    /// The last calendar day of the month before the payment month, as agency
-    /// pools record holders.
-    LastDayOfPriorMonth = 3,
-}
-impl RecordDateRule {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "RECORD_DATE_RULE_UNSPECIFIED",
-            Self::CalendarDaysBeforePayment => {
-                "RECORD_DATE_RULE_CALENDAR_DAYS_BEFORE_PAYMENT"
-            }
-            Self::BusinessDaysBeforePayment => {
-                "RECORD_DATE_RULE_BUSINESS_DAYS_BEFORE_PAYMENT"
-            }
-            Self::LastDayOfPriorMonth => "RECORD_DATE_RULE_LAST_DAY_OF_PRIOR_MONTH",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "RECORD_DATE_RULE_UNSPECIFIED" => Some(Self::Unspecified),
-            "RECORD_DATE_RULE_CALENDAR_DAYS_BEFORE_PAYMENT" => {
-                Some(Self::CalendarDaysBeforePayment)
-            }
-            "RECORD_DATE_RULE_BUSINESS_DAYS_BEFORE_PAYMENT" => {
-                Some(Self::BusinessDaysBeforePayment)
-            }
-            "RECORD_DATE_RULE_LAST_DAY_OF_PRIOR_MONTH" => Some(Self::LastDayOfPriorMonth),
-            _ => None,
-        }
-    }
-}
-/// Contract v29: a bond's claim rank (CDM DebtSeniorityEnum).
-/// A mirror of meridian.v1.Seniority.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum Seniority {
-    /// Not stated by the platform's source.
-    Unspecified = 0,
-    /// Secured: CDM DebtSeniorityEnum Secured.
-    Secured = 1,
-    /// Senior unsecured: CDM Senior.
-    Senior = 2,
-    /// Subordinated: CDM Subordinated.
-    Subordinated = 3,
-}
-impl Seniority {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SENIORITY_UNSPECIFIED",
-            Self::Secured => "SENIORITY_SECURED",
-            Self::Senior => "SENIORITY_SENIOR",
-            Self::Subordinated => "SENIORITY_SUBORDINATED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SENIORITY_UNSPECIFIED" => Some(Self::Unspecified),
-            "SENIORITY_SECURED" => Some(Self::Secured),
-            "SENIORITY_SENIOR" => Some(Self::Senior),
-            "SENIORITY_SUBORDINATED" => Some(Self::Subordinated),
-            _ => None,
-        }
-    }
-}
-/// Contract v29 (679): a redemption window's kind.
-/// A mirror of meridian.v1.RedemptionKind.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum RedemptionKind {
-    /// Refused.
-    Unspecified = 0,
-    /// The greater of par and the present value of the remaining payments at the
-    /// benchmark plus a spread, to the par call date (a corporate's make-whole).
-    MakeWhole = 1,
-    /// At par, 100.
-    Par = 2,
-    /// At a stated price above par, stepping down by row.
-    Premium = 3,
-    /// An optional redemption at the sinking-fund price, beside the mandatory
-    /// schedule in sinking_funds.
-    SinkingFund = 4,
-}
-impl RedemptionKind {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "REDEMPTION_KIND_UNSPECIFIED",
-            Self::MakeWhole => "REDEMPTION_KIND_MAKE_WHOLE",
-            Self::Par => "REDEMPTION_KIND_PAR",
-            Self::Premium => "REDEMPTION_KIND_PREMIUM",
-            Self::SinkingFund => "REDEMPTION_KIND_SINKING_FUND",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "REDEMPTION_KIND_UNSPECIFIED" => Some(Self::Unspecified),
-            "REDEMPTION_KIND_MAKE_WHOLE" => Some(Self::MakeWhole),
-            "REDEMPTION_KIND_PAR" => Some(Self::Par),
-            "REDEMPTION_KIND_PREMIUM" => Some(Self::Premium),
-            "REDEMPTION_KIND_SINKING_FUND" => Some(Self::SinkingFund),
-            _ => None,
-        }
-    }
-}
-/// Contract v29 (679): when in its window a redemption may be made.
-/// A mirror of meridian.v1.RedemptionStyle.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum RedemptionStyle {
-    /// Refused.
-    Unspecified = 0,
-    /// On from_date only.
-    OneDate = 1,
-    /// On each coupon date from from_date to to_date.
-    Bermudan = 2,
-    /// On any business day from from_date to to_date, after its notice.
-    Continuous = 3,
-}
-impl RedemptionStyle {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "REDEMPTION_STYLE_UNSPECIFIED",
-            Self::OneDate => "REDEMPTION_STYLE_ONE_DATE",
-            Self::Bermudan => "REDEMPTION_STYLE_BERMUDAN",
-            Self::Continuous => "REDEMPTION_STYLE_CONTINUOUS",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "REDEMPTION_STYLE_UNSPECIFIED" => Some(Self::Unspecified),
-            "REDEMPTION_STYLE_ONE_DATE" => Some(Self::OneDate),
-            "REDEMPTION_STYLE_BERMUDAN" => Some(Self::Bermudan),
-            "REDEMPTION_STYLE_CONTINUOUS" => Some(Self::Continuous),
-            _ => None,
-        }
-    }
-}
-/// Contract v29: a municipal's federal tax status.
-/// A mirror of meridian.v1.FederalTaxStatus.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum FederalTaxStatus {
-    /// Not stated: the record is incomplete, listing it.
-    Unspecified = 0,
-    /// Interest exempt from federal income tax.
-    Exempt = 1,
-    /// Interest taxable federally (a taxable municipal).
-    Taxable = 2,
-}
-impl FederalTaxStatus {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "FEDERAL_TAX_STATUS_UNSPECIFIED",
-            Self::Exempt => "FEDERAL_TAX_STATUS_EXEMPT",
-            Self::Taxable => "FEDERAL_TAX_STATUS_TAXABLE",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "FEDERAL_TAX_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
-            "FEDERAL_TAX_STATUS_EXEMPT" => Some(Self::Exempt),
-            "FEDERAL_TAX_STATUS_TAXABLE" => Some(Self::Taxable),
-            _ => None,
-        }
-    }
-}
-/// Contract v29: a municipal's refunding, a dated term version on the event
-/// (decisions/034).
-/// A mirror of meridian.v1.RefundingStatus.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum RefundingStatus {
-    /// None stated.
-    Unspecified = 0,
-    /// Pre-refunded: escrowed to a call date, refunded_to_date.
-    PreRefunded = 1,
-    /// Escrowed to maturity.
-    EscrowedToMaturity = 2,
-}
-impl RefundingStatus {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "REFUNDING_STATUS_UNSPECIFIED",
-            Self::PreRefunded => "REFUNDING_STATUS_PRE_REFUNDED",
-            Self::EscrowedToMaturity => "REFUNDING_STATUS_ESCROWED_TO_MATURITY",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "REFUNDING_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
-            "REFUNDING_STATUS_PRE_REFUNDED" => Some(Self::PreRefunded),
-            "REFUNDING_STATUS_ESCROWED_TO_MATURITY" => Some(Self::EscrowedToMaturity),
-            _ => None,
-        }
-    }
-}
-/// A mirror of meridian.v1.PutOrCall.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum PutOrCall {
-    /// Refused.
-    Unspecified = 0,
-    /// A put: the right to sell the deliverable at the strike.
-    Put = 1,
-    /// A call: the right to buy the deliverable at the strike.
-    Call = 2,
-}
-impl PutOrCall {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "PUT_OR_CALL_UNSPECIFIED",
-            Self::Put => "PUT_OR_CALL_PUT",
-            Self::Call => "PUT_OR_CALL_CALL",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "PUT_OR_CALL_UNSPECIFIED" => Some(Self::Unspecified),
-            "PUT_OR_CALL_PUT" => Some(Self::Put),
-            "PUT_OR_CALL_CALL" => Some(Self::Call),
-            _ => None,
-        }
-    }
-}
-/// A mirror of meridian.v1.ExerciseStyle.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum ExerciseStyle {
-    /// Refused.
-    Unspecified = 0,
-    /// Exercisable on any business day to expiration.
-    American = 1,
-    /// Exercisable at expiration only.
-    European = 2,
-}
-impl ExerciseStyle {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "EXERCISE_STYLE_UNSPECIFIED",
-            Self::American => "EXERCISE_STYLE_AMERICAN",
-            Self::European => "EXERCISE_STYLE_EUROPEAN",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "EXERCISE_STYLE_UNSPECIFIED" => Some(Self::Unspecified),
-            "EXERCISE_STYLE_AMERICAN" => Some(Self::American),
-            "EXERCISE_STYLE_EUROPEAN" => Some(Self::European),
-            _ => None,
-        }
-    }
-}
-/// A mirror of meridian.v1.SettlementMethod.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SettlementMethod {
-    /// Refused.
-    Unspecified = 0,
-    /// The deliverable changes hands on exercise; for a future option, the
-    /// future.
-    Physical = 1,
-    /// Cash against the settlement value on exercise.
-    Cash = 2,
-}
-impl SettlementMethod {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SETTLEMENT_METHOD_UNSPECIFIED",
-            Self::Physical => "SETTLEMENT_METHOD_PHYSICAL",
-            Self::Cash => "SETTLEMENT_METHOD_CASH",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SETTLEMENT_METHOD_UNSPECIFIED" => Some(Self::Unspecified),
-            "SETTLEMENT_METHOD_PHYSICAL" => Some(Self::Physical),
-            "SETTLEMENT_METHOD_CASH" => Some(Self::Cash),
-            _ => None,
-        }
-    }
-}
-/// A mirror of meridian.v1.SettlementTime.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SettlementTime {
-    /// Not stated: on a physically settled option, where it does not apply.
-    Unspecified = 0,
-    /// Settled on the expiration day's opening prints (SPX's monthly series).
-    Am = 1,
-    /// Settled on the expiration day's close (SPXW).
-    Pm = 2,
-}
-impl SettlementTime {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SETTLEMENT_TIME_UNSPECIFIED",
-            Self::Am => "SETTLEMENT_TIME_AM",
-            Self::Pm => "SETTLEMENT_TIME_PM",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SETTLEMENT_TIME_UNSPECIFIED" => Some(Self::Unspecified),
-            "SETTLEMENT_TIME_AM" => Some(Self::Am),
-            "SETTLEMENT_TIME_PM" => Some(Self::Pm),
-            _ => None,
-        }
-    }
-}
-/// Contract v29: the agency of a pool, a TBA or a REMIC class.
-/// A mirror of meridian.v1.MortgageAgency.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum MortgageAgency {
-    /// Refused.
-    Unspecified = 0,
-    /// Fannie Mae.
-    Fnma = 1,
-    /// Freddie Mac.
-    Fhlmc = 2,
-    /// Ginnie Mae.
-    Gnma = 3,
-}
-impl MortgageAgency {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "MORTGAGE_AGENCY_UNSPECIFIED",
-            Self::Fnma => "MORTGAGE_AGENCY_FNMA",
-            Self::Fhlmc => "MORTGAGE_AGENCY_FHLMC",
-            Self::Gnma => "MORTGAGE_AGENCY_GNMA",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "MORTGAGE_AGENCY_UNSPECIFIED" => Some(Self::Unspecified),
-            "MORTGAGE_AGENCY_FNMA" => Some(Self::Fnma),
-            "MORTGAGE_AGENCY_FHLMC" => Some(Self::Fhlmc),
-            "MORTGAGE_AGENCY_GNMA" => Some(Self::Gnma),
-            _ => None,
-        }
-    }
-}
-/// Contract v29 (681): which of SIFMA's monthly class dates a TBA settles on.
-/// A mirror of meridian.v1.SifmaSettlementClass.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SifmaSettlementClass {
-    /// Not stated: the record is incomplete, listing it.
-    Unspecified = 0,
-    /// SIFMA class A: 30-year UMBS.
-    A = 1,
-    /// SIFMA class B: 15-year UMBS and Ginnie Mae.
-    B = 2,
-    /// SIFMA class C: 30-year Ginnie Mae.
-    C = 3,
-    /// SIFMA class D: balloons and ARMs.
-    D = 4,
-}
-impl SifmaSettlementClass {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SIFMA_SETTLEMENT_CLASS_UNSPECIFIED",
-            Self::A => "SIFMA_SETTLEMENT_CLASS_A",
-            Self::B => "SIFMA_SETTLEMENT_CLASS_B",
-            Self::C => "SIFMA_SETTLEMENT_CLASS_C",
-            Self::D => "SIFMA_SETTLEMENT_CLASS_D",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SIFMA_SETTLEMENT_CLASS_UNSPECIFIED" => Some(Self::Unspecified),
-            "SIFMA_SETTLEMENT_CLASS_A" => Some(Self::A),
-            "SIFMA_SETTLEMENT_CLASS_B" => Some(Self::B),
-            "SIFMA_SETTLEMENT_CLASS_C" => Some(Self::C),
-            "SIFMA_SETTLEMENT_CLASS_D" => Some(Self::D),
-            _ => None,
-        }
-    }
-}
-/// Contract v29 (682): a REMIC class's principal type, as the prospectus
-/// supplement's principal-type column lists it.
-/// A mirror of meridian.v1.PrincipalType.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum PrincipalType {
-    /// Refused.
-    Unspecified = 0,
-    /// Sequential pay.
-    Sequential = 1,
-    /// Planned amortization class.
-    Pac = 2,
-    /// Targeted amortization class.
-    Tac = 3,
-    /// Support (companion) class.
-    Support = 4,
-    /// Notional: no principal, an IO's balance a notional amount.
-    Notional = 5,
-}
-impl PrincipalType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "PRINCIPAL_TYPE_UNSPECIFIED",
-            Self::Sequential => "PRINCIPAL_TYPE_SEQUENTIAL",
-            Self::Pac => "PRINCIPAL_TYPE_PAC",
-            Self::Tac => "PRINCIPAL_TYPE_TAC",
-            Self::Support => "PRINCIPAL_TYPE_SUPPORT",
-            Self::Notional => "PRINCIPAL_TYPE_NOTIONAL",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "PRINCIPAL_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "PRINCIPAL_TYPE_SEQUENTIAL" => Some(Self::Sequential),
-            "PRINCIPAL_TYPE_PAC" => Some(Self::Pac),
-            "PRINCIPAL_TYPE_TAC" => Some(Self::Tac),
-            "PRINCIPAL_TYPE_SUPPORT" => Some(Self::Support),
-            "PRINCIPAL_TYPE_NOTIONAL" => Some(Self::Notional),
-            _ => None,
-        }
-    }
-}
-/// Contract v29 (682): a REMIC class's interest type, as the prospectus
-/// supplement's interest-type column lists it.
-/// A mirror of meridian.v1.InterestType.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum InterestType {
-    /// Refused.
-    Unspecified = 0,
-    /// Fixed rate.
-    Fixed = 1,
-    /// Floating rate, by `floating`.
-    Floater = 2,
-    /// Inverse floater: a negative multiplier in `floating`.
-    InverseFloater = 3,
-    /// Interest only.
-    Io = 4,
-    /// Principal only.
-    Po = 5,
-    /// Accrual (Z): interest accretes to face until it pays.
-    Z = 6,
-}
-impl InterestType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INTEREST_TYPE_UNSPECIFIED",
-            Self::Fixed => "INTEREST_TYPE_FIXED",
-            Self::Floater => "INTEREST_TYPE_FLOATER",
-            Self::InverseFloater => "INTEREST_TYPE_INVERSE_FLOATER",
-            Self::Io => "INTEREST_TYPE_IO",
-            Self::Po => "INTEREST_TYPE_PO",
-            Self::Z => "INTEREST_TYPE_Z",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INTEREST_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "INTEREST_TYPE_FIXED" => Some(Self::Fixed),
-            "INTEREST_TYPE_FLOATER" => Some(Self::Floater),
-            "INTEREST_TYPE_INVERSE_FLOATER" => Some(Self::InverseFloater),
-            "INTEREST_TYPE_IO" => Some(Self::Io),
-            "INTEREST_TYPE_PO" => Some(Self::Po),
-            "INTEREST_TYPE_Z" => Some(Self::Z),
-            _ => None,
-        }
-    }
-}
 /// Why a record was replaced (W3.8, contract v24).
 /// A mirror of meridian.v1.ReplacementCause.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -20121,6 +20346,12 @@ pub enum StatisticKind {
     /// All shares reported to that facility on the date, the same file's total
     /// (ruling 593).
     TotalVolume = 5,
+    /// Shares held short at the settlement date the source
+    /// states, as reported to it (FINRA's short interest, by settlement date).
+    ShortInterest = 6,
+    /// Shares failed to deliver on the settlement date, as the
+    /// source states them (the SEC's fails-to-deliver data).
+    FailsToDeliver = 7,
 }
 impl StatisticKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -20135,6 +20366,8 @@ impl StatisticKind {
             Self::BlockVolume => "STATISTIC_KIND_BLOCK_VOLUME",
             Self::ShortVolume => "STATISTIC_KIND_SHORT_VOLUME",
             Self::TotalVolume => "STATISTIC_KIND_TOTAL_VOLUME",
+            Self::ShortInterest => "STATISTIC_KIND_SHORT_INTEREST",
+            Self::FailsToDeliver => "STATISTIC_KIND_FAILS_TO_DELIVER",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -20146,6 +20379,8 @@ impl StatisticKind {
             "STATISTIC_KIND_BLOCK_VOLUME" => Some(Self::BlockVolume),
             "STATISTIC_KIND_SHORT_VOLUME" => Some(Self::ShortVolume),
             "STATISTIC_KIND_TOTAL_VOLUME" => Some(Self::TotalVolume),
+            "STATISTIC_KIND_SHORT_INTEREST" => Some(Self::ShortInterest),
+            "STATISTIC_KIND_FAILS_TO_DELIVER" => Some(Self::FailsToDeliver),
             _ => None,
         }
     }
@@ -20985,6 +21220,41 @@ impl AccountKind {
         }
     }
 }
+/// Why a resolution did not produce exactly one instrument; on a conflict
+/// (contract v19), whether a resolve met it.
+/// A mirror of meridian.v1.MissReason.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MissReason {
+    Unspecified = 0,
+    /// No instrument matched.
+    NotFound = 1,
+    /// More than one matched. Reported as a miss rather than resolved by picking,
+    /// because picking would be wrong about half the time and would be silent.
+    Ambiguous = 2,
+}
+impl MissReason {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "MISS_REASON_UNSPECIFIED",
+            Self::NotFound => "MISS_REASON_NOT_FOUND",
+            Self::Ambiguous => "MISS_REASON_AMBIGUOUS",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "MISS_REASON_UNSPECIFIED" => Some(Self::Unspecified),
+            "MISS_REASON_NOT_FOUND" => Some(Self::NotFound),
+            "MISS_REASON_AMBIGUOUS" => Some(Self::Ambiguous),
+            _ => None,
+        }
+    }
+}
 /// Where a dataset's age is measured.
 /// A mirror of meridian.v1.AgeHop.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -21070,41 +21340,6 @@ impl LatencyMetric {
             "LATENCY_METRIC_ORDER_ACK" => Some(Self::OrderAck),
             "LATENCY_METRIC_FILL_DELAY" => Some(Self::FillDelay),
             "LATENCY_METRIC_AGE" => Some(Self::Age),
-            _ => None,
-        }
-    }
-}
-/// Why a resolution did not produce exactly one instrument; on a conflict
-/// (contract v19), whether a resolve met it.
-/// A mirror of meridian.v1.MissReason.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum MissReason {
-    Unspecified = 0,
-    /// No instrument matched.
-    NotFound = 1,
-    /// More than one matched. Reported as a miss rather than resolved by picking,
-    /// because picking would be wrong about half the time and would be silent.
-    Ambiguous = 2,
-}
-impl MissReason {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "MISS_REASON_UNSPECIFIED",
-            Self::NotFound => "MISS_REASON_NOT_FOUND",
-            Self::Ambiguous => "MISS_REASON_AMBIGUOUS",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "MISS_REASON_UNSPECIFIED" => Some(Self::Unspecified),
-            "MISS_REASON_NOT_FOUND" => Some(Self::NotFound),
-            "MISS_REASON_AMBIGUOUS" => Some(Self::Ambiguous),
             _ => None,
         }
     }
@@ -21673,6 +21908,36 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// W3.34: platform.reference.query.find-instruments (query; preview).
+        pub async fn find_instruments(
+            &mut self,
+            request: impl tonic::IntoRequest<super::FindInstrumentsParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::FindInstrumentsResult>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.plugin.v1.PluginOperations/FindInstruments",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "meridian.plugin.v1.PluginOperations",
+                        "FindInstruments",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// W11.28: platform.book.command.hand-off-booking (command; preview).
         pub async fn hand_off_booking(
             &mut self,
@@ -22044,6 +22309,36 @@ pub mod plugin_operations_client {
                     GrpcMethod::new(
                         "meridian.plugin.v1.PluginOperations",
                         "ListCustodialPositions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// W10.9: platform.lake.query.list-dataset-subjects (query; preview).
+        pub async fn list_dataset_subjects(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListDatasetSubjectsParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListDatasetSubjectsResult>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.plugin.v1.PluginOperations/ListDatasetSubjects",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "meridian.plugin.v1.PluginOperations",
+                        "ListDatasetSubjects",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -23658,6 +23953,36 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// W2.8: platform.config.command.record-external-accounts (command; preview).
+        pub async fn record_external_accounts(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RecordExternalAccountsParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::RecordExternalAccountsResult>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.plugin.v1.PluginOperations/RecordExternalAccounts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "meridian.plugin.v1.PluginOperations",
+                        "RecordExternalAccounts",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// W10.4: platform.lake.command.record-factors (command; preview).
         pub async fn record_factors(
             &mut self,
@@ -23954,6 +24279,36 @@ pub mod plugin_operations_client {
                     GrpcMethod::new(
                         "meridian.plugin.v1.PluginOperations",
                         "RecordLocateUse",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// W3.2: platform.reference.command.record-missing-instrument (command; preview).
+        pub async fn record_missing_instrument(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RecordMissingInstrumentParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::RecordMissingInstrumentResult>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.plugin.v1.PluginOperations/RecordMissingInstrument",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "meridian.plugin.v1.PluginOperations",
+                        "RecordMissingInstrument",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -24342,6 +24697,36 @@ pub mod plugin_operations_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /// W2.1: platform.street.command.record-sync-status (command; preview).
+        pub async fn record_sync_status(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RecordSyncStatusParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::RecordSyncStatusResult>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.plugin.v1.PluginOperations/RecordSyncStatus",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "meridian.plugin.v1.PluginOperations",
+                        "RecordSyncStatus",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         /// W10.4: platform.lake.command.record-trades (command; preview).
         pub async fn record_trades(
             &mut self,
@@ -24368,6 +24753,36 @@ pub mod plugin_operations_client {
                     GrpcMethod::new(
                         "meridian.plugin.v1.PluginOperations",
                         "RecordTrades",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// W11.20: platform.config.command.record-venue-catalogue (command; preview).
+        pub async fn record_venue_catalogue(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RecordVenueCatalogueParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::RecordVenueCatalogueResult>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/meridian.plugin.v1.PluginOperations/RecordVenueCatalogue",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "meridian.plugin.v1.PluginOperations",
+                        "RecordVenueCatalogue",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -25318,6 +25733,14 @@ pub mod plugin_operations_server {
             tonic::Response<super::DontKnowExecutionResult>,
             tonic::Status,
         >;
+        /// W3.34: platform.reference.query.find-instruments (query; preview).
+        async fn find_instruments(
+            &self,
+            request: tonic::Request<super::FindInstrumentsParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::FindInstrumentsResult>,
+            tonic::Status,
+        >;
         /// W11.28: platform.book.command.hand-off-booking (command; preview).
         async fn hand_off_booking(
             &self,
@@ -25417,6 +25840,14 @@ pub mod plugin_operations_server {
             request: tonic::Request<super::ListCustodialPositionsParams>,
         ) -> std::result::Result<
             tonic::Response<super::ListCustodialPositionsResult>,
+            tonic::Status,
+        >;
+        /// W10.9: platform.lake.query.list-dataset-subjects (query; preview).
+        async fn list_dataset_subjects(
+            &self,
+            request: tonic::Request<super::ListDatasetSubjectsParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListDatasetSubjectsResult>,
             tonic::Status,
         >;
         /// W10.9: platform.lake.query.list-datasets (query; preview).
@@ -25853,6 +26284,14 @@ pub mod plugin_operations_server {
             tonic::Response<super::RecordEncumbrancesResult>,
             tonic::Status,
         >;
+        /// W2.8: platform.config.command.record-external-accounts (command; preview).
+        async fn record_external_accounts(
+            &self,
+            request: tonic::Request<super::RecordExternalAccountsParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::RecordExternalAccountsResult>,
+            tonic::Status,
+        >;
         /// W10.4: platform.lake.command.record-factors (command; preview).
         async fn record_factors(
             &self,
@@ -25931,6 +26370,14 @@ pub mod plugin_operations_server {
             request: tonic::Request<super::RecordLocateUseParams>,
         ) -> std::result::Result<
             tonic::Response<super::RecordLocateUseResult>,
+            tonic::Status,
+        >;
+        /// W3.2: platform.reference.command.record-missing-instrument (command; preview).
+        async fn record_missing_instrument(
+            &self,
+            request: tonic::Request<super::RecordMissingInstrumentParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::RecordMissingInstrumentResult>,
             tonic::Status,
         >;
         /// W9.1: platform.book.command.record-opening-balance (command; stable).
@@ -26037,12 +26484,28 @@ pub mod plugin_operations_server {
             tonic::Response<super::RecordStatisticsResult>,
             tonic::Status,
         >;
+        /// W2.1: platform.street.command.record-sync-status (command; preview).
+        async fn record_sync_status(
+            &self,
+            request: tonic::Request<super::RecordSyncStatusParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::RecordSyncStatusResult>,
+            tonic::Status,
+        >;
         /// W10.4: platform.lake.command.record-trades (command; preview).
         async fn record_trades(
             &self,
             request: tonic::Request<super::RecordTradesParams>,
         ) -> std::result::Result<
             tonic::Response<super::RecordTradesResult>,
+            tonic::Status,
+        >;
+        /// W11.20: platform.config.command.record-venue-catalogue (command; preview).
+        async fn record_venue_catalogue(
+            &self,
+            request: tonic::Request<super::RecordVenueCatalogueParams>,
+        ) -> std::result::Result<
+            tonic::Response<super::RecordVenueCatalogueResult>,
             tonic::Status,
         >;
         /// W9.18: platform.book.command.release-lifecycle-event (command; preview).
@@ -26892,6 +27355,52 @@ pub mod plugin_operations_server {
                     };
                     Box::pin(fut)
                 }
+                "/meridian.plugin.v1.PluginOperations/FindInstruments" => {
+                    #[allow(non_camel_case_types)]
+                    struct FindInstrumentsSvc<T: PluginOperations>(pub Arc<T>);
+                    impl<
+                        T: PluginOperations,
+                    > tonic::server::UnaryService<super::FindInstrumentsParams>
+                    for FindInstrumentsSvc<T> {
+                        type Response = super::FindInstrumentsResult;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::FindInstrumentsParams>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as PluginOperations>::find_instruments(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = FindInstrumentsSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
                 "/meridian.plugin.v1.PluginOperations/HandOffBooking" => {
                     #[allow(non_camel_case_types)]
                     struct HandOffBookingSvc<T: PluginOperations>(pub Arc<T>);
@@ -27486,6 +27995,55 @@ pub mod plugin_operations_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = ListCustodialPositionsSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/meridian.plugin.v1.PluginOperations/ListDatasetSubjects" => {
+                    #[allow(non_camel_case_types)]
+                    struct ListDatasetSubjectsSvc<T: PluginOperations>(pub Arc<T>);
+                    impl<
+                        T: PluginOperations,
+                    > tonic::server::UnaryService<super::ListDatasetSubjectsParams>
+                    for ListDatasetSubjectsSvc<T> {
+                        type Response = super::ListDatasetSubjectsResult;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::ListDatasetSubjectsParams>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as PluginOperations>::list_dataset_subjects(
+                                        &inner,
+                                        request,
+                                    )
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = ListDatasetSubjectsSvc(inner);
                         let codec = tonic::codec::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(
@@ -30082,6 +30640,55 @@ pub mod plugin_operations_server {
                     };
                     Box::pin(fut)
                 }
+                "/meridian.plugin.v1.PluginOperations/RecordExternalAccounts" => {
+                    #[allow(non_camel_case_types)]
+                    struct RecordExternalAccountsSvc<T: PluginOperations>(pub Arc<T>);
+                    impl<
+                        T: PluginOperations,
+                    > tonic::server::UnaryService<super::RecordExternalAccountsParams>
+                    for RecordExternalAccountsSvc<T> {
+                        type Response = super::RecordExternalAccountsResult;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::RecordExternalAccountsParams>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as PluginOperations>::record_external_accounts(
+                                        &inner,
+                                        request,
+                                    )
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = RecordExternalAccountsSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
                 "/meridian.plugin.v1.PluginOperations/RecordFactors" => {
                     #[allow(non_camel_case_types)]
                     struct RecordFactorsSvc<T: PluginOperations>(pub Arc<T>);
@@ -30536,6 +31143,55 @@ pub mod plugin_operations_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = RecordLocateUseSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/meridian.plugin.v1.PluginOperations/RecordMissingInstrument" => {
+                    #[allow(non_camel_case_types)]
+                    struct RecordMissingInstrumentSvc<T: PluginOperations>(pub Arc<T>);
+                    impl<
+                        T: PluginOperations,
+                    > tonic::server::UnaryService<super::RecordMissingInstrumentParams>
+                    for RecordMissingInstrumentSvc<T> {
+                        type Response = super::RecordMissingInstrumentResult;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::RecordMissingInstrumentParams>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as PluginOperations>::record_missing_instrument(
+                                        &inner,
+                                        request,
+                                    )
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = RecordMissingInstrumentSvc(inner);
                         let codec = tonic::codec::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(
@@ -31164,6 +31820,52 @@ pub mod plugin_operations_server {
                     };
                     Box::pin(fut)
                 }
+                "/meridian.plugin.v1.PluginOperations/RecordSyncStatus" => {
+                    #[allow(non_camel_case_types)]
+                    struct RecordSyncStatusSvc<T: PluginOperations>(pub Arc<T>);
+                    impl<
+                        T: PluginOperations,
+                    > tonic::server::UnaryService<super::RecordSyncStatusParams>
+                    for RecordSyncStatusSvc<T> {
+                        type Response = super::RecordSyncStatusResult;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::RecordSyncStatusParams>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as PluginOperations>::record_sync_status(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = RecordSyncStatusSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
                 "/meridian.plugin.v1.PluginOperations/RecordTrades" => {
                     #[allow(non_camel_case_types)]
                     struct RecordTradesSvc<T: PluginOperations>(pub Arc<T>);
@@ -31195,6 +31897,55 @@ pub mod plugin_operations_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = RecordTradesSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/meridian.plugin.v1.PluginOperations/RecordVenueCatalogue" => {
+                    #[allow(non_camel_case_types)]
+                    struct RecordVenueCatalogueSvc<T: PluginOperations>(pub Arc<T>);
+                    impl<
+                        T: PluginOperations,
+                    > tonic::server::UnaryService<super::RecordVenueCatalogueParams>
+                    for RecordVenueCatalogueSvc<T> {
+                        type Response = super::RecordVenueCatalogueResult;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::RecordVenueCatalogueParams>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as PluginOperations>::record_venue_catalogue(
+                                        &inner,
+                                        request,
+                                    )
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = RecordVenueCatalogueSvc(inner);
                         let codec = tonic::codec::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(

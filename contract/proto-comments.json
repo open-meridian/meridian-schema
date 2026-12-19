@@ -262,6 +262,14 @@
       "name": "meridian.v1.AccessChange.was"
     },
     {
+      "comment": " Published by the conductor after each committed transaction of the access\n records: it carries no rows. A dashboard replica that hears\n it reads the access records again; one that misses it reads them at its\n next interval.\n",
+      "name": "meridian.v1.AccessChangedEvent"
+    },
+    {
+      "comment": " The configuration store's change sequence the transaction committed at.\n",
+      "name": "meridian.v1.AccessChangedEvent.sequence"
+    },
+    {
       "comment": " Which plugin, which of its roles, at which level: `read`, `write` or\n `admin`. One plugin per entry, so each plugin's users can be counted on\n their own. The levels are the same for every plugin and role, and a plugin\n names no parts of itself for access: its roles are the deployment's fixed\n list (W6.7; decisions/026, 027, 033). A group may name a plugin and role at\n `admin` and at one data level; naming it at both `read` and `write`, or\n twice at one level, is refused.\n",
       "name": "meridian.v1.AccessEntry"
     },
@@ -1052,6 +1060,10 @@
     {
       "comment": " False when the platform could not be reached; `detail` says why, and\n completing the record works without it.\n",
       "name": "meridian.v1.AskPlatformForInstrumentReply.reachable"
+    },
+    {
+      "comment": " The venues the platform's answer names, each the venue\n master's record, kept by the asker where the instrument store is the\n asker (W3.5), as PullInstrumentReply.venues.\n",
+      "name": "meridian.v1.AskPlatformForInstrumentReply.venues"
     },
     {
       "comment": " W3.3. For a person at the dashboard; the conductor alone reaches the\n platform (decisions/011).\n",
@@ -3430,6 +3442,10 @@
       "name": "meridian.v1.DatasetRef.vendor"
     },
     {
+      "comment": " A subject a dataset holds, and the data types held for it.\n",
+      "name": "meridian.v1.DatasetSubject"
+    },
+    {
       "comment": " What a date was computed on (W3.20; spec/settlement-calendars-are-core-\n reference-data, requirement 8; contract v22): the rule and its version,\n and each calendar and its version, so anything recording the date can\n record its basis with it, and the same inputs and versions always give\n the same date. Plugin-facing, since a plugin's Provenance and its\n execution's settlement date carry one; the records are core's\n (meridian-core's reference.proto).\n",
       "name": "meridian.v1.DateBasis"
     },
@@ -4986,6 +5002,22 @@
       "name": "meridian.v1.FinalityLevel"
     },
     {
+      "comment": " More records matched than `limit` let the reply hold.\n",
+      "name": "meridian.v1.FindInstrumentsReply.truncated"
+    },
+    {
+      "comment": " W3.34 (a preview): a plugin finds the deployment's instrument\n records by what a person typed -- an identifier's value of any scheme, or\n words of a name -- in the deployment's own instrument store, never the\n platform master's.\n",
+      "name": "meridian.v1.FindInstrumentsRequest"
+    },
+    {
+      "comment": " The most records answered: 1 to 25, 0 for 25.\n",
+      "name": "meridian.v1.FindInstrumentsRequest.limit"
+    },
+    {
+      "comment": " What was typed; never empty.\n",
+      "name": "meridian.v1.FindInstrumentsRequest.query"
+    },
+    {
       "comment": " Made in memory when the Job starts, and never stored. A Job that restarts\n has a new one, and a credential sealed to the old one is refused, so the\n dashboard asks again and seals again.\n",
       "name": "meridian.v1.FirstRunSealingKey"
     },
@@ -6106,8 +6138,16 @@
       "name": "meridian.v1.InterfaceDeclaration.pages"
     },
     {
+      "comment": " The context types the plugin's pages send, and hear, on a\n link channel. The only type is `fdc3.instrument`.\n",
+      "name": "meridian.v1.InterfaceDeclaration.sends_contexts"
+    },
+    {
       "comment": " What the dashboard calls the interface in its navigation.\n",
       "name": "meridian.v1.InterfaceDeclaration.title"
+    },
+    {
+      "comment": " The plugin's widgets, in the order the widget catalogue\n shows them: each a page of the plugin, shown on its own in a window, a\n board's panel or a tab. At most 64. A plugin declaring none is admitted\n as before.\n",
+      "name": "meridian.v1.InterfaceDeclaration.widgets"
     },
     {
       "comment": " Whether the message carrying an invitation actually left.\n\n Separate from the invitation's own state, because they answer different\n questions and conflating them hides the case that matters. An invitation can\n be perfectly pending and have reached nobody, and to an owner waiting for\n somebody to arrive that looks exactly like a colleague who has not got round\n to it. Only one of those is theirs to chase.\n",
@@ -6520,6 +6560,10 @@
     {
       "comment": " Contract v30, built with 3d: true asks for a standby pod, whose sidecar\n holds no lease and whose role classes' run() starts only when it takes\n the instance's Lease. Recommended for oms, ems, connectivity and live\n data instances. A standby shares nothing until it takes over.\n",
       "name": "meridian.v1.LaunchPluginRequest.standby"
+    },
+    {
+      "comment": " A workload the launcher launched, by the labels its launch wrote.\n",
+      "name": "meridian.v1.LaunchedWorkload"
     },
     {
       "comment": " The firm's LDAP, bound to by the dashboard itself.\n",
@@ -7046,6 +7090,22 @@
       "name": "meridian.v1.ListDatasetGapsRequest.state"
     },
     {
+      "comment": " Where the next page starts; empty on the last page.\n",
+      "name": "meridian.v1.ListDatasetSubjectsReply.next_cursor"
+    },
+    {
+      "comment": " W10.9: the subjects a dataset holds, a page at a time after a\n subject cursor, with the data types held for each. No totals. A pull\n dataset can serve a subject not listed; a row of several subjects is held\n under its first.\n",
+      "name": "meridian.v1.ListDatasetSubjectsRequest"
+    },
+    {
+      "comment": " next_cursor from the page before; empty for the first page.\n",
+      "name": "meridian.v1.ListDatasetSubjectsRequest.cursor"
+    },
+    {
+      "comment": " 1 to 500; 0 for 500.\n",
+      "name": "meridian.v1.ListDatasetSubjectsRequest.limit"
+    },
+    {
       "comment": " Each with its declaration.\n",
       "name": "meridian.v1.ListDatasetsReply.datasets"
     },
@@ -7472,6 +7532,14 @@
     {
       "comment": " Only names that start with it; empty lists every name.\n",
       "name": "meridian.v1.ListKeptStateRequest.prefix"
+    },
+    {
+      "comment": " Every workload the launcher finds marked as launched, bounded by the\n instances launched.\n",
+      "name": "meridian.v1.ListLaunchedWorkloadsReply.workloads"
+    },
+    {
+      "comment": " W8.3: the conductor asks the launcher which workloads it\n launched, to compare them with the launches it recorded and report both\n differences. Nothing is adopted and no member holds the comparison.\n",
+      "name": "meridian.v1.ListLaunchedWorkloadsRequest"
     },
     {
       "comment": " Contract v28 (W9.19): ListLifecycleEvents's answer.\n",
@@ -10226,6 +10294,10 @@
       "name": "meridian.v1.OwnerMapEntry.map_position"
     },
     {
+      "comment": " The owner segment a read without the writer's own acts is addressed to\n (`r<n>`): `[a-z0-9-]`, at most 32 characters. Empty where the entry\n names none, and the asker then addresses the owner segment. Never\n derived from the owner segment by an asker.\n",
+      "name": "meridian.v1.OwnerMapEntry.read_segment"
+    },
+    {
       "comment": " The store, and its item: `P0`, `control`, or a lake range as\n PartitionOwner.partition names it.\n",
       "name": "meridian.v1.OwnerMapEntry.store"
     },
@@ -11030,7 +11102,7 @@
       "name": "meridian.v1.Placement.quotes"
     },
     {
-      "comment": " On a rejection: its reason, and the venue's as reported only beside\n REJECTION_REASON_VENUE_REJECTED.\n",
+      "comment": " On a rejection: its reason, and the venue's as reported beside\n REJECTION_REASON_VENUE_REJECTED, or beside another reason where the\n plugin maps the venue's code to it, under AsReported.scheme naming the\n plugin's own code set.\n",
       "name": "meridian.v1.Placement.rejection_reason"
     },
     {
@@ -12698,6 +12770,10 @@
       "name": "meridian.v1.REFUSAL_REASON_WITHIN_HOLD"
     },
     {
+      "comment": " UNAVAILABLE, retry_after_seconds 1. A writer that no\n longer holds the item: its token was fenced by a newer holder's before\n the write committed, and nothing was recorded. It carries\n REFUSAL_REASON_NOT_THE_OWNER's facts, and its text keeps the \"fenced:\"\n prefix. The asker's bus asks once more, as on NOT_THE_OWNER.\n",
+      "name": "meridian.v1.REFUSAL_REASON_WRITER_FENCED"
+    },
+    {
       "comment": " The connectivity plugin's own market-access check (Q18).\n",
       "name": "meridian.v1.REJECTION_REASON_HELD_BY_PRE_TRADE_CHECK"
     },
@@ -12796,6 +12872,10 @@
     {
       "comment": " True while the source marks it preliminary; its final value is the next\n version of the row key.\n",
       "name": "meridian.v1.Rate.preliminary"
+    },
+    {
+      "comment": " Who published the rate, as the source states it; empty\n means the dataset's vendor published it, and is not refused. Not the\n rate's administrator, and not in the row key.\n",
+      "name": "meridian.v1.Rate.published_by"
     },
     {
       "comment": " A curve point's tenor, a count and a unit (`3M`, `10Y`, `ON`), or its\n exact maturity, ISO 8601; neither on a rate that is no curve point.\n",
@@ -13382,6 +13462,10 @@
       "name": "meridian.v1.RecordExecutionCostsRequest"
     },
     {
+      "comment": " A custody plugin's sidecar asks the conductor to keep the accounts its\n connection reaches, and publishes the event only after\n the conductor answers recorded or already recorded. The instance is the\n envelope's verified sender, never the payload's.\n",
+      "name": "meridian.v1.RecordExternalAccountsRequest"
+    },
+    {
       "comment": " Contract v29 (W10.4): RecordFactors's command, batched, recorded whole or\n refused naming the item and field.\n",
       "name": "meridian.v1.RecordFactorsRequest"
     },
@@ -13614,6 +13698,10 @@
       "name": "meridian.v1.RecordLocateUseRequest.idempotency_key"
     },
     {
+      "comment": " A plugin's sidecar asks the instrument store to keep a resolution it\n missed, and publishes the event only after the store\n answers recorded or already recorded. The instance is the envelope's\n verified sender, never the payload's.\n",
+      "name": "meridian.v1.RecordMissingInstrumentRequest"
+    },
+    {
       "comment": " Recorded. The record is the conductor's, read on the plugin's Summary.\n",
       "name": "meridian.v1.RecordMoveReply"
     },
@@ -13694,6 +13782,10 @@
       "name": "meridian.v1.RecordOrderRequest.idempotency_key"
     },
     {
+      "comment": " An FX order's quote currency, by its cash instrument's ID,\n checked as ProposeOrderRequest's is. Empty keeps the behaviour before\n it.\n",
+      "name": "meridian.v1.RecordOrderRequest.quote_currency_instrument_id"
+    },
+    {
       "comment": " A batch of outcomes, recorded whole or refused naming the item and field:\n 1 to 500 (contract v23).\n",
       "name": "meridian.v1.RecordOutcomesRequest"
     },
@@ -13732,6 +13824,10 @@
     {
       "comment": " The want these answer (W10.7), as it was delivered; empty for rows\n recorded unasked.\n",
       "name": "meridian.v1.RecordPricesRequest.want_id"
+    },
+    {
+      "comment": " The conductor asks the instrument store to keep the platform's answer to a\n pull, in place of publishing instrument-pulled: answered\n after commit, so a lost answer is asked again and kept once.\n",
+      "name": "meridian.v1.RecordPulledInstrumentRequest"
     },
     {
       "comment": " Contract v28 (W10.12): RecordQualityAssessments's answer.\n",
@@ -13826,6 +13922,10 @@
       "name": "meridian.v1.RecordSeriesRequest.want_id"
     },
     {
+      "comment": " The dashboard asks the conductor to keep a sign-in, in\n place of publishing person-signed-in: answered after commit, so a lost\n answer is asked again and the sign-in is kept once.\n",
+      "name": "meridian.v1.RecordSignInRequest"
+    },
+    {
       "comment": " W11.33: a cross between two sleeves of one account, the `oms`'s.\n",
       "name": "meridian.v1.RecordSleeveCrossRequest"
     },
@@ -13846,12 +13946,20 @@
       "name": "meridian.v1.RecordStatisticsRequest.want_id"
     },
     {
+      "comment": " A custody plugin's sidecar asks the street to keep a sync status (contract\n 32, R2), and publishes the event only after the street answers recorded or\n already recorded. The instance is the envelope's verified sender, never\n the payload's.\n",
+      "name": "meridian.v1.RecordSyncStatusRequest"
+    },
+    {
       "comment": " A batch of trades, recorded whole or refused naming the item and field:\n 1 to 500 (contract v19).\n",
       "name": "meridian.v1.RecordTradesRequest"
     },
     {
       "comment": " The want these answer, as it was delivered; empty for rows recorded\n unasked.\n",
       "name": "meridian.v1.RecordTradesRequest.want_id"
+    },
+    {
+      "comment": " A connectivity plugin's sidecar asks the conductor to keep its venue\n catalogue, and publishes the event only after the\n conductor answers recorded or already recorded. The instance is the\n envelope's verified sender, never the payload's.\n",
+      "name": "meridian.v1.RecordVenueCatalogueRequest"
     },
     {
       "comment": " Only when a first-run code is redeemed: the first administrator's code,\n issued in the same act and returned this once. The wizard shows it when\n the configuration is applied (W7.5), and it is redeemed at the first\n directory sign-in (W7.7). The platform keeps only its hash.\n",
@@ -14392,6 +14500,10 @@
     {
       "comment": " On a replace or a restatement: the quantity and limit now.\n",
       "name": "meridian.v1.ReportPlacementRequest.quantity"
+    },
+    {
+      "comment": " On a rejection: its reason, and the venue's as reported beside\n REJECTION_REASON_VENUE_REJECTED, or beside another reason where the\n plugin maps the venue's code to it, under AsReported.scheme naming the\n plugin's own code set.\n",
+      "name": "meridian.v1.ReportPlacementRequest.rejection_reason"
     },
     {
       "comment": " On a send intent: the client order ID the venue will see (FIX 11).\n",
@@ -15326,8 +15438,16 @@
       "name": "meridian.v1.STATISTIC_KIND_BLOCK_VOLUME"
     },
     {
+      "comment": " Shares failed to deliver on the settlement date, as the\n source states them (the SEC's fails-to-deliver data).\n",
+      "name": "meridian.v1.STATISTIC_KIND_FAILS_TO_DELIVER"
+    },
+    {
       "comment": " Contracts open at the trading date's end, as the clearing house or the\n chain states it.\n",
       "name": "meridian.v1.STATISTIC_KIND_OPEN_INTEREST"
+    },
+    {
+      "comment": " Shares held short at the settlement date the source\n states, as reported to it (FINRA's short interest, by settlement date).\n",
+      "name": "meridian.v1.STATISTIC_KIND_SHORT_INTEREST"
     },
     {
       "comment": " Shares sold short on the date as reported to a FINRA facility, FINRA's\n daily short-sale volume file (ruling 593).\n",
@@ -17614,12 +17734,20 @@
       "name": "meridian.v1.TreasuryTradeModifier"
     },
     {
+      "comment": " Not asked; another dataset was asked first, under the read's\n priority.\n",
+      "name": "meridian.v1.UNANSWERED_REASON_ASKED_ANOTHER_DATASET"
+    },
+    {
       "comment": " The lake asked the dataset's source for it (W10.7); the reader hears the\n rows once recorded.\n",
       "name": "meridian.v1.UNANSWERED_REASON_ASKED_SOURCE"
     },
     {
       "comment": " Older than the history the dataset reaches, or the lake keeps.\n",
       "name": "meridian.v1.UNANSWERED_REASON_BEYOND_HISTORY"
+    },
+    {
+      "comment": " Nothing recorded for the subject, and the dataset's source\n was not asked; it is asked when a plugin reads it.\n",
+      "name": "meridian.v1.UNANSWERED_REASON_NOT_ASKED"
     },
     {
       "comment": " No dataset covers the subject.\n",
@@ -18044,6 +18172,34 @@
     {
       "comment": " An assumed price; unset for the price at the job's as-of.\n",
       "name": "meridian.v1.WhatIfTrade.price"
+    },
+    {
+      "comment": " One widget of a plugin's interface: a page of the plugin\n shown on its own. A registration naming a widget the contract refuses is\n refused, naming the widget and the reason, as a page is.\n",
+      "name": "meridian.v1.WidgetDeclaration"
+    },
+    {
+      "comment": " The levels and the roles the widget serves, as a page's.\n",
+      "name": "meridian.v1.WidgetDeclaration.levels"
+    },
+    {
+      "comment": " 1 to 61 characters: lower-case letters, digits, `_` and `-`, beginning\n with a letter or a digit; unique among the plugin's widgets. A favourite\n and a desktop layout find the widget by it, so a plugin keeps it across\n its versions.\n",
+      "name": "meridian.v1.WidgetDeclaration.name"
+    },
+    {
+      "comment": " On the plugin's own host, beginning with \"/\", under the rule a page's\n path meets: not under /.meridian, no query, and not another widget's.\n",
+      "name": "meridian.v1.WidgetDeclaration.path"
+    },
+    {
+      "comment": " The size the widget prefers, in CSS pixels: a width of 320 to 3840 and a\n height of 200 to 2160.\n",
+      "name": "meridian.v1.WidgetDeclaration.preferred_width"
+    },
+    {
+      "comment": " The context types the widget sends, and hears, on a link channel. A\n widget naming neither takes no channel.\n",
+      "name": "meridian.v1.WidgetDeclaration.sends_contexts"
+    },
+    {
+      "comment": " 1 to 60 characters.\n",
+      "name": "meridian.v1.WidgetDeclaration.title"
     },
     {
       "comment": " A deployment admin withdraws it: the instance is restarted without it,\n and what it holds is kept until an admin removes it.\n",

@@ -474,9 +474,14 @@ def sidecar_sent(inputs: PublishedInputs) -> set[str]:
     by_rpc = {method.input_type.lstrip(".")
               for file in descriptors.file for service in file.service
               if f"{file.package}.{service.name}" == SIDECAR_SERVICE for method in service.method}
-    published = {f"meridian.v1.{row['message'][0]}" for row in inputs.rows("topics.json")
-                 if SIDECAR in (row.get("publisher") or []) and row.get("message")}
-    return by_rpc & published
+    return by_rpc & sidecar_published(inputs)
+
+
+def sidecar_published(inputs: PublishedInputs) -> set[str]:
+    """Each message a bus row the sidecar publishes carries first
+    (contract/topics.json): its own requests, the take of a shard among them."""
+    return {f"meridian.v1.{row['message'][0]}" for row in inputs.rows("topics.json")
+            if SIDECAR in (row.get("publisher") or []) and row.get("message")}
 
 
 def caller_stamps(declared: dict[str, Declared], stamps: dict[str, dict[str, str]],
@@ -610,8 +615,13 @@ def operations(inputs: PublishedInputs, declared: dict[str, Declared]) -> Contra
                 for name, source in sorted(fields.items()):
                     op.nested.append((path, message, name, source))
                 reached.add(message)
+    # A message only the sidecar sends, on a bus row of its own and by no
+    # typed operation (the take of a shard, contract 32), is stamped by the
+    # sidecar itself: its fields are held to the protos below, and no
+    # operation carries them.
+    own = sidecar_published(inputs)
     for message, fields in stamps.items():
-        if message not in reached:
+        if message not in reached and message not in own:
             raise Refused(f"stamped.tsv names {message}, which no operation sends")
         for name, source in fields.items():
             f = field_of(declared, message, name) if message in declared else None

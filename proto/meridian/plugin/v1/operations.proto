@@ -38,6 +38,8 @@ service PluginOperations {
   rpc DeclineWant(DeclineWantParams) returns (DeclineWantResult);
   // W11.24: platform.book.command.dont-know-execution (command; stable).
   rpc DontKnowExecution(DontKnowExecutionParams) returns (DontKnowExecutionResult);
+  // W3.34: platform.reference.query.find-instruments (query; preview).
+  rpc FindInstruments(FindInstrumentsParams) returns (FindInstrumentsResult);
   // W11.28: platform.book.command.hand-off-booking (command; preview).
   rpc HandOffBooking(HandOffBookingParams) returns (HandOffBookingResult);
   // W9.6: platform.book.command.handle-break (command; stable).
@@ -64,6 +66,8 @@ service PluginOperations {
   rpc ListCorporateActions(ListCorporateActionsParams) returns (ListCorporateActionsResult);
   // W2.7: platform.street.query.list-custodial-positions (query; stable).
   rpc ListCustodialPositions(ListCustodialPositionsParams) returns (ListCustodialPositionsResult);
+  // W10.9: platform.lake.query.list-dataset-subjects (query; preview).
+  rpc ListDatasetSubjects(ListDatasetSubjectsParams) returns (ListDatasetSubjectsResult);
   // W10.9: platform.lake.query.list-datasets (query; preview).
   rpc ListDatasets(ListDatasetsParams) returns (ListDatasetsResult);
   // W10.6: platform.lake.query.list-derived-series (query; preview).
@@ -174,6 +178,8 @@ service PluginOperations {
   rpc RecordDerivedSeries(RecordDerivedSeriesParams) returns (RecordDerivedSeriesResult);
   // W9.15: platform.book.command.record-encumbrances (command; stable).
   rpc RecordEncumbrances(RecordEncumbrancesParams) returns (RecordEncumbrancesResult);
+  // W2.8: platform.config.command.record-external-accounts (command; preview).
+  rpc RecordExternalAccounts(RecordExternalAccountsParams) returns (RecordExternalAccountsResult);
   // W10.4: platform.lake.command.record-factors (command; preview).
   rpc RecordFactors(RecordFactorsParams) returns (RecordFactorsResult);
   // W10.4: platform.lake.command.record-filings (command; preview).
@@ -194,6 +200,8 @@ service PluginOperations {
   rpc RecordLocate(RecordLocateParams) returns (RecordLocateResult);
   // W11.19: platform.book.command.record-locate-use (command; stable).
   rpc RecordLocateUse(RecordLocateUseParams) returns (RecordLocateUseResult);
+  // W3.2: platform.reference.command.record-missing-instrument (command; preview).
+  rpc RecordMissingInstrument(RecordMissingInstrumentParams) returns (RecordMissingInstrumentResult);
   // W9.1: platform.book.command.record-opening-balance (command; stable).
   rpc RecordOpeningBalance(RecordOpeningBalanceParams) returns (RecordOpeningBalanceResult);
   // W11.2: platform.book.command.record-order (command; stable).
@@ -220,8 +228,12 @@ service PluginOperations {
   rpc RecordSleeveCross(RecordSleeveCrossParams) returns (RecordSleeveCrossResult);
   // W10.4: platform.lake.command.record-statistics (command; preview).
   rpc RecordStatistics(RecordStatisticsParams) returns (RecordStatisticsResult);
+  // W2.1: platform.street.command.record-sync-status (command; preview).
+  rpc RecordSyncStatus(RecordSyncStatusParams) returns (RecordSyncStatusResult);
   // W10.4: platform.lake.command.record-trades (command; preview).
   rpc RecordTrades(RecordTradesParams) returns (RecordTradesResult);
+  // W11.20: platform.config.command.record-venue-catalogue (command; preview).
+  rpc RecordVenueCatalogue(RecordVenueCatalogueParams) returns (RecordVenueCatalogueResult);
   // W9.18: platform.book.command.release-lifecycle-event (command; preview).
   rpc ReleaseLifecycleEvent(ReleaseLifecycleEventParams) returns (ReleaseLifecycleEventResult);
   // W11.6: platform.book.command.release-order (command; stable).
@@ -759,6 +771,27 @@ message DontKnowExecutionResult {
   JournalRef journal = 2;
 }
 
+// W3.34 (a preview): a plugin finds the deployment's instrument
+// records by what a person typed -- an identifier's value of any scheme, or
+// words of a name -- in the deployment's own instrument store, never the
+// platform master's.
+// The params of FindInstruments: meridian.v1.FindInstrumentsRequest, less what the sidecar sets.
+message FindInstrumentsParams {
+  // What was typed; never empty.
+  string query = 1;
+
+  // The most records answered: 1 to 25, 0 for 25.
+  int32 limit = 2;
+}
+
+// The result of FindInstruments: meridian.v1.FindInstrumentsReply.
+message FindInstrumentsResult {
+  repeated InstrumentRecord instruments = 1;
+
+  // More records matched than `limit` let the reply hold.
+  bool truncated = 2;
+}
+
 // W11.28: hand a booked or held booking off to `operations`, or close a
 // client's booking the firm does not settle.
 // The params of HandOffBooking: meridian.v1.HandOffBookingRequest, less what the sidecar sets.
@@ -1230,6 +1263,29 @@ message ListCustodialPositionsResult {
 
   // The point in the store's record the page was read at.
   Watermark watermark = 4;
+}
+
+// W10.9: the subjects a dataset holds, a page at a time after a
+// subject cursor, with the data types held for each. No totals. A pull
+// dataset can serve a subject not listed; a row of several subjects is held
+// under its first.
+// The params of ListDatasetSubjects: meridian.v1.ListDatasetSubjectsRequest, less what the sidecar sets.
+message ListDatasetSubjectsParams {
+  string dataset = 1;
+
+  // next_cursor from the page before; empty for the first page.
+  string cursor = 2;
+
+  // 1 to 500; 0 for 500.
+  uint32 limit = 3;
+}
+
+// The result of ListDatasetSubjects: meridian.v1.ListDatasetSubjectsReply.
+message ListDatasetSubjectsResult {
+  repeated DatasetSubject subjects = 1;
+
+  // Where the next page starts; empty on the last page.
+  string next_cursor = 2;
 }
 
 // The datasets a reader may read, with their catalogue entries; and, to the
@@ -3387,6 +3443,28 @@ message RecordEncumbrancesResult {
   AccountAttributes attributes = 6;
 }
 
+// A custody plugin's sidecar asks the conductor to keep the accounts its
+// connection reaches, and publishes the event only after
+// the conductor answers recorded or already recorded. The instance is the
+// envelope's verified sender, never the payload's.
+// The params of RecordExternalAccounts: meridian.v1.RecordExternalAccountsRequest, less what the sidecar sets.
+message RecordExternalAccountsParams {
+  ExternalAccountsEvent accounts = 1;
+
+  // W4.9: the person this is sent for, as the assertion the plugin was
+  // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
+  // acts as itself. Set, the sidecar admits a command on an account only
+  // in a session at ACCESS_LEVEL_WRITE, when the person may write the
+  // account it names, and stamps them on it; one to the deployment's
+  // configuration (platform.config) only in a session at
+  // ACCESS_LEVEL_ADMIN, and never without.
+  meridian.v1.CallerAssertion acting_for = 1000;
+}
+
+// The result of RecordExternalAccounts: meridian.v1.RecordExternalAccountsReply.
+message RecordExternalAccountsResult {
+}
+
 // Contract v29 (W10.4): RecordFactors's command, batched, recorded whole or
 // refused naming the item and field.
 // The params of RecordFactors: meridian.v1.RecordFactorsRequest, less what the sidecar sets.
@@ -3908,6 +3986,28 @@ message RecordLocateUseResult {
   JournalRef journal = 3;
 }
 
+// A plugin's sidecar asks the instrument store to keep a resolution it
+// missed, and publishes the event only after the store
+// answers recorded or already recorded. The instance is the envelope's
+// verified sender, never the payload's.
+// The params of RecordMissingInstrument: meridian.v1.RecordMissingInstrumentRequest, less what the sidecar sets.
+message RecordMissingInstrumentParams {
+  MissingInstrumentDetectedEvent miss = 1;
+
+  // W4.9: the person this is sent for, as the assertion the plugin was
+  // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
+  // acts as itself. Set, the sidecar admits a command on an account only
+  // in a session at ACCESS_LEVEL_WRITE, when the person may write the
+  // account it names, and stamps them on it; one to the deployment's
+  // configuration (platform.config) only in a session at
+  // ACCESS_LEVEL_ADMIN, and never without.
+  meridian.v1.CallerAssertion acting_for = 1000;
+}
+
+// The result of RecordMissingInstrument: meridian.v1.RecordMissingInstrumentReply.
+message RecordMissingInstrumentResult {
+}
+
 // The params of RecordOpeningBalance: meridian.v1.RecordOpeningBalanceRequest, less what the sidecar sets.
 message RecordOpeningBalanceParams {
   string account_id = 1;
@@ -3993,6 +4093,11 @@ message RecordOrderParams {
 
   // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 13;
+
+  // An FX order's quote currency, by its cash instrument's ID,
+  // checked as ProposeOrderRequest's is. Empty keeps the behaviour before
+  // it.
+  string quote_currency_instrument_id = 14;
 
   // Retired in the domain message, and never reused.
   reserved 2, 12;
@@ -4429,6 +4534,28 @@ message RecordStatisticsResult {
   bool already_recorded = 5;
 }
 
+// A custody plugin's sidecar asks the street to keep a sync status (contract
+// 32, R2), and publishes the event only after the street answers recorded or
+// already recorded. The instance is the envelope's verified sender, never
+// the payload's.
+// The params of RecordSyncStatus: meridian.v1.RecordSyncStatusRequest, less what the sidecar sets.
+message RecordSyncStatusParams {
+  SyncStatusEvent status = 1;
+
+  // W4.9: the person this is sent for, as the assertion the plugin was
+  // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
+  // acts as itself. Set, the sidecar admits a command on an account only
+  // in a session at ACCESS_LEVEL_WRITE, when the person may write the
+  // account it names, and stamps them on it; one to the deployment's
+  // configuration (platform.config) only in a session at
+  // ACCESS_LEVEL_ADMIN, and never without.
+  meridian.v1.CallerAssertion acting_for = 1000;
+}
+
+// The result of RecordSyncStatus: meridian.v1.RecordSyncStatusReply.
+message RecordSyncStatusResult {
+}
+
 // A batch of trades, recorded whole or refused naming the item and field:
 // 1 to 500 (contract v19).
 // The params of RecordTrades: meridian.v1.RecordTradesRequest, less what the sidecar sets.
@@ -4467,6 +4594,28 @@ message RecordTradesResult {
   // True: the batch was a repeat, so nothing was recorded; watermark is the
   // sequence the dataset had reached.
   bool already_recorded = 5;
+}
+
+// A connectivity plugin's sidecar asks the conductor to keep its venue
+// catalogue, and publishes the event only after the
+// conductor answers recorded or already recorded. The instance is the
+// envelope's verified sender, never the payload's.
+// The params of RecordVenueCatalogue: meridian.v1.RecordVenueCatalogueRequest, less what the sidecar sets.
+message RecordVenueCatalogueParams {
+  VenueCatalogueEvent catalogue = 1;
+
+  // W4.9: the person this is sent for, as the assertion the plugin was
+  // handed for them (the Meridian-Caller header, decoded). Unset, the plugin
+  // acts as itself. Set, the sidecar admits a command on an account only
+  // in a session at ACCESS_LEVEL_WRITE, when the person may write the
+  // account it names, and stamps them on it; one to the deployment's
+  // configuration (platform.config) only in a session at
+  // ACCESS_LEVEL_ADMIN, and never without.
+  meridian.v1.CallerAssertion acting_for = 1000;
+}
+
+// The result of RecordVenueCatalogue: meridian.v1.RecordVenueCatalogueReply.
+message RecordVenueCatalogueResult {
 }
 
 // Contract v28 (W9.18): ReleaseLifecycleEvent's request.
@@ -5013,6 +5162,10 @@ message ReportPlacementParams {
 
   TimePrecision routed_precision = 5;
 
+  // On a rejection: its reason, and the venue's as reported beside
+  // REJECTION_REASON_VENUE_REJECTED, or beside another reason where the
+  // plugin maps the venue's code to it, under AsReported.scheme naming the
+  // plugin's own code set.
   RejectionReason rejection_reason = 6;
 
   AsReported rejection_as_reported = 7;
@@ -7621,8 +7774,10 @@ message Placement {
 
   repeated Check checks = 21;
 
-  // On a rejection: its reason, and the venue's as reported only beside
-  // REJECTION_REASON_VENUE_REJECTED.
+  // On a rejection: its reason, and the venue's as reported beside
+  // REJECTION_REASON_VENUE_REJECTED, or beside another reason where the
+  // plugin maps the venue's code to it, under AsReported.scheme naming the
+  // plugin's own code set.
   RejectionReason rejection_reason = 22;
 
   AsReported rejection_as_reported = 23;
@@ -9215,6 +9370,1325 @@ enum UnansweredReason {
   // invalid: left out, never fallen back to, named so a reader can tell it from
   // silence (ruling 619 (1)).
   UNANSWERED_REASON_QUARANTINED = 8;
+  // Nothing recorded for the subject, and the dataset's source
+  // was not asked; it is asked when a plugin reads it.
+  UNANSWERED_REASON_NOT_ASKED = 9;
+  // Not asked; another dataset was asked first, under the read's
+  // priority.
+  UNANSWERED_REASON_ASKED_ANOTHER_DATASET = 10;
+}
+
+// The canonical instrument record.
+//
+// Three time axes, and conflating any two of them produces a resolution bug
+// that only appears when an identifier is reused:
+//
+//   reference time  the as-of a resolution is FOR. A query parameter, never a
+//                   field here.
+//   effective time  valid_from_ns -- when this mapping became true in the world.
+//   record time     recorded_at_ns -- when the authority knew it.
+//
+// Identifiers get reused: a ticker freed by a delisting is later reassigned to
+// a different instrument. A consumer resolving a historical date must key on
+// effective time, not on when it happened to learn the mapping.
+// A mirror of meridian.v1.InstrumentRecord.
+message InstrumentRecord {
+  // The record's key for life. On the platform's master, "INS-...", minted
+  // by it (W1). In a deployment, the deployment's own (decisions/030): "LCL-"
+  // for a record its instrument store minted (W3.7), which says who minted it
+  // and nothing about whether it is resolved; or the "INS-" ID of a record
+  // applied from the platform before contract v10, which it keeps. A global
+  // ID the platform answers later joins `identifiers` (scheme
+  // `open_meridian`), never replacing this. Never reused (decisions/034): a
+  // retired, decommissioned or replaced record keeps its ID, and no other
+  // record is ever given it, so a position or an order storing it names one
+  // instrument for as long as it survives.
+  string instrument_id = 1;
+
+  // The full identifier set. An amend replaces this authoritatively.
+  repeated Identifier identifiers = 2;
+
+  AssetClass asset_class = 11;
+
+  // ISO 4217.
+  string currency = 4;
+
+  // ISO 10383 market identifier code. Empty where there is no listing venue.
+  // Deprecated from contract v18 for `listing_venue_id`, the venue master's
+  // ID, of which the MIC is one identifier; read until the platform's and
+  // the deployments' records carry venue IDs.
+  // INTERIM(v35): until the platform's records carry listing_venue_id, stored MICs
+  // are backfilled to venue IDs as changes, and the readers move.
+  string exchange_mic = 5;
+
+  string description = 6;
+
+  InstrumentLifecycleState lifecycle_state = 7;
+
+  // Monotonic, assigned by the store, starting at 1. An apply carrying a
+  // version at or below the one held is a no-op, which is what makes replica
+  // application idempotent and overlapping pulls harmless.
+  int64 version = 8;
+
+  // Effective time. When this version's mapping became true.
+  int64 valid_from_ns = 9;
+
+  // Record time. Stamped by the store, never accepted from a caller: knowledge
+  // cannot be back-dated.
+  int64 recorded_at_ns = 10;
+
+  // In a deployment (contract v10): where each value in force came from --
+  // the asset class, the currency, the description and each identifier --
+  // with the person who set or accepted it, or the plugin that reported it
+  // (W3, requirement 1). Empty on the platform's master, whose changelog
+  // says it (W1.7).
+  repeated InstrumentValueSource sources = 12;
+
+  // In a deployment (contract v10): values offered by a plugin's source
+  // (W3.1) or the platform (W3.3), in force only when a person accepts one
+  // (W3.10). A later offer never overwrites a value in force.
+  repeated OfferedValue offers = 13;
+
+  // Its type within its asset class (contract v11), in force once a person
+  // set or accepted it, as the asset class is. Unspecified where none is.
+  InstrumentType instrument_type = 14;
+
+  // A money market fund's attributes (contract v11); set only on a record
+  // whose type is money market fund.
+  MoneyMarketFund money_market_fund = 15;
+
+  // The venue it is listed on, the venue master's ID (contract v18): a
+  // segment's venue where the listing is on one. Empty where it is listed
+  // on no venue, or its venue is not yet known.
+  string listing_venue_id = 16;
+
+  // A binary event contract's attributes (contract v19); set only on a
+  // record whose type is binary event contract.
+  BinaryEventContract binary_event_contract = 17;
+
+  // Contract v24 (W3.7; decisions/037, point 2 as amended 2026-10-14; the
+  // one-ID model): the deployment's own local record -- the platform
+  // unreachable, the request waiting for its staff, or, at the current
+  // stage, no open identifier to ask by. It names its template, may be
+  // incomplete, is a local line in the book, never priced, and an order on
+  // it the escape hatch (W9.1, W11). False on a record named by the
+  // platform's INS- ID, or keyed before v10.
+  bool provisional = 18;
+
+  // Contract v24 (W3.7, W3.24): the platform's template the record is held
+  // to, a class's base template where its type has none; empty on a record
+  // kept before v24 and not yet migrated, and on one whose source stated no
+  // class ("class needed").
+  string template_id = 19;
+
+  // A published version, immutable; empty where template_id is.
+  string template_version = 20;
+
+  // Contract v24 (W3.7): each required field of its template the record
+  // does not hold, by its path in the template (TemplateField.path); empty
+  // on a complete record and on every INS- record the platform minted.
+  // Never a gate on asking the platform.
+  repeated string missing_fields = 21;
+
+  // Contract v28: the series' full terms, so the record read alone is complete
+  // (ruling 575); an adjustment is a new version of them, the INS- ID kept.
+  // Unset unless the record's type is listed_option or future_option.
+  ListedOption listed_option = 22;
+
+  // Contract v28: one contract month's full terms. Unset unless the record's
+  // type is future.
+  FutureContract future = 23;
+
+  // Contract v29: a bond's terms: a Treasury, STRIPS component, agency,
+  // corporate, municipal or (booked, not minted) SSA bond (676). Unset unless
+  // the record's type is bond.
+  Bond bond = 24;
+
+  // Contract v29: an agency pool's terms (680). Unset unless the record's type
+  // is mbs_pool.
+  MbsPool mbs_pool = 25;
+
+  // Contract v29: an agency TBA's terms (681). Unset unless the record's type
+  // is tba.
+  Tba tba = 26;
+
+  // Contract v29: an agency REMIC class's terms (682, 588). Unset unless the
+  // record's type is cmo_tranche.
+  CmoTranche cmo_tranche = 27;
+
+  // Contract v29: a brokered CD's terms (676). Unset unless the record's type
+  // is certificate_of_deposit.
+  CertificateOfDeposit certificate_of_deposit = 28;
+
+  // Retired in the domain message, and never reused.
+  reserved 3;
+}
+
+// The kind of claim holding an instrument gives. A closed list, ruled by the
+// product owner (sdk-contract/asset-class-is-an-enum, 2026-09-28 and
+// 2026-09-30); a class joins it by a ruling, never because a feed sent one.
+// Spelled in text as the value's name without its prefix, lower case:
+// `equity`, `debt`, `fund`, `derivative`, `crypto_asset`, `event_contract`,
+// `cash`.
+//
+// What kind of instrument within a class is its instrument type
+// (InstrumentType, contract v11), which grows one type at a time as a
+// workflow needs it.
+// A mirror of meridian.v1.AssetClass.
+enum AssetClass {
+  // No class. Held only by a stub minted from a deployment's miss (W3.4),
+  // which may not know one; activating an instrument requires a class (W1.8).
+  ASSET_CLASS_UNSPECIFIED = 0;
+  // A share of ownership.
+  ASSET_CLASS_EQUITY = 1;
+  // Somebody owes the holder.
+  ASSET_CLASS_DEBT = 2;
+  // A share of a pool: ETFs and mutual funds among them.
+  ASSET_CLASS_FUND = 3;
+  // A contract whose value comes from something else: options and futures
+  // among them.
+  ASSET_CLASS_DERIVATIVE = 4;
+  ASSET_CLASS_CRYPTO_ASSET = 5;
+  // Pays on whether an event happens.
+  ASSET_CLASS_EVENT_CONTRACT = 6;
+  // A holding of a currency's cash instrument (spec/the-account-side-fits-every-venue).
+  ASSET_CLASS_CASH = 7;
+  // Contract v27 (W1.1; spec/a-public-rates-and-filings-data-plugin, Q3):
+  // what the lake observes and nobody holds -- an interest rate, a rate
+  // curve, an index -- following ISO 10962's category T. Never held: W9
+  // refuses a position in one.
+  ASSET_CLASS_REFERENTIAL = 8;
+}
+
+// Lifecycle. The transition verbs are the commands; nothing sets this directly.
+// A mirror of meridian.v1.InstrumentLifecycleState.
+enum InstrumentLifecycleState {
+  INSTRUMENT_LIFECYCLE_STATE_UNSPECIFIED = 0;
+  // Identity exists, attributes may be incomplete. A holding can reference it,
+  // which is the point: a position may arrive before anyone has decided what
+  // the instrument is.
+  INSTRUMENT_LIFECYCLE_STATE_DEFINE = 1;
+  // Fully defined.
+  INSTRUMENT_LIFECYCLE_STATE_ACTIVE = 2;
+  // Retired. Existing holdings stay resolvable, because history does not stop
+  // being true when an instrument stops trading.
+  INSTRUMENT_LIFECYCLE_STATE_DECOMMISSIONED = 3;
+  // Contract v28: A listed series past its last lifecycle date, marked by the
+  // platform: still resolvable for a date it traded, never reused; never set
+  // on a venue.
+  INSTRUMENT_LIFECYCLE_STATE_EXPIRED = 4;
+}
+
+// Where a value in force on a deployment's record came from (W3,
+// requirements 1 and 3).
+// A mirror of meridian.v1.InstrumentValueSource.
+message InstrumentValueSource {
+  InstrumentField field = 1;
+
+  // For INSTRUMENT_FIELD_IDENTIFIER: which identifier.
+  Identifier identifier = 2;
+
+  // In words, as the value was set with.
+  string source = 3;
+
+  // The person who set or accepted it: the deployment-local subject core
+  // stamped from the command's envelope (W4.9), never typed. Empty for an
+  // identifier a plugin reported, the platform's global ID, and a value
+  // applied from the platform before contract v10.
+  string person = 4;
+
+  // The plugin instance whose resolve joined the identifier (W3.1). Empty
+  // otherwise.
+  string instance_id = 5;
+
+  // When the store recorded it.
+  int64 recorded_at_ns = 6;
+
+  // Why a value held was changed, where given.
+  string note = 7;
+
+  // The delegation the person acted through, when they set or accepted the
+  // value through a client -- an agent on the deployment's MCP surface --
+  // rather than at the dashboard in a browser (W3.10, W6.20, contract v12):
+  // stamped from the command's envelope (W4.9), never typed. Empty beside a
+  // person at the dashboard, and wherever person is.
+  string acting_through_delegation = 8;
+
+  // The client's registered name, beside acting_through_delegation, as the
+  // envelope carried it; empty whenever it is.
+  string client_name = 9;
+
+  // The prepared change it was made from, where a person made it from one
+  // (W6.27, W4.9; contract v20): empty otherwise, and before v20.
+  string prepared_call_id = 10;
+}
+
+// Which value of a deployment's instrument record (W3, contract v10).
+// A mirror of meridian.v1.InstrumentField.
+enum InstrumentField {
+  INSTRUMENT_FIELD_UNSPECIFIED = 0;
+  INSTRUMENT_FIELD_ASSET_CLASS = 1;
+  INSTRUMENT_FIELD_CURRENCY = 2;
+  INSTRUMENT_FIELD_DESCRIPTION = 3;
+  // One of its identifiers, named beside the field.
+  INSTRUMENT_FIELD_IDENTIFIER = 4;
+  // Contract v11.
+  INSTRUMENT_FIELD_INSTRUMENT_TYPE = 5;
+  INSTRUMENT_FIELD_MONEY_MARKET_FUND = 6;
+  // Contract v19.
+  INSTRUMENT_FIELD_BINARY_EVENT_CONTRACT = 7;
+  // Contract v30 (ruling 433; approved 2026-11-09): a bond's terms.
+  INSTRUMENT_FIELD_BOND = 8;
+}
+
+// A value offered for a deployment's record (W3.1, W3.3), shown beside its
+// field and in force only when a person accepts it (W3.10).
+// A mirror of meridian.v1.OfferedValue.
+message OfferedValue {
+  InstrumentValue value = 1;
+
+  // The plugin instance whose source stated it. Empty for the platform's
+  // answer and for an offer the store derives itself (ISO 4217 for an
+  // `iso4217` identifier).
+  string instance_id = 2;
+
+  int64 offered_at_ns = 3;
+}
+
+// One value for a deployment's record, set or offered, with where it came
+// from (W3.10, W3.1, W3.3).
+// A mirror of meridian.v1.InstrumentValue.
+message InstrumentValue {
+  oneof value {
+    // One of the closed list; never unspecified.
+    AssetClass asset_class = 1;
+    // An ISO 4217 code, three capital letters; never a pseudo-currency such
+    // as BASE.
+    string currency = 2;
+    string description = 3;
+    Identifier identifier = 4;
+    // Contract v11: one under the record's asset class; never unspecified.
+    InstrumentType instrument_type = 6;
+    // Contract v11: on a money market fund only, each attribute stated.
+    MoneyMarketFund money_market_fund = 7;
+    // Contract v19: on a binary event contract only, its payout stated.
+    BinaryEventContract binary_event_contract = 8;
+    // Contract v30 (W3.10; ruling 433, with core #84's term offers;
+    // approved 2026-11-09): a bond's terms as a source offers them or a
+    // deployment admin puts them in force, its source named under
+    // INSTRUMENT_FIELD_BOND; refused on a record whose type is not bond.
+    // Never a bond's prices, yields or current face, which are the lake's
+    // and the engine's.
+    Bond bond = 9;
+  }
+
+  // Where the value came from, in words: a statement, a prospectus, "ISO
+  // 4217", "the platform, record INS-... version 3". Required on a value a
+  // person sets.
+  string source = 5;
+}
+
+// What kind of instrument within its asset class (contract v11; the product
+// owner, 2026-10-02: "Yes to put instrument type into v11 scope"). In the
+// contract's own words, ISO 10962 (CFI) a reference and not the vocabulary;
+// a type joins when a workflow needs it, each with its dictionary entry, and
+// each is under one asset class. Spelled in text as the value's name without
+// its prefix, lower case: `money_market_fund`.
+// A mirror of meridian.v1.InstrumentType.
+enum InstrumentType {
+  // No type stated: the asset class says all the record says.
+  INSTRUMENT_TYPE_UNSPECIFIED = 0;
+  // Under fund: a fund that invests in short-term debt under SEC rule 2a-7
+  // and aims to keep its value, with the attributes of MoneyMarketFund.
+  // Held as a fund, never as cash, even where a custodian sweeps cash into it.
+  INSTRUMENT_TYPE_MONEY_MARKET_FUND = 1;
+  // Under event_contract (contract v19): a contract paying a fixed amount if
+  // an event happens and nothing if it does not, with the attributes of
+  // BinaryEventContract. A venue's YES and NO tokens are two instruments,
+  // each one.
+  INSTRUMENT_TYPE_BINARY_EVENT_CONTRACT = 2;
+  // Under referential (contract v27; the rates slice): a reference rate --
+  // SOFR, EFFR, €STR, an average, a bound of the FOMC range.
+  INSTRUMENT_TYPE_INTEREST_RATE = 3;
+  // Under referential (contract v27): a rate curve, one record whose points
+  // are the lake's rows by tenor -- Treasury's par curves, the Board's zero
+  // curve.
+  INSTRUMENT_TYPE_RATE_CURVE = 4;
+  // Under referential (contract v27): an index -- the SOFR Index.
+  INSTRUMENT_TYPE_INDEX = 5;
+  // Contract v28: Under derivative: a listed equity, ETF or index option, one
+  // series a record, with the attributes of ListedOption.
+  INSTRUMENT_TYPE_LISTED_OPTION = 6;
+  // Contract v28: Under derivative: a listed future, one contract month a
+  // record, with the attributes of FutureContract.
+  INSTRUMENT_TYPE_FUTURE = 7;
+  // Contract v28: Under derivative: an option whose underlying is a future
+  // record, with the attributes of ListedOption.
+  INSTRUMENT_TYPE_FUTURE_OPTION = 8;
+  // Contract v28: Under referential: a commodity a future is written on, never
+  // held.
+  INSTRUMENT_TYPE_COMMODITY = 9;
+  // Contract v29: under debt: a bond -- a Treasury, a STRIPS component, an
+  // agency debenture or discount note, a corporate, a municipal; FIX
+  // SecurityType (167) a field of Bond.
+  INSTRUMENT_TYPE_BOND = 10;
+  // Contract v29: under debt: an agency pass-through pool, with the attributes
+  // of MbsPool; its factor the lake's.
+  INSTRUMENT_TYPE_MBS_POOL = 11;
+  // Contract v29: under debt: an agency TBA by program, coupon, term and
+  // settlement month, with the attributes of Tba.
+  INSTRUMENT_TYPE_TBA = 12;
+  // Contract v29: under debt: an agency REMIC class, with the attributes of
+  // CmoTranche.
+  INSTRUMENT_TYPE_CMO_TRANCHE = 13;
+  // Contract v29: under debt: a brokered certificate of deposit, with the
+  // attributes of CertificateOfDeposit.
+  INSTRUMENT_TYPE_CERTIFICATE_OF_DEPOSIT = 14;
+}
+
+// A money market fund's attributes, from SEC rule 2a-7 as amended in 2023
+// (the product owner, 2026-10-02, the custody audit's Q4). Its observations
+// -- its NAV on a day, its seven-day yield, its liquid assets, a fee imposed
+// -- are the lake's, not the record's.
+// A mirror of meridian.v1.MoneyMarketFund.
+message MoneyMarketFund {
+  MoneyMarketFundCategory category = 1;
+
+  MoneyMarketFundInvestors investors = 2;
+
+  MoneyMarketFundNav nav = 3;
+
+  LiquidityFeeRegime liquidity_fee = 4;
+}
+
+// What a money market fund invests in.
+// A mirror of meridian.v1.MoneyMarketFundCategory.
+enum MoneyMarketFundCategory {
+  MONEY_MARKET_FUND_CATEGORY_UNSPECIFIED = 0;
+  // Cash, government securities and repurchase agreements backed by them.
+  MONEY_MARKET_FUND_CATEGORY_GOVERNMENT = 1;
+  // Also corporate short-term debt.
+  MONEY_MARKET_FUND_CATEGORY_PRIME = 2;
+  // Short-term municipal debt.
+  MONEY_MARKET_FUND_CATEGORY_TAX_EXEMPT = 3;
+}
+
+// Whom a money market fund is offered to.
+// A mirror of meridian.v1.MoneyMarketFundInvestors.
+enum MoneyMarketFundInvestors {
+  MONEY_MARKET_FUND_INVESTORS_UNSPECIFIED = 0;
+  // Natural persons only.
+  MONEY_MARKET_FUND_INVESTORS_RETAIL = 1;
+  MONEY_MARKET_FUND_INVESTORS_INSTITUTIONAL = 2;
+}
+
+// How a money market fund prices its shares.
+// A mirror of meridian.v1.MoneyMarketFundNav.
+enum MoneyMarketFundNav {
+  MONEY_MARKET_FUND_NAV_UNSPECIFIED = 0;
+  // A stable share price of 1.00: the book takes its position as one lot at
+  // stable value (W9.1).
+  MONEY_MARKET_FUND_NAV_STABLE = 1;
+  // A share price that floats with its holdings: lots like any fund.
+  MONEY_MARKET_FUND_NAV_FLOATING = 2;
+}
+
+// When a money market fund charges a fee on redemptions.
+// A mirror of meridian.v1.LiquidityFeeRegime.
+enum LiquidityFeeRegime {
+  LIQUIDITY_FEE_REGIME_UNSPECIFIED = 0;
+  // Charged when daily net redemptions pass 5% of net assets: an
+  // institutional prime or tax-exempt fund.
+  LIQUIDITY_FEE_REGIME_MANDATORY = 1;
+  // At the board's discretion, where in the fund's interest.
+  LIQUIDITY_FEE_REGIME_DISCRETIONARY = 2;
+  // No liquidity fee: a government fund that has not chosen one, which
+  // neither of the others describes (contract v12).
+  LIQUIDITY_FEE_REGIME_NONE = 3;
+}
+
+// A binary event contract's attributes (contract v19; plans/the-lake-prices-
+// the-book, Q38): what it pays and when trading in it closes. Which outcome
+// it pays on stays in its description, the venue's words, until the outcome
+// is an observation (vL1c); the outcome and its settlement are not the
+// record's.
+// A mirror of meridian.v1.BinaryEventContract.
+message BinaryEventContract {
+  // What one contract pays if the event happens, naming its cash instrument:
+  // 1 USD at Kalshi, 1 in the venue's USDC instrument at Polymarket. A
+  // contract's price divided by this is its implied probability, a reader's
+  // computation, never stored. Optional from contract v30 (W3.1, ruling
+  // 1035): a data plugin's stated_binary_event_contract may state its
+  // category and not its payout, unset then not stated; on the record a
+  // payout is never unset. The wire is unchanged.
+  optional Money payout = 1;
+
+  // When trading in it closes, as the venue states it; 0 when it states none.
+  int64 closes_at_ns = 2;
+
+  // Contract v26 (W1.24; spec/the-contract-gaps-v26-and-v27-close, A4,
+  // approved 2026-10-14): a range market's bounds, fields of the binary
+  // event contract template's v26 version, never the group's. An open tail
+  // has one bound only; neither set where the contract is no range.
+  EventContractBound floor = 3;
+
+  EventContractBound cap = 4;
+
+  // The unit both bounds are in: an instrument's ID where the bound is a
+  // price, otherwise the venue's unit word (`degrees_f`, `index_points`,
+  // `percent`); empty where neither bound is set.
+  string bound_unit = 5;
+
+  // Contract 28, amended 2026-10-31 (W1.1; ruling 954): the venue's primary
+  // category for the market, in its own words -- a Kalshi series' category,
+  // a Polymarket or Polymarket US event's primary tag label -- 0 to 64
+  // characters; empty where the venue states none. No platform enum.
+  string category = 6;
+}
+
+// One bound of a range market (A4): Kalshi's `greater` and
+// `greater_or_equal` are inclusive false and true.
+// A mirror of meridian.v1.EventContractBound.
+message EventContractBound {
+  Decimal value = 1;
+
+  bool inclusive = 2;
+}
+
+// Contract v29 (InstrumentRecord.bond; 676): a bond's terms -- a Treasury, a
+// STRIPS component, an agency debenture or discount note, a corporate, a
+// municipal, or (booked, not minted) an SSA bond -- with FIX SecurityType (167)
+// a field.
+// A mirror of meridian.v1.Bond.
+message Bond {
+  // One of FIX's debt values, so one template carries every bond as FIX carries
+  // every debt type in one instrument block (676). Never unspecified on a
+  // record.
+  DebtSecurityType security_type = 1;
+
+  // The issuer's ENT- company record (W1.32); a STRIPS component's is its whole
+  // bond's issuer. Never empty on a record.
+  string issuer_company_id = 2;
+
+  // One of six values, mapped to CDM's CollateralEntityTypeEnum; municipal and
+  // sub-sovereign held apart because MSRB's rules and tax status follow
+  // municipal. Never unspecified on a record.
+  IssuerType issuer_type = 3;
+
+  // The guarantor's ENT- company record. Empty where none guarantees it.
+  string guarantor_company_id = 4;
+
+  // An ISO 3166-1 alpha-2 country code, or ISO 3166-2 for a state: US-NY. Empty
+  // where the platform's source states none.
+  string governing_law = 5;
+
+  // States where the bond was issued (FIX CountryOfIssue, 470): an ISO 3166-1
+  // alpha-2 code. Empty until the platform's source states it.
+  string country_of_issue = 6;
+
+  // An ISO 3166-2 subdivision code without its country: NY. Empty on a bond
+  // issued under no state.
+  string state_or_province_of_issue = 7;
+
+  // A plain date; a trade before it is when-issued (the reporting intent's
+  // derived row). Never empty on a record.
+  string issue_date = 8;
+
+  // States the date interest accrues from (FIX DatedDate, 873): a plain date.
+  // Empty until the source states it; a zero coupon's is its issue date.
+  string dated_date = 9;
+
+  // A plain date; a short or long first period follows from it and the dated
+  // date. Empty on a zero coupon.
+  string first_coupon_date = 10;
+
+  // States when principal is repaid (FIX MaturityDate, 541): a plain date,
+  // unadjusted. Never empty on a record.
+  string maturity_date = 11;
+
+  // The annual rate; on a floater the current period's rate is the engine's,
+  // never stored here. 0 on a zero coupon; on a when-issued Treasury empty
+  // until the auction, the record incomplete listing it, filled as a dated term
+  // version (decisions/034).
+  Decimal coupon_rate = 12;
+
+  // States how the coupon is set (FIX CouponType, 1946): fixed, floating, zero
+  // or step. Never unspecified on a record.
+  CouponType coupon_type = 13;
+
+  // Payments a year: 2 semi-annual, 12 monthly. 0 on a zero coupon.
+  uint32 coupon_frequency = 14;
+
+  // One of FIX 1950's values, its variant exact: a corporate's 30/360 bond
+  // basis, a Treasury's actual/actual ICMA. Never unspecified on a record;
+  // DAY_COUNT_ACT_ACT and DAY_COUNT_THIRTY_360, which name no variant, are
+  // refused here.
+  DayCount day_count = 15;
+
+  // Following unless the terms say otherwise; accrual stays unadjusted.
+  // Unspecified until stated.
+  BusinessDayConvention business_day_convention = 16;
+
+  // A CAL- calendar: the SIFMA US government securities calendar for a Treasury
+  // or an agency. Empty until stated.
+  string payment_calendar_id = 17;
+
+  // True where a coupon date on a month's last day stays on each month's last
+  // day. False: dates keep their day of month.
+  bool end_of_month = 18;
+
+  // The rule, its days in record_date_days. Unspecified until stated.
+  RecordDateRule record_date_rule = 19;
+
+  // Days before the payment date, as the rule counts them. 0 where the rule
+  // needs no days.
+  uint32 record_date_days = 20;
+
+  // Face, in the record's currency. Unset until stated.
+  Decimal minimum_denomination = 21;
+
+  // Face, in the record's currency. Unset until stated.
+  Decimal denomination_increment = 22;
+
+  // Face, in the record's currency, at issue. Unset where not stated.
+  Decimal original_issue_amount = 23;
+
+  // Secured, senior or subordinated. Unspecified where not stated.
+  Seniority seniority = 24;
+
+  // True where sold under SEC Rule 144A. False: not a Rule 144A issue, or not
+  // stated.
+  bool rule_144a = 25;
+
+  // True where sold under SEC Regulation S. False: not a Regulation S issue, or
+  // not stated.
+  bool reg_s = 26;
+
+  // Its index, spread, multiplier, cap, floor, reset and lookback. Unset unless
+  // the coupon type is floating; refused set otherwise.
+  FloatingRateTerms floating = 27;
+
+  // A referential index record: CPI-U for TIPS (31 CFR 356, Appendix B). Empty
+  // unless the security type is TIPS.
+  string inflation_index_instrument_id = 28;
+
+  // The reference CPI the index ratio is taken against. Unset unless the
+  // security type is TIPS.
+  Decimal base_index_level = 29;
+
+  // States a step-up's rates by date: each row a rate from its date. None
+  // unless the coupon type is step.
+  repeated CouponStep coupon_steps = 30;
+
+  // Each row a window: kind, dates, price or make-whole spread, notice and
+  // style; yield to worst reads every row. None on a bond the issuer may not
+  // call; a callable bond minted without them is incomplete, listing them (the
+  // plan's risk 3).
+  repeated RedemptionWindow calls = 31;
+
+  // States the holder's put schedule (679): each row a window, as calls. None
+  // on a bond with no put.
+  repeated RedemptionWindow puts = 32;
+
+  // Each row a date, the face redeemed and its price. None on a bond with no
+  // mandatory sinking fund.
+  repeated SinkingFundPayment sinking_funds = 33;
+
+  // Its tax status, bank qualification, obligor, insurer and refunding. Unset
+  // on a bond that is no municipal.
+  MunicipalTerms municipal = 34;
+
+  // The whole bond's INS- record, a term on the record and never inferred.
+  // Empty unless the security type is TINT or TPRN.
+  string stripped_from_instrument_id = 35;
+}
+
+// Contract v29 (676): which kind of debt security a bond is, after FIX
+// SecurityType (167).
+// A mirror of meridian.v1.DebtSecurityType.
+enum DebtSecurityType {
+  // Refused.
+  DEBT_SECURITY_TYPE_UNSPECIFIED = 0;
+  // A US Treasury bill (FIX 167 TBILL), a zero coupon.
+  DEBT_SECURITY_TYPE_TBILL = 1;
+  // A US Treasury note (TNOTE).
+  DEBT_SECURITY_TYPE_TNOTE = 2;
+  // A US Treasury bond (TBOND).
+  DEBT_SECURITY_TYPE_TBOND = 3;
+  // A Treasury inflation-protected security (TIPS).
+  DEBT_SECURITY_TYPE_TIPS = 4;
+  // A floating rate note (FRN): a Treasury FRN indexed to the 13-week bill, or
+  // an agency or corporate floater.
+  DEBT_SECURITY_TYPE_FRN = 5;
+  // A STRIPS interest component (TINT), a zero coupon.
+  DEBT_SECURITY_TYPE_TINT = 6;
+  // A STRIPS principal component (TPRN), a zero coupon.
+  DEBT_SECURITY_TYPE_TPRN = 7;
+  // A US agency coupon debenture (FAC).
+  DEBT_SECURITY_TYPE_FAC = 8;
+  // A US agency discount note (FADN).
+  DEBT_SECURITY_TYPE_FADN = 9;
+  // A corporate bond (CORP).
+  DEBT_SECURITY_TYPE_CORP = 10;
+  // A Yankee bond: a USD bond of a foreign issuer registered in the US (YANK).
+  DEBT_SECURITY_TYPE_YANK = 11;
+  // A municipal general obligation bond (GO).
+  DEBT_SECURITY_TYPE_GO = 12;
+  // A municipal revenue bond (REV).
+  DEBT_SECURITY_TYPE_REV = 13;
+  // A supranational bond (SUPRA); booked, its minting and curation wait for USD
+  // EM (675).
+  DEBT_SECURITY_TYPE_SUPRA = 14;
+}
+
+// Contract v29 (587, 677): the issuer's class, mapped to CDM's
+// CollateralEntityTypeEnum.
+// A mirror of meridian.v1.IssuerType.
+enum IssuerType {
+  // Refused.
+  ISSUER_TYPE_UNSPECIFIED = 0;
+  // A national government or its treasury: CDM SovereignCentralBank.
+  ISSUER_TYPE_SOVEREIGN = 1;
+  // A government agency or sponsored enterprise (FHLB, Farm Credit, Fannie Mae,
+  // Freddie Mac, TVA, Ginnie Mae): CDM QuasiGovernment.
+  ISSUER_TYPE_AGENCY = 2;
+  // A supranational entity: CDM SupraNational.
+  ISSUER_TYPE_SUPRANATIONAL = 3;
+  // A state, province or region issuing outside a municipal regime: CDM
+  // RegionalGovernment.
+  ISSUER_TYPE_SUB_SOVEREIGN = 4;
+  // A company: CDM Corporate.
+  ISSUER_TYPE_CORPORATE = 5;
+  // A US state or local issuer under MSRB's rules: CDM RegionalGovernment, held
+  // apart on purpose.
+  ISSUER_TYPE_MUNICIPAL = 6;
+}
+
+// Contract v29: how a coupon is set (FIX CouponType, 1946).
+// A mirror of meridian.v1.CouponType.
+enum CouponType {
+  // Refused.
+  COUPON_TYPE_UNSPECIFIED = 0;
+  // A fixed rate (FIX CouponType 1946 = 1, fixed rate).
+  COUPON_TYPE_FIXED = 1;
+  // An index plus a spread, reset by `floating` (1946 = 2, floating rate).
+  COUPON_TYPE_FLOATING = 2;
+  // No coupon: a bill, a STRIPS component, a zero (1946 = 0, zero).
+  COUPON_TYPE_ZERO = 3;
+  // Fixed rates stepping on dates in `coupon_steps` (1946 = 3, structured).
+  COUPON_TYPE_STEP = 4;
+}
+
+// Contract v29: how a payment's record date is set.
+// A mirror of meridian.v1.RecordDateRule.
+enum RecordDateRule {
+  // Not stated: the record is incomplete, listing it.
+  RECORD_DATE_RULE_UNSPECIFIED = 0;
+  // Record_date_days calendar days before each payment date (a corporate's 15th
+  // of the month before).
+  RECORD_DATE_RULE_CALENDAR_DAYS_BEFORE_PAYMENT = 1;
+  // Record_date_days business days before each payment date, on the payment
+  // calendar.
+  RECORD_DATE_RULE_BUSINESS_DAYS_BEFORE_PAYMENT = 2;
+  // The last calendar day of the month before the payment month, as agency
+  // pools record holders.
+  RECORD_DATE_RULE_LAST_DAY_OF_PRIOR_MONTH = 3;
+}
+
+// Contract v29: a bond's claim rank (CDM DebtSeniorityEnum).
+// A mirror of meridian.v1.Seniority.
+enum Seniority {
+  // Not stated by the platform's source.
+  SENIORITY_UNSPECIFIED = 0;
+  // Secured: CDM DebtSeniorityEnum Secured.
+  SENIORITY_SECURED = 1;
+  // Senior unsecured: CDM Senior.
+  SENIORITY_SENIOR = 2;
+  // Subordinated: CDM Subordinated.
+  SENIORITY_SUBORDINATED = 3;
+}
+
+// Contract v29: a floater's terms -- its index, spread, multiplier, cap, floor,
+// reset and lookback (ARRC's in-arrears convention) -- on a bond or a tranche.
+// A mirror of meridian.v1.FloatingRateTerms.
+message FloatingRateTerms {
+  // A referential record: SOFR, the 13-week bill's high rate (a Treasury FRN),
+  // EFFR. Never empty when the terms are set.
+  string index_instrument_id = 1;
+
+  // Signed, added to the index times the multiplier. 0 is a value.
+  Decimal spread_bps = 2;
+
+  // Signed: negative on an inverse floater. Unset: 1.
+  Decimal multiplier = 3;
+
+  // States the most the rate may be: the cap. Unset: no cap.
+  optional Decimal cap_rate = 4;
+
+  // States the least the rate may be: the floor. Unset: no floor; 0 is a value
+  // (a Treasury FRN's floor).
+  optional Decimal floor_rate = 5;
+
+  // Resets a year: 52 for a Treasury FRN's weekly reset, 4 quarterly. 0 until
+  // stated.
+  uint32 reset_frequency = 6;
+
+  // Business days before each accrual day. 0: no lookback.
+  uint32 lookback_days = 7;
+
+  // True for a SOFR in-arrears floater. False: set in advance.
+  bool in_arrears = 8;
+}
+
+// Contract v29: one row of a step-up bond's schedule (574's repeated group).
+// A mirror of meridian.v1.CouponStep.
+message CouponStep {
+  // States when a step's rate starts: a plain date. Never empty.
+  string from_date = 1;
+
+  // The annual rate from from_date. Never unset.
+  Decimal coupon_rate = 2;
+}
+
+// Contract v29 (679, 747): one row of a call or put schedule, as US
+// prospectuses state optional redemption: its kind, dates, price or the
+// make-whole's spread and benchmark, notice and style. One message for calls
+// and puts.
+// A mirror of meridian.v1.RedemptionWindow.
+message RedemptionWindow {
+  // Make-whole, par, premium or sinking fund; a put's is par or premium. Never
+  // unspecified.
+  RedemptionKind kind = 1;
+
+  // A plain date, inclusive: the par call date opens the par window. Never
+  // empty.
+  string from_date = 2;
+
+  // States when the window closes: a plain date, inclusive. Empty: to maturity.
+  string to_date = 3;
+
+  // Per 100 of face, before accrued. Unset on a make-whole window.
+  optional Decimal price = 4;
+
+  // Added to the benchmark to discount remaining payments, semi-annually on
+  // 30/360, to the par call date (R2). Unset unless the kind is make-whole.
+  optional Decimal make_whole_spread_bps = 5;
+
+  // A rate_curve record: the H.15 Treasury constant maturities, interpolated to
+  // the par call date. Empty unless the kind is make-whole.
+  string make_whole_benchmark_instrument_id = 6;
+
+  // Calendar days before the redemption date. 0 where not stated.
+  uint32 notice_days_min = 7;
+
+  // Calendar days before the redemption date. 0 where not stated.
+  uint32 notice_days_max = 8;
+
+  // One date, each coupon date, or any business day. Never unspecified.
+  RedemptionStyle style = 9;
+}
+
+// Contract v29 (679): a redemption window's kind.
+// A mirror of meridian.v1.RedemptionKind.
+enum RedemptionKind {
+  // Refused.
+  REDEMPTION_KIND_UNSPECIFIED = 0;
+  // The greater of par and the present value of the remaining payments at the
+  // benchmark plus a spread, to the par call date (a corporate's make-whole).
+  REDEMPTION_KIND_MAKE_WHOLE = 1;
+  // At par, 100.
+  REDEMPTION_KIND_PAR = 2;
+  // At a stated price above par, stepping down by row.
+  REDEMPTION_KIND_PREMIUM = 3;
+  // An optional redemption at the sinking-fund price, beside the mandatory
+  // schedule in sinking_funds.
+  REDEMPTION_KIND_SINKING_FUND = 4;
+}
+
+// Contract v29 (679): when in its window a redemption may be made.
+// A mirror of meridian.v1.RedemptionStyle.
+enum RedemptionStyle {
+  // Refused.
+  REDEMPTION_STYLE_UNSPECIFIED = 0;
+  // On from_date only.
+  REDEMPTION_STYLE_ONE_DATE = 1;
+  // On each coupon date from from_date to to_date.
+  REDEMPTION_STYLE_BERMUDAN = 2;
+  // On any business day from from_date to to_date, after its notice.
+  REDEMPTION_STYLE_CONTINUOUS = 3;
+}
+
+// Contract v29 (679): one mandatory sinking-fund redemption.
+// A mirror of meridian.v1.SinkingFundPayment.
+message SinkingFundPayment {
+  // States a mandatory redemption's date: a plain date. Never empty.
+  string date = 1;
+
+  // Face, in the record's currency. Never unset.
+  Decimal face_amount = 2;
+
+  // States the sinking-fund price: per 100 of face. Unset: par.
+  Decimal price = 3;
+}
+
+// Contract v29: a municipal bond's terms, an optional group on bond (676).
+// A mirror of meridian.v1.MunicipalTerms.
+message MunicipalTerms {
+  // States the federal tax status: exempt or taxable. Unspecified until stated.
+  FederalTaxStatus federal_tax_status = 1;
+
+  // True where interest is a preference item for the AMT. False: not subject to
+  // the alternative minimum tax, or not stated.
+  bool subject_to_amt = 2;
+
+  // True where exempt in state_or_province_of_issue. False: not stated.
+  bool state_tax_exempt = 3;
+
+  // True where designated under IRC 265(b)(3). False: not bank qualified, or
+  // not stated.
+  bool bank_qualified = 4;
+
+  // Names the conduit obligor: the obligor's ENT- record. Empty unless a
+  // conduit issue.
+  string obligor_company_id = 5;
+
+  // Names the bond insurer: the insurer's ENT- record. Empty unless insured.
+  string insurer_company_id = 6;
+
+  // Set by a dated term version on the event (decisions/034), refunded_to_date
+  // with it. Unspecified: none.
+  RefundingStatus refunding_status = 7;
+
+  // States the date a pre-refunded bond is redeemed on: a plain date. Empty
+  // unless pre-refunded.
+  string refunded_to_date = 8;
+}
+
+// Contract v29: a municipal's federal tax status.
+// A mirror of meridian.v1.FederalTaxStatus.
+enum FederalTaxStatus {
+  // Not stated: the record is incomplete, listing it.
+  FEDERAL_TAX_STATUS_UNSPECIFIED = 0;
+  // Interest exempt from federal income tax.
+  FEDERAL_TAX_STATUS_EXEMPT = 1;
+  // Interest taxable federally (a taxable municipal).
+  FEDERAL_TAX_STATUS_TAXABLE = 2;
+}
+
+// Contract v29: a municipal's refunding, a dated term version on the event
+// (decisions/034).
+// A mirror of meridian.v1.RefundingStatus.
+enum RefundingStatus {
+  // None stated.
+  REFUNDING_STATUS_UNSPECIFIED = 0;
+  // Pre-refunded: escrowed to a call date, refunded_to_date.
+  REFUNDING_STATUS_PRE_REFUNDED = 1;
+  // Escrowed to maturity.
+  REFUNDING_STATUS_ESCROWED_TO_MATURITY = 2;
+}
+
+// Contract v28 (InstrumentRecord.listed_option): carries a listed option's
+// terms.
+// A mirror of meridian.v1.ListedOption.
+message ListedOption {
+  // The underlying's INS- record: an equity, a fund, an index, or for a
+  // future_option a future record (FIX UnderlyingSecurityID, 309). Never
+  // empty.
+  string underlying_instrument_id = 1;
+
+  // The right the holder has. Unspecified is refused.
+  PutOrCall put_or_call = 2;
+
+  // The price per unit of the underlying at which the option is exercised, as
+  // listed; an adjusted strike is a new version. Never unset.
+  Money strike_price = 3;
+
+  // A plain date, YYYY-MM-DD, the expiration the series is listed for. Never
+  // empty.
+  string expiration_date = 4;
+
+  // A plain date, YYYY-MM-DD. Empty until the platform's source states it: the
+  // record is then incomplete, listing it.
+  string last_trade_date = 5;
+
+  // The style the series is listed with; the calculation package binds its
+  // model by it (ruling 576). Unspecified is refused.
+  ExerciseStyle exercise_style = 6;
+
+  // Physical or cash, as listed. Unspecified is refused.
+  SettlementMethod settlement_method = 7;
+
+  // When the settlement value is fixed, which is where time to expiry counts
+  // to (minutes over 525,600). Unspecified: the record is incomplete on a
+  // cash-settled option, listing it.
+  SettlementTime settlement_time = 8;
+
+  // What one contract's premium is multiplied by: 100 on a standard equity
+  // option; an adjustment may change it apart from the deliverable. Never
+  // unset.
+  Decimal contract_multiplier = 9;
+
+  // Each instrument and its quantity, cash among them as its cash instrument's
+  // quantity: 100 shares on a standard option, 150 after a 3-for-2 split,
+  // shares and cash after a merger. None until the platform's source states
+  // it: the record is then incomplete, listing it; a cash-settled option's
+  // states its cash.
+  repeated DeliverableComponent deliverable = 10;
+
+  // The OCC root (SPX, SPXW, AAPL, AAPL1 once adjusted); on a future option,
+  // the exchange's option product code. Never empty.
+  string option_root = 11;
+
+  // YYYYMM. Empty on a listed_option, and on a future option whose exchange
+  // lists no serial month.
+  string contract_month = 12;
+}
+
+// A mirror of meridian.v1.PutOrCall.
+enum PutOrCall {
+  // Refused.
+  PUT_OR_CALL_UNSPECIFIED = 0;
+  // A put: the right to sell the deliverable at the strike.
+  PUT_OR_CALL_PUT = 1;
+  // A call: the right to buy the deliverable at the strike.
+  PUT_OR_CALL_CALL = 2;
+}
+
+// A mirror of meridian.v1.ExerciseStyle.
+enum ExerciseStyle {
+  // Refused.
+  EXERCISE_STYLE_UNSPECIFIED = 0;
+  // Exercisable on any business day to expiration.
+  EXERCISE_STYLE_AMERICAN = 1;
+  // Exercisable at expiration only.
+  EXERCISE_STYLE_EUROPEAN = 2;
+}
+
+// A mirror of meridian.v1.SettlementMethod.
+enum SettlementMethod {
+  // Refused.
+  SETTLEMENT_METHOD_UNSPECIFIED = 0;
+  // The deliverable changes hands on exercise; for a future option, the
+  // future.
+  SETTLEMENT_METHOD_PHYSICAL = 1;
+  // Cash against the settlement value on exercise.
+  SETTLEMENT_METHOD_CASH = 2;
+}
+
+// A mirror of meridian.v1.SettlementTime.
+enum SettlementTime {
+  // Not stated: on a physically settled option, where it does not apply.
+  SETTLEMENT_TIME_UNSPECIFIED = 0;
+  // Settled on the expiration day's opening prints (SPX's monthly series).
+  SETTLEMENT_TIME_AM = 1;
+  // Settled on the expiration day's close (SPXW).
+  SETTLEMENT_TIME_PM = 2;
+}
+
+// Contract v28 (ListedOption.deliverable): states what one contract delivers
+// on exercise (ruling 559).
+// A mirror of meridian.v1.DeliverableComponent.
+message DeliverableComponent {
+  // An INS- record: the underlying, another company's shares after a merger,
+  // or a currency's cash instrument for cash. Never empty: a component naming
+  // no instrument is refused.
+  string instrument_id = 1;
+
+  // 100 shares; 150 after a 3-for-2 split; for cash, the amount in the cash
+  // instrument's major unit. Never unset.
+  Decimal quantity = 2;
+}
+
+// Contract v28 (InstrumentRecord.future): carries a listed future's terms.
+// A mirror of meridian.v1.FutureContract.
+message FutureContract {
+  // An index, an equity, a rate or a commodity's referential INS- record.
+  // Never empty.
+  string underlying_instrument_id = 1;
+
+  // The exchange's code for the product every month of it shares (ES, CL).
+  // Never empty.
+  string product_code = 2;
+
+  // YYYYMM. Never empty.
+  string contract_month = 3;
+
+  // A plain date, YYYY-MM-DD. Empty until the source states it: the record is
+  // then incomplete.
+  string last_trade_date = 4;
+
+  // A plain date, YYYY-MM-DD: after it the platform marks the record expired
+  // (ruling 579). Empty until the source states it: the record is then
+  // incomplete.
+  string final_settlement_date = 5;
+
+  // Physical or cash, as listed. Unspecified is refused.
+  SettlementMethod settlement_method = 6;
+
+  // What a one-point move in the price is worth per contract: 50 USD on ES.
+  // Never unset.
+  Decimal contract_multiplier = 7;
+
+  // A plain date, YYYY-MM-DD; the oms warns before it (W11.4), since v28 books
+  // no delivery. Empty on a cash-settled future; on a physically delivered one
+  // the record is incomplete until it is stated.
+  string first_notice_date = 8;
+}
+
+// Contract v29 (InstrumentRecord.mbs_pool; 680): an agency pass-through pool's
+// terms. Its factor is the lake's Factor row (W10.4), never a term; lots stay
+// in original face.
+// A mirror of meridian.v1.MbsPool.
+message MbsPool {
+  // Fannie Mae, Freddie Mac or Ginnie Mae. Never unspecified.
+  MortgageAgency agency = 1;
+
+  // As the agency's disclosure names its prefix or program: UMBS 30-year,
+  // Ginnie Mae II. Never empty.
+  string program = 2;
+
+  // The agency's pool number, also the record's agency_pool identifier. Never
+  // empty.
+  string pool_number = 3;
+
+  // States the coupon passed to holders: the annual pass-through rate. Never
+  // unset.
+  Decimal pass_through_rate = 4;
+
+  // States the pool's issue date: a plain date. Never empty.
+  string issue_date = 5;
+
+  // States the pool's final payment date: a plain date. Never empty.
+  string maturity_date = 6;
+
+  // Face at issue; current face is original face times the latest Factor row
+  // (680). Unset until stated.
+  Decimal original_face = 7;
+
+  // States the loans' original term: months: 360, 180. 0 until stated.
+  uint32 original_term_months = 8;
+
+  // 30/360 bond basis for agency pools. Unspecified until stated.
+  DayCount day_count = 9;
+
+  // Days from the accrual period's start to payment: 55 for UMBS, 45 for Ginnie
+  // Mae I, 50 for Ginnie Mae II. 0 until stated.
+  uint32 payment_delay_days = 10;
+
+  // 25 for UMBS, 15 for Ginnie Mae I, 20 for Ginnie Mae II, rolled on the
+  // payment calendar. 0 until stated.
+  uint32 payment_day = 11;
+
+  // The last day of the month before the payment month for agency pools.
+  // Unspecified until stated.
+  RecordDateRule record_date_rule = 12;
+
+  // Names the payment calendar: a CAL- calendar. Empty until stated.
+  string payment_calendar_id = 13;
+}
+
+// Contract v29: the agency of a pool, a TBA or a REMIC class.
+// A mirror of meridian.v1.MortgageAgency.
+enum MortgageAgency {
+  // Refused.
+  MORTGAGE_AGENCY_UNSPECIFIED = 0;
+  // Fannie Mae.
+  MORTGAGE_AGENCY_FNMA = 1;
+  // Freddie Mac.
+  MORTGAGE_AGENCY_FHLMC = 2;
+  // Ginnie Mae.
+  MORTGAGE_AGENCY_GNMA = 3;
+}
+
+// Contract v29 (InstrumentRecord.tba; 681): an agency TBA by agency or program,
+// coupon, term and settlement month, held as a forward in original face until a
+// tba allocation record names the pools delivered.
+// A mirror of meridian.v1.Tba.
+message Tba {
+  // Fannie Mae or Freddie Mac for a UMBS TBA (either delivers), Ginnie Mae for
+  // its own. Never unspecified.
+  MortgageAgency agency = 1;
+
+  // UMBS 30-year, UMBS 15-year, Ginnie Mae II 30-year. Never empty.
+  string program = 2;
+
+  // The pass-through rate the delivered pools carry. Never unset.
+  Decimal pass_through_rate = 3;
+
+  // States the term: 360 or 180. Never 0.
+  uint32 original_term_months = 4;
+
+  // YYYYMM; the settlement date is SIFMA's class date in it. Never empty.
+  string settlement_month = 5;
+
+  // Which of SIFMA's monthly class dates it settles on. Unspecified until
+  // stated.
+  SifmaSettlementClass sifma_class = 6;
+
+  // A plain date from SIFMA's calendar; pools are notified 48 hours before.
+  // Empty until SIFMA publishes the month's date.
+  string settlement_date = 7;
+}
+
+// Contract v29 (681): which of SIFMA's monthly class dates a TBA settles on.
+// A mirror of meridian.v1.SifmaSettlementClass.
+enum SifmaSettlementClass {
+  // Not stated: the record is incomplete, listing it.
+  SIFMA_SETTLEMENT_CLASS_UNSPECIFIED = 0;
+  // SIFMA class A: 30-year UMBS.
+  SIFMA_SETTLEMENT_CLASS_A = 1;
+  // SIFMA class B: 15-year UMBS and Ginnie Mae.
+  SIFMA_SETTLEMENT_CLASS_B = 2;
+  // SIFMA class C: 30-year Ginnie Mae.
+  SIFMA_SETTLEMENT_CLASS_C = 3;
+  // SIFMA class D: balloons and ARMs.
+  SIFMA_SETTLEMENT_CLASS_D = 4;
+}
+
+// Contract v29 (InstrumentRecord.cmo_tranche; 682, 588): an agency REMIC
+// class's terms, book-first: held, valued and paid down from the agency's
+// published factors. No waterfall model is held.
+// A mirror of meridian.v1.CmoTranche.
+message CmoTranche {
+  // Fannie Mae, Freddie Mac or Ginnie Mae (agency REMICs only, 588). Never
+  // unspecified.
+  MortgageAgency agency = 1;
+
+  // The series as the agency's prospectus supplement names it: 2024-12. Never
+  // empty.
+  string deal = 2;
+
+  // As the prospectus supplement names it: PA, Z, IO. Never empty.
+  string class_name = 3;
+
+  // Each as the supplement's principal-type column lists it. None until stated.
+  repeated PrincipalType principal_types = 4;
+
+  // Each as the supplement's interest-type column lists it; a Z's accretion and
+  // an IO's notional fall are accretion records (W9.16). None until stated.
+  repeated InterestType interest_types = 5;
+
+  // Face at issue, or an IO's original notional. Unset until stated.
+  Decimal original_face = 6;
+
+  // States a fixed class's coupon: the annual rate. 0 on a PO; unset on a
+  // floater, whose rate floating sets.
+  Decimal coupon_rate = 7;
+
+  // Carries a floater's index, multiplier, cap and floor: as on a bond. Unset
+  // unless a floater or an inverse floater.
+  FloatingRateTerms floating = 8;
+
+  // States the deal's closing date: a plain date. Never empty.
+  string issue_date = 9;
+
+  // States the class's final distribution date: a plain date. Empty until
+  // stated.
+  string maturity_date = 10;
+
+  // States the accrual basis: as the supplement states it. Unspecified until
+  // stated.
+  DayCount day_count = 11;
+
+  // Days from the accrual period's start to payment. 0: no delay (a floater
+  // often has none).
+  uint32 payment_delay_days = 12;
+
+  // Rolled on the payment calendar. 0 until stated.
+  uint32 payment_day = 13;
+
+  // States the class's record date rule: as the supplement states it.
+  // Unspecified until stated.
+  RecordDateRule record_date_rule = 14;
+
+  // States the record date's offset: days before the payment date. 0 where the
+  // rule needs none.
+  uint32 record_date_days = 15;
+}
+
+// Contract v29 (682): a REMIC class's principal type, as the prospectus
+// supplement's principal-type column lists it.
+// A mirror of meridian.v1.PrincipalType.
+enum PrincipalType {
+  // Refused.
+  PRINCIPAL_TYPE_UNSPECIFIED = 0;
+  // Sequential pay.
+  PRINCIPAL_TYPE_SEQUENTIAL = 1;
+  // Planned amortization class.
+  PRINCIPAL_TYPE_PAC = 2;
+  // Targeted amortization class.
+  PRINCIPAL_TYPE_TAC = 3;
+  // Support (companion) class.
+  PRINCIPAL_TYPE_SUPPORT = 4;
+  // Notional: no principal, an IO's balance a notional amount.
+  PRINCIPAL_TYPE_NOTIONAL = 5;
+}
+
+// Contract v29 (682): a REMIC class's interest type, as the prospectus
+// supplement's interest-type column lists it.
+// A mirror of meridian.v1.InterestType.
+enum InterestType {
+  // Refused.
+  INTEREST_TYPE_UNSPECIFIED = 0;
+  // Fixed rate.
+  INTEREST_TYPE_FIXED = 1;
+  // Floating rate, by `floating`.
+  INTEREST_TYPE_FLOATER = 2;
+  // Inverse floater: a negative multiplier in `floating`.
+  INTEREST_TYPE_INVERSE_FLOATER = 3;
+  // Interest only.
+  INTEREST_TYPE_IO = 4;
+  // Principal only.
+  INTEREST_TYPE_PO = 5;
+  // Accrual (Z): interest accretes to face until it pays.
+  INTEREST_TYPE_Z = 6;
+}
+
+// Contract v29 (InstrumentRecord.certificate_of_deposit; 676): a brokered
+// certificate of deposit's terms.
+// A mirror of meridian.v1.CertificateOfDeposit.
+message CertificateOfDeposit {
+  // Its ENT- record, its FDIC certificate number an identifier there. Never
+  // empty.
+  string issuer_company_id = 1;
+
+  // States the issue date: a plain date. Never empty.
+  string issue_date = 2;
+
+  // States the maturity: a plain date. Never empty.
+  string maturity_date = 3;
+
+  // States the rate: the annual rate. 0 on a zero-coupon CD.
+  Decimal coupon_rate = 4;
+
+  // Payments a year. 0 on a CD paying at maturity.
+  uint32 coupon_frequency = 5;
+
+  // As the disclosure states it, often actual/365 fixed. Unspecified until
+  // stated.
+  DayCount day_count = 6;
+
+  // States how a payment date moves: following unless stated. Unspecified until
+  // stated.
+  BusinessDayConvention business_day_convention = 7;
+
+  // Names the payment calendar: a CAL- calendar. Empty until stated.
+  string payment_calendar_id = 8;
+
+  // Face, in the record's currency. Unset until stated.
+  Decimal minimum_denomination = 9;
+
+  // True where the disclosure states FDIC insurance, to the FDIC's limit per
+  // depositor and bank. False: not stated as insured.
+  bool deposit_insured = 10;
+
+  // States the bank's call schedule: each row a window. None on a non-callable
+  // CD.
+  repeated RedemptionWindow calls = 11;
+
+  // True where an estate may redeem at par on the holder's death. False: none,
+  // or not stated.
+  bool survivor_option = 12;
 }
 
 // The only thing holdings are recorded against. A plugin creates one only by
@@ -10243,6 +11717,14 @@ message UnresolvedHolding {
   reserved "quantity_scaled_1e8", "market_value_scaled_1e8", "currency";
 }
 
+// A subject a dataset holds, and the data types held for it.
+// A mirror of meridian.v1.DatasetSubject.
+message DatasetSubject {
+  SubjectRef subject = 1;
+
+  repeated string data_types = 2;
+}
+
 // A dataset's licence: its catalogue's default terms (unset dataset and
 // author), or the deployment's licence a deployment admin set, which is what
 // is enforced (W10.1, spec/the-lake, Q8). Records what the admin entered;
@@ -10820,64 +12302,6 @@ enum TcaUnanswered {
   // The benchmark has no moment for this execution: a venue-originated fill
   // accepted to a new order has no decision or arrival time.
   TCA_UNANSWERED_NOT_MEASURED = 2;
-}
-
-// What kind of instrument within its asset class (contract v11; the product
-// owner, 2026-10-02: "Yes to put instrument type into v11 scope"). In the
-// contract's own words, ISO 10962 (CFI) a reference and not the vocabulary;
-// a type joins when a workflow needs it, each with its dictionary entry, and
-// each is under one asset class. Spelled in text as the value's name without
-// its prefix, lower case: `money_market_fund`.
-// A mirror of meridian.v1.InstrumentType.
-enum InstrumentType {
-  // No type stated: the asset class says all the record says.
-  INSTRUMENT_TYPE_UNSPECIFIED = 0;
-  // Under fund: a fund that invests in short-term debt under SEC rule 2a-7
-  // and aims to keep its value, with the attributes of MoneyMarketFund.
-  // Held as a fund, never as cash, even where a custodian sweeps cash into it.
-  INSTRUMENT_TYPE_MONEY_MARKET_FUND = 1;
-  // Under event_contract (contract v19): a contract paying a fixed amount if
-  // an event happens and nothing if it does not, with the attributes of
-  // BinaryEventContract. A venue's YES and NO tokens are two instruments,
-  // each one.
-  INSTRUMENT_TYPE_BINARY_EVENT_CONTRACT = 2;
-  // Under referential (contract v27; the rates slice): a reference rate --
-  // SOFR, EFFR, €STR, an average, a bound of the FOMC range.
-  INSTRUMENT_TYPE_INTEREST_RATE = 3;
-  // Under referential (contract v27): a rate curve, one record whose points
-  // are the lake's rows by tenor -- Treasury's par curves, the Board's zero
-  // curve.
-  INSTRUMENT_TYPE_RATE_CURVE = 4;
-  // Under referential (contract v27): an index -- the SOFR Index.
-  INSTRUMENT_TYPE_INDEX = 5;
-  // Contract v28: Under derivative: a listed equity, ETF or index option, one
-  // series a record, with the attributes of ListedOption.
-  INSTRUMENT_TYPE_LISTED_OPTION = 6;
-  // Contract v28: Under derivative: a listed future, one contract month a
-  // record, with the attributes of FutureContract.
-  INSTRUMENT_TYPE_FUTURE = 7;
-  // Contract v28: Under derivative: an option whose underlying is a future
-  // record, with the attributes of ListedOption.
-  INSTRUMENT_TYPE_FUTURE_OPTION = 8;
-  // Contract v28: Under referential: a commodity a future is written on, never
-  // held.
-  INSTRUMENT_TYPE_COMMODITY = 9;
-  // Contract v29: under debt: a bond -- a Treasury, a STRIPS component, an
-  // agency debenture or discount note, a corporate, a municipal; FIX
-  // SecurityType (167) a field of Bond.
-  INSTRUMENT_TYPE_BOND = 10;
-  // Contract v29: under debt: an agency pass-through pool, with the attributes
-  // of MbsPool; its factor the lake's.
-  INSTRUMENT_TYPE_MBS_POOL = 11;
-  // Contract v29: under debt: an agency TBA by program, coupon, term and
-  // settlement month, with the attributes of Tba.
-  INSTRUMENT_TYPE_TBA = 12;
-  // Contract v29: under debt: an agency REMIC class, with the attributes of
-  // CmoTranche.
-  INSTRUMENT_TYPE_CMO_TRANCHE = 13;
-  // Contract v29: under debt: a brokered certificate of deposit, with the
-  // attributes of CertificateOfDeposit.
-  INSTRUMENT_TYPE_CERTIFICATE_OF_DEPOSIT = 14;
 }
 
 // Contract v28, amended 2026-10-28 (W10.6; rulings 856, 858 and 859): one
@@ -11641,6 +13065,10 @@ message ReportPlacementRequest {
 
   TimePrecision routed_precision = 5;
 
+  // On a rejection: its reason, and the venue's as reported beside
+  // REJECTION_REASON_VENUE_REJECTED, or beside another reason where the
+  // plugin maps the venue's code to it, under AsReported.scheme naming the
+  // plugin's own code set.
   RejectionReason rejection_reason = 6;
 
   AsReported rejection_as_reported = 7;
@@ -12105,6 +13533,11 @@ message Rate {
   optional uint64 transaction_count = 9;
 
   repeated RatePercentile percentiles = 10;
+
+  // Who published the rate, as the source states it; empty
+  // means the dataset's vendor published it, and is not refused. Not the
+  // rate's administrator, and not in the row key.
+  string published_by = 11;
 }
 
 // One percentile of a rate's distribution, as the source states it.
@@ -12177,1261 +13610,6 @@ message InstrumentReplacedEvent {
   // Contract v24 (W3.22): monotonic per deployment; ListReplacements reads
   // after it. Zero only on a replacement recorded before v24.
   int64 sequence = 5;
-}
-
-// The canonical instrument record.
-//
-// Three time axes, and conflating any two of them produces a resolution bug
-// that only appears when an identifier is reused:
-//
-//   reference time  the as-of a resolution is FOR. A query parameter, never a
-//                   field here.
-//   effective time  valid_from_ns -- when this mapping became true in the world.
-//   record time     recorded_at_ns -- when the authority knew it.
-//
-// Identifiers get reused: a ticker freed by a delisting is later reassigned to
-// a different instrument. A consumer resolving a historical date must key on
-// effective time, not on when it happened to learn the mapping.
-// A mirror of meridian.v1.InstrumentRecord.
-message InstrumentRecord {
-  // The record's key for life. On the platform's master, "INS-...", minted
-  // by it (W1). In a deployment, the deployment's own (decisions/030): "LCL-"
-  // for a record its instrument store minted (W3.7), which says who minted it
-  // and nothing about whether it is resolved; or the "INS-" ID of a record
-  // applied from the platform before contract v10, which it keeps. A global
-  // ID the platform answers later joins `identifiers` (scheme
-  // `open_meridian`), never replacing this. Never reused (decisions/034): a
-  // retired, decommissioned or replaced record keeps its ID, and no other
-  // record is ever given it, so a position or an order storing it names one
-  // instrument for as long as it survives.
-  string instrument_id = 1;
-
-  // The full identifier set. An amend replaces this authoritatively.
-  repeated Identifier identifiers = 2;
-
-  AssetClass asset_class = 11;
-
-  // ISO 4217.
-  string currency = 4;
-
-  // ISO 10383 market identifier code. Empty where there is no listing venue.
-  // Deprecated from contract v18 for `listing_venue_id`, the venue master's
-  // ID, of which the MIC is one identifier; read until the platform's and
-  // the deployments' records carry venue IDs.
-  // INTERIM(v35): until the platform's records carry listing_venue_id, stored MICs
-  // are backfilled to venue IDs as changes, and the readers move.
-  string exchange_mic = 5;
-
-  string description = 6;
-
-  InstrumentLifecycleState lifecycle_state = 7;
-
-  // Monotonic, assigned by the store, starting at 1. An apply carrying a
-  // version at or below the one held is a no-op, which is what makes replica
-  // application idempotent and overlapping pulls harmless.
-  int64 version = 8;
-
-  // Effective time. When this version's mapping became true.
-  int64 valid_from_ns = 9;
-
-  // Record time. Stamped by the store, never accepted from a caller: knowledge
-  // cannot be back-dated.
-  int64 recorded_at_ns = 10;
-
-  // In a deployment (contract v10): where each value in force came from --
-  // the asset class, the currency, the description and each identifier --
-  // with the person who set or accepted it, or the plugin that reported it
-  // (W3, requirement 1). Empty on the platform's master, whose changelog
-  // says it (W1.7).
-  repeated InstrumentValueSource sources = 12;
-
-  // In a deployment (contract v10): values offered by a plugin's source
-  // (W3.1) or the platform (W3.3), in force only when a person accepts one
-  // (W3.10). A later offer never overwrites a value in force.
-  repeated OfferedValue offers = 13;
-
-  // Its type within its asset class (contract v11), in force once a person
-  // set or accepted it, as the asset class is. Unspecified where none is.
-  InstrumentType instrument_type = 14;
-
-  // A money market fund's attributes (contract v11); set only on a record
-  // whose type is money market fund.
-  MoneyMarketFund money_market_fund = 15;
-
-  // The venue it is listed on, the venue master's ID (contract v18): a
-  // segment's venue where the listing is on one. Empty where it is listed
-  // on no venue, or its venue is not yet known.
-  string listing_venue_id = 16;
-
-  // A binary event contract's attributes (contract v19); set only on a
-  // record whose type is binary event contract.
-  BinaryEventContract binary_event_contract = 17;
-
-  // Contract v24 (W3.7; decisions/037, point 2 as amended 2026-10-14; the
-  // one-ID model): the deployment's own local record -- the platform
-  // unreachable, the request waiting for its staff, or, at the current
-  // stage, no open identifier to ask by. It names its template, may be
-  // incomplete, is a local line in the book, never priced, and an order on
-  // it the escape hatch (W9.1, W11). False on a record named by the
-  // platform's INS- ID, or keyed before v10.
-  bool provisional = 18;
-
-  // Contract v24 (W3.7, W3.24): the platform's template the record is held
-  // to, a class's base template where its type has none; empty on a record
-  // kept before v24 and not yet migrated, and on one whose source stated no
-  // class ("class needed").
-  string template_id = 19;
-
-  // A published version, immutable; empty where template_id is.
-  string template_version = 20;
-
-  // Contract v24 (W3.7): each required field of its template the record
-  // does not hold, by its path in the template (TemplateField.path); empty
-  // on a complete record and on every INS- record the platform minted.
-  // Never a gate on asking the platform.
-  repeated string missing_fields = 21;
-
-  // Contract v28: the series' full terms, so the record read alone is complete
-  // (ruling 575); an adjustment is a new version of them, the INS- ID kept.
-  // Unset unless the record's type is listed_option or future_option.
-  ListedOption listed_option = 22;
-
-  // Contract v28: one contract month's full terms. Unset unless the record's
-  // type is future.
-  FutureContract future = 23;
-
-  // Contract v29: a bond's terms: a Treasury, STRIPS component, agency,
-  // corporate, municipal or (booked, not minted) SSA bond (676). Unset unless
-  // the record's type is bond.
-  Bond bond = 24;
-
-  // Contract v29: an agency pool's terms (680). Unset unless the record's type
-  // is mbs_pool.
-  MbsPool mbs_pool = 25;
-
-  // Contract v29: an agency TBA's terms (681). Unset unless the record's type
-  // is tba.
-  Tba tba = 26;
-
-  // Contract v29: an agency REMIC class's terms (682, 588). Unset unless the
-  // record's type is cmo_tranche.
-  CmoTranche cmo_tranche = 27;
-
-  // Contract v29: a brokered CD's terms (676). Unset unless the record's type
-  // is certificate_of_deposit.
-  CertificateOfDeposit certificate_of_deposit = 28;
-
-  // Retired in the domain message, and never reused.
-  reserved 3;
-}
-
-// The kind of claim holding an instrument gives. A closed list, ruled by the
-// product owner (sdk-contract/asset-class-is-an-enum, 2026-09-28 and
-// 2026-09-30); a class joins it by a ruling, never because a feed sent one.
-// Spelled in text as the value's name without its prefix, lower case:
-// `equity`, `debt`, `fund`, `derivative`, `crypto_asset`, `event_contract`,
-// `cash`.
-//
-// What kind of instrument within a class is its instrument type
-// (InstrumentType, contract v11), which grows one type at a time as a
-// workflow needs it.
-// A mirror of meridian.v1.AssetClass.
-enum AssetClass {
-  // No class. Held only by a stub minted from a deployment's miss (W3.4),
-  // which may not know one; activating an instrument requires a class (W1.8).
-  ASSET_CLASS_UNSPECIFIED = 0;
-  // A share of ownership.
-  ASSET_CLASS_EQUITY = 1;
-  // Somebody owes the holder.
-  ASSET_CLASS_DEBT = 2;
-  // A share of a pool: ETFs and mutual funds among them.
-  ASSET_CLASS_FUND = 3;
-  // A contract whose value comes from something else: options and futures
-  // among them.
-  ASSET_CLASS_DERIVATIVE = 4;
-  ASSET_CLASS_CRYPTO_ASSET = 5;
-  // Pays on whether an event happens.
-  ASSET_CLASS_EVENT_CONTRACT = 6;
-  // A holding of a currency's cash instrument (spec/the-account-side-fits-every-venue).
-  ASSET_CLASS_CASH = 7;
-  // Contract v27 (W1.1; spec/a-public-rates-and-filings-data-plugin, Q3):
-  // what the lake observes and nobody holds -- an interest rate, a rate
-  // curve, an index -- following ISO 10962's category T. Never held: W9
-  // refuses a position in one.
-  ASSET_CLASS_REFERENTIAL = 8;
-}
-
-// Lifecycle. The transition verbs are the commands; nothing sets this directly.
-// A mirror of meridian.v1.InstrumentLifecycleState.
-enum InstrumentLifecycleState {
-  INSTRUMENT_LIFECYCLE_STATE_UNSPECIFIED = 0;
-  // Identity exists, attributes may be incomplete. A holding can reference it,
-  // which is the point: a position may arrive before anyone has decided what
-  // the instrument is.
-  INSTRUMENT_LIFECYCLE_STATE_DEFINE = 1;
-  // Fully defined.
-  INSTRUMENT_LIFECYCLE_STATE_ACTIVE = 2;
-  // Retired. Existing holdings stay resolvable, because history does not stop
-  // being true when an instrument stops trading.
-  INSTRUMENT_LIFECYCLE_STATE_DECOMMISSIONED = 3;
-  // Contract v28: A listed series past its last lifecycle date, marked by the
-  // platform: still resolvable for a date it traded, never reused; never set
-  // on a venue.
-  INSTRUMENT_LIFECYCLE_STATE_EXPIRED = 4;
-}
-
-// Where a value in force on a deployment's record came from (W3,
-// requirements 1 and 3).
-// A mirror of meridian.v1.InstrumentValueSource.
-message InstrumentValueSource {
-  InstrumentField field = 1;
-
-  // For INSTRUMENT_FIELD_IDENTIFIER: which identifier.
-  Identifier identifier = 2;
-
-  // In words, as the value was set with.
-  string source = 3;
-
-  // The person who set or accepted it: the deployment-local subject core
-  // stamped from the command's envelope (W4.9), never typed. Empty for an
-  // identifier a plugin reported, the platform's global ID, and a value
-  // applied from the platform before contract v10.
-  string person = 4;
-
-  // The plugin instance whose resolve joined the identifier (W3.1). Empty
-  // otherwise.
-  string instance_id = 5;
-
-  // When the store recorded it.
-  int64 recorded_at_ns = 6;
-
-  // Why a value held was changed, where given.
-  string note = 7;
-
-  // The delegation the person acted through, when they set or accepted the
-  // value through a client -- an agent on the deployment's MCP surface --
-  // rather than at the dashboard in a browser (W3.10, W6.20, contract v12):
-  // stamped from the command's envelope (W4.9), never typed. Empty beside a
-  // person at the dashboard, and wherever person is.
-  string acting_through_delegation = 8;
-
-  // The client's registered name, beside acting_through_delegation, as the
-  // envelope carried it; empty whenever it is.
-  string client_name = 9;
-
-  // The prepared change it was made from, where a person made it from one
-  // (W6.27, W4.9; contract v20): empty otherwise, and before v20.
-  string prepared_call_id = 10;
-}
-
-// Which value of a deployment's instrument record (W3, contract v10).
-// A mirror of meridian.v1.InstrumentField.
-enum InstrumentField {
-  INSTRUMENT_FIELD_UNSPECIFIED = 0;
-  INSTRUMENT_FIELD_ASSET_CLASS = 1;
-  INSTRUMENT_FIELD_CURRENCY = 2;
-  INSTRUMENT_FIELD_DESCRIPTION = 3;
-  // One of its identifiers, named beside the field.
-  INSTRUMENT_FIELD_IDENTIFIER = 4;
-  // Contract v11.
-  INSTRUMENT_FIELD_INSTRUMENT_TYPE = 5;
-  INSTRUMENT_FIELD_MONEY_MARKET_FUND = 6;
-  // Contract v19.
-  INSTRUMENT_FIELD_BINARY_EVENT_CONTRACT = 7;
-  // Contract v30 (ruling 433; approved 2026-11-09): a bond's terms.
-  INSTRUMENT_FIELD_BOND = 8;
-}
-
-// A value offered for a deployment's record (W3.1, W3.3), shown beside its
-// field and in force only when a person accepts it (W3.10).
-// A mirror of meridian.v1.OfferedValue.
-message OfferedValue {
-  InstrumentValue value = 1;
-
-  // The plugin instance whose source stated it. Empty for the platform's
-  // answer and for an offer the store derives itself (ISO 4217 for an
-  // `iso4217` identifier).
-  string instance_id = 2;
-
-  int64 offered_at_ns = 3;
-}
-
-// One value for a deployment's record, set or offered, with where it came
-// from (W3.10, W3.1, W3.3).
-// A mirror of meridian.v1.InstrumentValue.
-message InstrumentValue {
-  oneof value {
-    // One of the closed list; never unspecified.
-    AssetClass asset_class = 1;
-    // An ISO 4217 code, three capital letters; never a pseudo-currency such
-    // as BASE.
-    string currency = 2;
-    string description = 3;
-    Identifier identifier = 4;
-    // Contract v11: one under the record's asset class; never unspecified.
-    InstrumentType instrument_type = 6;
-    // Contract v11: on a money market fund only, each attribute stated.
-    MoneyMarketFund money_market_fund = 7;
-    // Contract v19: on a binary event contract only, its payout stated.
-    BinaryEventContract binary_event_contract = 8;
-    // Contract v30 (W3.10; ruling 433, with core #84's term offers;
-    // approved 2026-11-09): a bond's terms as a source offers them or a
-    // deployment admin puts them in force, its source named under
-    // INSTRUMENT_FIELD_BOND; refused on a record whose type is not bond.
-    // Never a bond's prices, yields or current face, which are the lake's
-    // and the engine's.
-    Bond bond = 9;
-  }
-
-  // Where the value came from, in words: a statement, a prospectus, "ISO
-  // 4217", "the platform, record INS-... version 3". Required on a value a
-  // person sets.
-  string source = 5;
-}
-
-// A money market fund's attributes, from SEC rule 2a-7 as amended in 2023
-// (the product owner, 2026-10-02, the custody audit's Q4). Its observations
-// -- its NAV on a day, its seven-day yield, its liquid assets, a fee imposed
-// -- are the lake's, not the record's.
-// A mirror of meridian.v1.MoneyMarketFund.
-message MoneyMarketFund {
-  MoneyMarketFundCategory category = 1;
-
-  MoneyMarketFundInvestors investors = 2;
-
-  MoneyMarketFundNav nav = 3;
-
-  LiquidityFeeRegime liquidity_fee = 4;
-}
-
-// What a money market fund invests in.
-// A mirror of meridian.v1.MoneyMarketFundCategory.
-enum MoneyMarketFundCategory {
-  MONEY_MARKET_FUND_CATEGORY_UNSPECIFIED = 0;
-  // Cash, government securities and repurchase agreements backed by them.
-  MONEY_MARKET_FUND_CATEGORY_GOVERNMENT = 1;
-  // Also corporate short-term debt.
-  MONEY_MARKET_FUND_CATEGORY_PRIME = 2;
-  // Short-term municipal debt.
-  MONEY_MARKET_FUND_CATEGORY_TAX_EXEMPT = 3;
-}
-
-// Whom a money market fund is offered to.
-// A mirror of meridian.v1.MoneyMarketFundInvestors.
-enum MoneyMarketFundInvestors {
-  MONEY_MARKET_FUND_INVESTORS_UNSPECIFIED = 0;
-  // Natural persons only.
-  MONEY_MARKET_FUND_INVESTORS_RETAIL = 1;
-  MONEY_MARKET_FUND_INVESTORS_INSTITUTIONAL = 2;
-}
-
-// How a money market fund prices its shares.
-// A mirror of meridian.v1.MoneyMarketFundNav.
-enum MoneyMarketFundNav {
-  MONEY_MARKET_FUND_NAV_UNSPECIFIED = 0;
-  // A stable share price of 1.00: the book takes its position as one lot at
-  // stable value (W9.1).
-  MONEY_MARKET_FUND_NAV_STABLE = 1;
-  // A share price that floats with its holdings: lots like any fund.
-  MONEY_MARKET_FUND_NAV_FLOATING = 2;
-}
-
-// When a money market fund charges a fee on redemptions.
-// A mirror of meridian.v1.LiquidityFeeRegime.
-enum LiquidityFeeRegime {
-  LIQUIDITY_FEE_REGIME_UNSPECIFIED = 0;
-  // Charged when daily net redemptions pass 5% of net assets: an
-  // institutional prime or tax-exempt fund.
-  LIQUIDITY_FEE_REGIME_MANDATORY = 1;
-  // At the board's discretion, where in the fund's interest.
-  LIQUIDITY_FEE_REGIME_DISCRETIONARY = 2;
-  // No liquidity fee: a government fund that has not chosen one, which
-  // neither of the others describes (contract v12).
-  LIQUIDITY_FEE_REGIME_NONE = 3;
-}
-
-// A binary event contract's attributes (contract v19; plans/the-lake-prices-
-// the-book, Q38): what it pays and when trading in it closes. Which outcome
-// it pays on stays in its description, the venue's words, until the outcome
-// is an observation (vL1c); the outcome and its settlement are not the
-// record's.
-// A mirror of meridian.v1.BinaryEventContract.
-message BinaryEventContract {
-  // What one contract pays if the event happens, naming its cash instrument:
-  // 1 USD at Kalshi, 1 in the venue's USDC instrument at Polymarket. A
-  // contract's price divided by this is its implied probability, a reader's
-  // computation, never stored. Optional from contract v30 (W3.1, ruling
-  // 1035): a data plugin's stated_binary_event_contract may state its
-  // category and not its payout, unset then not stated; on the record a
-  // payout is never unset. The wire is unchanged.
-  optional Money payout = 1;
-
-  // When trading in it closes, as the venue states it; 0 when it states none.
-  int64 closes_at_ns = 2;
-
-  // Contract v26 (W1.24; spec/the-contract-gaps-v26-and-v27-close, A4,
-  // approved 2026-10-14): a range market's bounds, fields of the binary
-  // event contract template's v26 version, never the group's. An open tail
-  // has one bound only; neither set where the contract is no range.
-  EventContractBound floor = 3;
-
-  EventContractBound cap = 4;
-
-  // The unit both bounds are in: an instrument's ID where the bound is a
-  // price, otherwise the venue's unit word (`degrees_f`, `index_points`,
-  // `percent`); empty where neither bound is set.
-  string bound_unit = 5;
-
-  // Contract 28, amended 2026-10-31 (W1.1; ruling 954): the venue's primary
-  // category for the market, in its own words -- a Kalshi series' category,
-  // a Polymarket or Polymarket US event's primary tag label -- 0 to 64
-  // characters; empty where the venue states none. No platform enum.
-  string category = 6;
-}
-
-// One bound of a range market (A4): Kalshi's `greater` and
-// `greater_or_equal` are inclusive false and true.
-// A mirror of meridian.v1.EventContractBound.
-message EventContractBound {
-  Decimal value = 1;
-
-  bool inclusive = 2;
-}
-
-// Contract v29 (InstrumentRecord.bond; 676): a bond's terms -- a Treasury, a
-// STRIPS component, an agency debenture or discount note, a corporate, a
-// municipal, or (booked, not minted) an SSA bond -- with FIX SecurityType (167)
-// a field.
-// A mirror of meridian.v1.Bond.
-message Bond {
-  // One of FIX's debt values, so one template carries every bond as FIX carries
-  // every debt type in one instrument block (676). Never unspecified on a
-  // record.
-  DebtSecurityType security_type = 1;
-
-  // The issuer's ENT- company record (W1.32); a STRIPS component's is its whole
-  // bond's issuer. Never empty on a record.
-  string issuer_company_id = 2;
-
-  // One of six values, mapped to CDM's CollateralEntityTypeEnum; municipal and
-  // sub-sovereign held apart because MSRB's rules and tax status follow
-  // municipal. Never unspecified on a record.
-  IssuerType issuer_type = 3;
-
-  // The guarantor's ENT- company record. Empty where none guarantees it.
-  string guarantor_company_id = 4;
-
-  // An ISO 3166-1 alpha-2 country code, or ISO 3166-2 for a state: US-NY. Empty
-  // where the platform's source states none.
-  string governing_law = 5;
-
-  // States where the bond was issued (FIX CountryOfIssue, 470): an ISO 3166-1
-  // alpha-2 code. Empty until the platform's source states it.
-  string country_of_issue = 6;
-
-  // An ISO 3166-2 subdivision code without its country: NY. Empty on a bond
-  // issued under no state.
-  string state_or_province_of_issue = 7;
-
-  // A plain date; a trade before it is when-issued (the reporting intent's
-  // derived row). Never empty on a record.
-  string issue_date = 8;
-
-  // States the date interest accrues from (FIX DatedDate, 873): a plain date.
-  // Empty until the source states it; a zero coupon's is its issue date.
-  string dated_date = 9;
-
-  // A plain date; a short or long first period follows from it and the dated
-  // date. Empty on a zero coupon.
-  string first_coupon_date = 10;
-
-  // States when principal is repaid (FIX MaturityDate, 541): a plain date,
-  // unadjusted. Never empty on a record.
-  string maturity_date = 11;
-
-  // The annual rate; on a floater the current period's rate is the engine's,
-  // never stored here. 0 on a zero coupon; on a when-issued Treasury empty
-  // until the auction, the record incomplete listing it, filled as a dated term
-  // version (decisions/034).
-  Decimal coupon_rate = 12;
-
-  // States how the coupon is set (FIX CouponType, 1946): fixed, floating, zero
-  // or step. Never unspecified on a record.
-  CouponType coupon_type = 13;
-
-  // Payments a year: 2 semi-annual, 12 monthly. 0 on a zero coupon.
-  uint32 coupon_frequency = 14;
-
-  // One of FIX 1950's values, its variant exact: a corporate's 30/360 bond
-  // basis, a Treasury's actual/actual ICMA. Never unspecified on a record;
-  // DAY_COUNT_ACT_ACT and DAY_COUNT_THIRTY_360, which name no variant, are
-  // refused here.
-  DayCount day_count = 15;
-
-  // Following unless the terms say otherwise; accrual stays unadjusted.
-  // Unspecified until stated.
-  BusinessDayConvention business_day_convention = 16;
-
-  // A CAL- calendar: the SIFMA US government securities calendar for a Treasury
-  // or an agency. Empty until stated.
-  string payment_calendar_id = 17;
-
-  // True where a coupon date on a month's last day stays on each month's last
-  // day. False: dates keep their day of month.
-  bool end_of_month = 18;
-
-  // The rule, its days in record_date_days. Unspecified until stated.
-  RecordDateRule record_date_rule = 19;
-
-  // Days before the payment date, as the rule counts them. 0 where the rule
-  // needs no days.
-  uint32 record_date_days = 20;
-
-  // Face, in the record's currency. Unset until stated.
-  Decimal minimum_denomination = 21;
-
-  // Face, in the record's currency. Unset until stated.
-  Decimal denomination_increment = 22;
-
-  // Face, in the record's currency, at issue. Unset where not stated.
-  Decimal original_issue_amount = 23;
-
-  // Secured, senior or subordinated. Unspecified where not stated.
-  Seniority seniority = 24;
-
-  // True where sold under SEC Rule 144A. False: not a Rule 144A issue, or not
-  // stated.
-  bool rule_144a = 25;
-
-  // True where sold under SEC Regulation S. False: not a Regulation S issue, or
-  // not stated.
-  bool reg_s = 26;
-
-  // Its index, spread, multiplier, cap, floor, reset and lookback. Unset unless
-  // the coupon type is floating; refused set otherwise.
-  FloatingRateTerms floating = 27;
-
-  // A referential index record: CPI-U for TIPS (31 CFR 356, Appendix B). Empty
-  // unless the security type is TIPS.
-  string inflation_index_instrument_id = 28;
-
-  // The reference CPI the index ratio is taken against. Unset unless the
-  // security type is TIPS.
-  Decimal base_index_level = 29;
-
-  // States a step-up's rates by date: each row a rate from its date. None
-  // unless the coupon type is step.
-  repeated CouponStep coupon_steps = 30;
-
-  // Each row a window: kind, dates, price or make-whole spread, notice and
-  // style; yield to worst reads every row. None on a bond the issuer may not
-  // call; a callable bond minted without them is incomplete, listing them (the
-  // plan's risk 3).
-  repeated RedemptionWindow calls = 31;
-
-  // States the holder's put schedule (679): each row a window, as calls. None
-  // on a bond with no put.
-  repeated RedemptionWindow puts = 32;
-
-  // Each row a date, the face redeemed and its price. None on a bond with no
-  // mandatory sinking fund.
-  repeated SinkingFundPayment sinking_funds = 33;
-
-  // Its tax status, bank qualification, obligor, insurer and refunding. Unset
-  // on a bond that is no municipal.
-  MunicipalTerms municipal = 34;
-
-  // The whole bond's INS- record, a term on the record and never inferred.
-  // Empty unless the security type is TINT or TPRN.
-  string stripped_from_instrument_id = 35;
-}
-
-// Contract v29 (676): which kind of debt security a bond is, after FIX
-// SecurityType (167).
-// A mirror of meridian.v1.DebtSecurityType.
-enum DebtSecurityType {
-  // Refused.
-  DEBT_SECURITY_TYPE_UNSPECIFIED = 0;
-  // A US Treasury bill (FIX 167 TBILL), a zero coupon.
-  DEBT_SECURITY_TYPE_TBILL = 1;
-  // A US Treasury note (TNOTE).
-  DEBT_SECURITY_TYPE_TNOTE = 2;
-  // A US Treasury bond (TBOND).
-  DEBT_SECURITY_TYPE_TBOND = 3;
-  // A Treasury inflation-protected security (TIPS).
-  DEBT_SECURITY_TYPE_TIPS = 4;
-  // A floating rate note (FRN): a Treasury FRN indexed to the 13-week bill, or
-  // an agency or corporate floater.
-  DEBT_SECURITY_TYPE_FRN = 5;
-  // A STRIPS interest component (TINT), a zero coupon.
-  DEBT_SECURITY_TYPE_TINT = 6;
-  // A STRIPS principal component (TPRN), a zero coupon.
-  DEBT_SECURITY_TYPE_TPRN = 7;
-  // A US agency coupon debenture (FAC).
-  DEBT_SECURITY_TYPE_FAC = 8;
-  // A US agency discount note (FADN).
-  DEBT_SECURITY_TYPE_FADN = 9;
-  // A corporate bond (CORP).
-  DEBT_SECURITY_TYPE_CORP = 10;
-  // A Yankee bond: a USD bond of a foreign issuer registered in the US (YANK).
-  DEBT_SECURITY_TYPE_YANK = 11;
-  // A municipal general obligation bond (GO).
-  DEBT_SECURITY_TYPE_GO = 12;
-  // A municipal revenue bond (REV).
-  DEBT_SECURITY_TYPE_REV = 13;
-  // A supranational bond (SUPRA); booked, its minting and curation wait for USD
-  // EM (675).
-  DEBT_SECURITY_TYPE_SUPRA = 14;
-}
-
-// Contract v29 (587, 677): the issuer's class, mapped to CDM's
-// CollateralEntityTypeEnum.
-// A mirror of meridian.v1.IssuerType.
-enum IssuerType {
-  // Refused.
-  ISSUER_TYPE_UNSPECIFIED = 0;
-  // A national government or its treasury: CDM SovereignCentralBank.
-  ISSUER_TYPE_SOVEREIGN = 1;
-  // A government agency or sponsored enterprise (FHLB, Farm Credit, Fannie Mae,
-  // Freddie Mac, TVA, Ginnie Mae): CDM QuasiGovernment.
-  ISSUER_TYPE_AGENCY = 2;
-  // A supranational entity: CDM SupraNational.
-  ISSUER_TYPE_SUPRANATIONAL = 3;
-  // A state, province or region issuing outside a municipal regime: CDM
-  // RegionalGovernment.
-  ISSUER_TYPE_SUB_SOVEREIGN = 4;
-  // A company: CDM Corporate.
-  ISSUER_TYPE_CORPORATE = 5;
-  // A US state or local issuer under MSRB's rules: CDM RegionalGovernment, held
-  // apart on purpose.
-  ISSUER_TYPE_MUNICIPAL = 6;
-}
-
-// Contract v29: how a coupon is set (FIX CouponType, 1946).
-// A mirror of meridian.v1.CouponType.
-enum CouponType {
-  // Refused.
-  COUPON_TYPE_UNSPECIFIED = 0;
-  // A fixed rate (FIX CouponType 1946 = 1, fixed rate).
-  COUPON_TYPE_FIXED = 1;
-  // An index plus a spread, reset by `floating` (1946 = 2, floating rate).
-  COUPON_TYPE_FLOATING = 2;
-  // No coupon: a bill, a STRIPS component, a zero (1946 = 0, zero).
-  COUPON_TYPE_ZERO = 3;
-  // Fixed rates stepping on dates in `coupon_steps` (1946 = 3, structured).
-  COUPON_TYPE_STEP = 4;
-}
-
-// Contract v29: how a payment's record date is set.
-// A mirror of meridian.v1.RecordDateRule.
-enum RecordDateRule {
-  // Not stated: the record is incomplete, listing it.
-  RECORD_DATE_RULE_UNSPECIFIED = 0;
-  // Record_date_days calendar days before each payment date (a corporate's 15th
-  // of the month before).
-  RECORD_DATE_RULE_CALENDAR_DAYS_BEFORE_PAYMENT = 1;
-  // Record_date_days business days before each payment date, on the payment
-  // calendar.
-  RECORD_DATE_RULE_BUSINESS_DAYS_BEFORE_PAYMENT = 2;
-  // The last calendar day of the month before the payment month, as agency
-  // pools record holders.
-  RECORD_DATE_RULE_LAST_DAY_OF_PRIOR_MONTH = 3;
-}
-
-// Contract v29: a bond's claim rank (CDM DebtSeniorityEnum).
-// A mirror of meridian.v1.Seniority.
-enum Seniority {
-  // Not stated by the platform's source.
-  SENIORITY_UNSPECIFIED = 0;
-  // Secured: CDM DebtSeniorityEnum Secured.
-  SENIORITY_SECURED = 1;
-  // Senior unsecured: CDM Senior.
-  SENIORITY_SENIOR = 2;
-  // Subordinated: CDM Subordinated.
-  SENIORITY_SUBORDINATED = 3;
-}
-
-// Contract v29: a floater's terms -- its index, spread, multiplier, cap, floor,
-// reset and lookback (ARRC's in-arrears convention) -- on a bond or a tranche.
-// A mirror of meridian.v1.FloatingRateTerms.
-message FloatingRateTerms {
-  // A referential record: SOFR, the 13-week bill's high rate (a Treasury FRN),
-  // EFFR. Never empty when the terms are set.
-  string index_instrument_id = 1;
-
-  // Signed, added to the index times the multiplier. 0 is a value.
-  Decimal spread_bps = 2;
-
-  // Signed: negative on an inverse floater. Unset: 1.
-  Decimal multiplier = 3;
-
-  // States the most the rate may be: the cap. Unset: no cap.
-  optional Decimal cap_rate = 4;
-
-  // States the least the rate may be: the floor. Unset: no floor; 0 is a value
-  // (a Treasury FRN's floor).
-  optional Decimal floor_rate = 5;
-
-  // Resets a year: 52 for a Treasury FRN's weekly reset, 4 quarterly. 0 until
-  // stated.
-  uint32 reset_frequency = 6;
-
-  // Business days before each accrual day. 0: no lookback.
-  uint32 lookback_days = 7;
-
-  // True for a SOFR in-arrears floater. False: set in advance.
-  bool in_arrears = 8;
-}
-
-// Contract v29: one row of a step-up bond's schedule (574's repeated group).
-// A mirror of meridian.v1.CouponStep.
-message CouponStep {
-  // States when a step's rate starts: a plain date. Never empty.
-  string from_date = 1;
-
-  // The annual rate from from_date. Never unset.
-  Decimal coupon_rate = 2;
-}
-
-// Contract v29 (679, 747): one row of a call or put schedule, as US
-// prospectuses state optional redemption: its kind, dates, price or the
-// make-whole's spread and benchmark, notice and style. One message for calls
-// and puts.
-// A mirror of meridian.v1.RedemptionWindow.
-message RedemptionWindow {
-  // Make-whole, par, premium or sinking fund; a put's is par or premium. Never
-  // unspecified.
-  RedemptionKind kind = 1;
-
-  // A plain date, inclusive: the par call date opens the par window. Never
-  // empty.
-  string from_date = 2;
-
-  // States when the window closes: a plain date, inclusive. Empty: to maturity.
-  string to_date = 3;
-
-  // Per 100 of face, before accrued. Unset on a make-whole window.
-  optional Decimal price = 4;
-
-  // Added to the benchmark to discount remaining payments, semi-annually on
-  // 30/360, to the par call date (R2). Unset unless the kind is make-whole.
-  optional Decimal make_whole_spread_bps = 5;
-
-  // A rate_curve record: the H.15 Treasury constant maturities, interpolated to
-  // the par call date. Empty unless the kind is make-whole.
-  string make_whole_benchmark_instrument_id = 6;
-
-  // Calendar days before the redemption date. 0 where not stated.
-  uint32 notice_days_min = 7;
-
-  // Calendar days before the redemption date. 0 where not stated.
-  uint32 notice_days_max = 8;
-
-  // One date, each coupon date, or any business day. Never unspecified.
-  RedemptionStyle style = 9;
-}
-
-// Contract v29 (679): a redemption window's kind.
-// A mirror of meridian.v1.RedemptionKind.
-enum RedemptionKind {
-  // Refused.
-  REDEMPTION_KIND_UNSPECIFIED = 0;
-  // The greater of par and the present value of the remaining payments at the
-  // benchmark plus a spread, to the par call date (a corporate's make-whole).
-  REDEMPTION_KIND_MAKE_WHOLE = 1;
-  // At par, 100.
-  REDEMPTION_KIND_PAR = 2;
-  // At a stated price above par, stepping down by row.
-  REDEMPTION_KIND_PREMIUM = 3;
-  // An optional redemption at the sinking-fund price, beside the mandatory
-  // schedule in sinking_funds.
-  REDEMPTION_KIND_SINKING_FUND = 4;
-}
-
-// Contract v29 (679): when in its window a redemption may be made.
-// A mirror of meridian.v1.RedemptionStyle.
-enum RedemptionStyle {
-  // Refused.
-  REDEMPTION_STYLE_UNSPECIFIED = 0;
-  // On from_date only.
-  REDEMPTION_STYLE_ONE_DATE = 1;
-  // On each coupon date from from_date to to_date.
-  REDEMPTION_STYLE_BERMUDAN = 2;
-  // On any business day from from_date to to_date, after its notice.
-  REDEMPTION_STYLE_CONTINUOUS = 3;
-}
-
-// Contract v29 (679): one mandatory sinking-fund redemption.
-// A mirror of meridian.v1.SinkingFundPayment.
-message SinkingFundPayment {
-  // States a mandatory redemption's date: a plain date. Never empty.
-  string date = 1;
-
-  // Face, in the record's currency. Never unset.
-  Decimal face_amount = 2;
-
-  // States the sinking-fund price: per 100 of face. Unset: par.
-  Decimal price = 3;
-}
-
-// Contract v29: a municipal bond's terms, an optional group on bond (676).
-// A mirror of meridian.v1.MunicipalTerms.
-message MunicipalTerms {
-  // States the federal tax status: exempt or taxable. Unspecified until stated.
-  FederalTaxStatus federal_tax_status = 1;
-
-  // True where interest is a preference item for the AMT. False: not subject to
-  // the alternative minimum tax, or not stated.
-  bool subject_to_amt = 2;
-
-  // True where exempt in state_or_province_of_issue. False: not stated.
-  bool state_tax_exempt = 3;
-
-  // True where designated under IRC 265(b)(3). False: not bank qualified, or
-  // not stated.
-  bool bank_qualified = 4;
-
-  // Names the conduit obligor: the obligor's ENT- record. Empty unless a
-  // conduit issue.
-  string obligor_company_id = 5;
-
-  // Names the bond insurer: the insurer's ENT- record. Empty unless insured.
-  string insurer_company_id = 6;
-
-  // Set by a dated term version on the event (decisions/034), refunded_to_date
-  // with it. Unspecified: none.
-  RefundingStatus refunding_status = 7;
-
-  // States the date a pre-refunded bond is redeemed on: a plain date. Empty
-  // unless pre-refunded.
-  string refunded_to_date = 8;
-}
-
-// Contract v29: a municipal's federal tax status.
-// A mirror of meridian.v1.FederalTaxStatus.
-enum FederalTaxStatus {
-  // Not stated: the record is incomplete, listing it.
-  FEDERAL_TAX_STATUS_UNSPECIFIED = 0;
-  // Interest exempt from federal income tax.
-  FEDERAL_TAX_STATUS_EXEMPT = 1;
-  // Interest taxable federally (a taxable municipal).
-  FEDERAL_TAX_STATUS_TAXABLE = 2;
-}
-
-// Contract v29: a municipal's refunding, a dated term version on the event
-// (decisions/034).
-// A mirror of meridian.v1.RefundingStatus.
-enum RefundingStatus {
-  // None stated.
-  REFUNDING_STATUS_UNSPECIFIED = 0;
-  // Pre-refunded: escrowed to a call date, refunded_to_date.
-  REFUNDING_STATUS_PRE_REFUNDED = 1;
-  // Escrowed to maturity.
-  REFUNDING_STATUS_ESCROWED_TO_MATURITY = 2;
-}
-
-// Contract v28 (InstrumentRecord.listed_option): carries a listed option's
-// terms.
-// A mirror of meridian.v1.ListedOption.
-message ListedOption {
-  // The underlying's INS- record: an equity, a fund, an index, or for a
-  // future_option a future record (FIX UnderlyingSecurityID, 309). Never
-  // empty.
-  string underlying_instrument_id = 1;
-
-  // The right the holder has. Unspecified is refused.
-  PutOrCall put_or_call = 2;
-
-  // The price per unit of the underlying at which the option is exercised, as
-  // listed; an adjusted strike is a new version. Never unset.
-  Money strike_price = 3;
-
-  // A plain date, YYYY-MM-DD, the expiration the series is listed for. Never
-  // empty.
-  string expiration_date = 4;
-
-  // A plain date, YYYY-MM-DD. Empty until the platform's source states it: the
-  // record is then incomplete, listing it.
-  string last_trade_date = 5;
-
-  // The style the series is listed with; the calculation package binds its
-  // model by it (ruling 576). Unspecified is refused.
-  ExerciseStyle exercise_style = 6;
-
-  // Physical or cash, as listed. Unspecified is refused.
-  SettlementMethod settlement_method = 7;
-
-  // When the settlement value is fixed, which is where time to expiry counts
-  // to (minutes over 525,600). Unspecified: the record is incomplete on a
-  // cash-settled option, listing it.
-  SettlementTime settlement_time = 8;
-
-  // What one contract's premium is multiplied by: 100 on a standard equity
-  // option; an adjustment may change it apart from the deliverable. Never
-  // unset.
-  Decimal contract_multiplier = 9;
-
-  // Each instrument and its quantity, cash among them as its cash instrument's
-  // quantity: 100 shares on a standard option, 150 after a 3-for-2 split,
-  // shares and cash after a merger. None until the platform's source states
-  // it: the record is then incomplete, listing it; a cash-settled option's
-  // states its cash.
-  repeated DeliverableComponent deliverable = 10;
-
-  // The OCC root (SPX, SPXW, AAPL, AAPL1 once adjusted); on a future option,
-  // the exchange's option product code. Never empty.
-  string option_root = 11;
-
-  // YYYYMM. Empty on a listed_option, and on a future option whose exchange
-  // lists no serial month.
-  string contract_month = 12;
-}
-
-// A mirror of meridian.v1.PutOrCall.
-enum PutOrCall {
-  // Refused.
-  PUT_OR_CALL_UNSPECIFIED = 0;
-  // A put: the right to sell the deliverable at the strike.
-  PUT_OR_CALL_PUT = 1;
-  // A call: the right to buy the deliverable at the strike.
-  PUT_OR_CALL_CALL = 2;
-}
-
-// A mirror of meridian.v1.ExerciseStyle.
-enum ExerciseStyle {
-  // Refused.
-  EXERCISE_STYLE_UNSPECIFIED = 0;
-  // Exercisable on any business day to expiration.
-  EXERCISE_STYLE_AMERICAN = 1;
-  // Exercisable at expiration only.
-  EXERCISE_STYLE_EUROPEAN = 2;
-}
-
-// A mirror of meridian.v1.SettlementMethod.
-enum SettlementMethod {
-  // Refused.
-  SETTLEMENT_METHOD_UNSPECIFIED = 0;
-  // The deliverable changes hands on exercise; for a future option, the
-  // future.
-  SETTLEMENT_METHOD_PHYSICAL = 1;
-  // Cash against the settlement value on exercise.
-  SETTLEMENT_METHOD_CASH = 2;
-}
-
-// A mirror of meridian.v1.SettlementTime.
-enum SettlementTime {
-  // Not stated: on a physically settled option, where it does not apply.
-  SETTLEMENT_TIME_UNSPECIFIED = 0;
-  // Settled on the expiration day's opening prints (SPX's monthly series).
-  SETTLEMENT_TIME_AM = 1;
-  // Settled on the expiration day's close (SPXW).
-  SETTLEMENT_TIME_PM = 2;
-}
-
-// Contract v28 (ListedOption.deliverable): states what one contract delivers
-// on exercise (ruling 559).
-// A mirror of meridian.v1.DeliverableComponent.
-message DeliverableComponent {
-  // An INS- record: the underlying, another company's shares after a merger,
-  // or a currency's cash instrument for cash. Never empty: a component naming
-  // no instrument is refused.
-  string instrument_id = 1;
-
-  // 100 shares; 150 after a 3-for-2 split; for cash, the amount in the cash
-  // instrument's major unit. Never unset.
-  Decimal quantity = 2;
-}
-
-// Contract v28 (InstrumentRecord.future): carries a listed future's terms.
-// A mirror of meridian.v1.FutureContract.
-message FutureContract {
-  // An index, an equity, a rate or a commodity's referential INS- record.
-  // Never empty.
-  string underlying_instrument_id = 1;
-
-  // The exchange's code for the product every month of it shares (ES, CL).
-  // Never empty.
-  string product_code = 2;
-
-  // YYYYMM. Never empty.
-  string contract_month = 3;
-
-  // A plain date, YYYY-MM-DD. Empty until the source states it: the record is
-  // then incomplete.
-  string last_trade_date = 4;
-
-  // A plain date, YYYY-MM-DD: after it the platform marks the record expired
-  // (ruling 579). Empty until the source states it: the record is then
-  // incomplete.
-  string final_settlement_date = 5;
-
-  // Physical or cash, as listed. Unspecified is refused.
-  SettlementMethod settlement_method = 6;
-
-  // What a one-point move in the price is worth per contract: 50 USD on ES.
-  // Never unset.
-  Decimal contract_multiplier = 7;
-
-  // A plain date, YYYY-MM-DD; the oms warns before it (W11.4), since v28 books
-  // no delivery. Empty on a cash-settled future; on a physically delivered one
-  // the record is incomplete until it is stated.
-  string first_notice_date = 8;
-}
-
-// Contract v29 (InstrumentRecord.mbs_pool; 680): an agency pass-through pool's
-// terms. Its factor is the lake's Factor row (W10.4), never a term; lots stay
-// in original face.
-// A mirror of meridian.v1.MbsPool.
-message MbsPool {
-  // Fannie Mae, Freddie Mac or Ginnie Mae. Never unspecified.
-  MortgageAgency agency = 1;
-
-  // As the agency's disclosure names its prefix or program: UMBS 30-year,
-  // Ginnie Mae II. Never empty.
-  string program = 2;
-
-  // The agency's pool number, also the record's agency_pool identifier. Never
-  // empty.
-  string pool_number = 3;
-
-  // States the coupon passed to holders: the annual pass-through rate. Never
-  // unset.
-  Decimal pass_through_rate = 4;
-
-  // States the pool's issue date: a plain date. Never empty.
-  string issue_date = 5;
-
-  // States the pool's final payment date: a plain date. Never empty.
-  string maturity_date = 6;
-
-  // Face at issue; current face is original face times the latest Factor row
-  // (680). Unset until stated.
-  Decimal original_face = 7;
-
-  // States the loans' original term: months: 360, 180. 0 until stated.
-  uint32 original_term_months = 8;
-
-  // 30/360 bond basis for agency pools. Unspecified until stated.
-  DayCount day_count = 9;
-
-  // Days from the accrual period's start to payment: 55 for UMBS, 45 for Ginnie
-  // Mae I, 50 for Ginnie Mae II. 0 until stated.
-  uint32 payment_delay_days = 10;
-
-  // 25 for UMBS, 15 for Ginnie Mae I, 20 for Ginnie Mae II, rolled on the
-  // payment calendar. 0 until stated.
-  uint32 payment_day = 11;
-
-  // The last day of the month before the payment month for agency pools.
-  // Unspecified until stated.
-  RecordDateRule record_date_rule = 12;
-
-  // Names the payment calendar: a CAL- calendar. Empty until stated.
-  string payment_calendar_id = 13;
-}
-
-// Contract v29: the agency of a pool, a TBA or a REMIC class.
-// A mirror of meridian.v1.MortgageAgency.
-enum MortgageAgency {
-  // Refused.
-  MORTGAGE_AGENCY_UNSPECIFIED = 0;
-  // Fannie Mae.
-  MORTGAGE_AGENCY_FNMA = 1;
-  // Freddie Mac.
-  MORTGAGE_AGENCY_FHLMC = 2;
-  // Ginnie Mae.
-  MORTGAGE_AGENCY_GNMA = 3;
-}
-
-// Contract v29 (InstrumentRecord.tba; 681): an agency TBA by agency or program,
-// coupon, term and settlement month, held as a forward in original face until a
-// tba allocation record names the pools delivered.
-// A mirror of meridian.v1.Tba.
-message Tba {
-  // Fannie Mae or Freddie Mac for a UMBS TBA (either delivers), Ginnie Mae for
-  // its own. Never unspecified.
-  MortgageAgency agency = 1;
-
-  // UMBS 30-year, UMBS 15-year, Ginnie Mae II 30-year. Never empty.
-  string program = 2;
-
-  // The pass-through rate the delivered pools carry. Never unset.
-  Decimal pass_through_rate = 3;
-
-  // States the term: 360 or 180. Never 0.
-  uint32 original_term_months = 4;
-
-  // YYYYMM; the settlement date is SIFMA's class date in it. Never empty.
-  string settlement_month = 5;
-
-  // Which of SIFMA's monthly class dates it settles on. Unspecified until
-  // stated.
-  SifmaSettlementClass sifma_class = 6;
-
-  // A plain date from SIFMA's calendar; pools are notified 48 hours before.
-  // Empty until SIFMA publishes the month's date.
-  string settlement_date = 7;
-}
-
-// Contract v29 (681): which of SIFMA's monthly class dates a TBA settles on.
-// A mirror of meridian.v1.SifmaSettlementClass.
-enum SifmaSettlementClass {
-  // Not stated: the record is incomplete, listing it.
-  SIFMA_SETTLEMENT_CLASS_UNSPECIFIED = 0;
-  // SIFMA class A: 30-year UMBS.
-  SIFMA_SETTLEMENT_CLASS_A = 1;
-  // SIFMA class B: 15-year UMBS and Ginnie Mae.
-  SIFMA_SETTLEMENT_CLASS_B = 2;
-  // SIFMA class C: 30-year Ginnie Mae.
-  SIFMA_SETTLEMENT_CLASS_C = 3;
-  // SIFMA class D: balloons and ARMs.
-  SIFMA_SETTLEMENT_CLASS_D = 4;
-}
-
-// Contract v29 (InstrumentRecord.cmo_tranche; 682, 588): an agency REMIC
-// class's terms, book-first: held, valued and paid down from the agency's
-// published factors. No waterfall model is held.
-// A mirror of meridian.v1.CmoTranche.
-message CmoTranche {
-  // Fannie Mae, Freddie Mac or Ginnie Mae (agency REMICs only, 588). Never
-  // unspecified.
-  MortgageAgency agency = 1;
-
-  // The series as the agency's prospectus supplement names it: 2024-12. Never
-  // empty.
-  string deal = 2;
-
-  // As the prospectus supplement names it: PA, Z, IO. Never empty.
-  string class_name = 3;
-
-  // Each as the supplement's principal-type column lists it. None until stated.
-  repeated PrincipalType principal_types = 4;
-
-  // Each as the supplement's interest-type column lists it; a Z's accretion and
-  // an IO's notional fall are accretion records (W9.16). None until stated.
-  repeated InterestType interest_types = 5;
-
-  // Face at issue, or an IO's original notional. Unset until stated.
-  Decimal original_face = 6;
-
-  // States a fixed class's coupon: the annual rate. 0 on a PO; unset on a
-  // floater, whose rate floating sets.
-  Decimal coupon_rate = 7;
-
-  // Carries a floater's index, multiplier, cap and floor: as on a bond. Unset
-  // unless a floater or an inverse floater.
-  FloatingRateTerms floating = 8;
-
-  // States the deal's closing date: a plain date. Never empty.
-  string issue_date = 9;
-
-  // States the class's final distribution date: a plain date. Empty until
-  // stated.
-  string maturity_date = 10;
-
-  // States the accrual basis: as the supplement states it. Unspecified until
-  // stated.
-  DayCount day_count = 11;
-
-  // Days from the accrual period's start to payment. 0: no delay (a floater
-  // often has none).
-  uint32 payment_delay_days = 12;
-
-  // Rolled on the payment calendar. 0 until stated.
-  uint32 payment_day = 13;
-
-  // States the class's record date rule: as the supplement states it.
-  // Unspecified until stated.
-  RecordDateRule record_date_rule = 14;
-
-  // States the record date's offset: days before the payment date. 0 where the
-  // rule needs none.
-  uint32 record_date_days = 15;
-}
-
-// Contract v29 (682): a REMIC class's principal type, as the prospectus
-// supplement's principal-type column lists it.
-// A mirror of meridian.v1.PrincipalType.
-enum PrincipalType {
-  // Refused.
-  PRINCIPAL_TYPE_UNSPECIFIED = 0;
-  // Sequential pay.
-  PRINCIPAL_TYPE_SEQUENTIAL = 1;
-  // Planned amortization class.
-  PRINCIPAL_TYPE_PAC = 2;
-  // Targeted amortization class.
-  PRINCIPAL_TYPE_TAC = 3;
-  // Support (companion) class.
-  PRINCIPAL_TYPE_SUPPORT = 4;
-  // Notional: no principal, an IO's balance a notional amount.
-  PRINCIPAL_TYPE_NOTIONAL = 5;
-}
-
-// Contract v29 (682): a REMIC class's interest type, as the prospectus
-// supplement's interest-type column lists it.
-// A mirror of meridian.v1.InterestType.
-enum InterestType {
-  // Refused.
-  INTEREST_TYPE_UNSPECIFIED = 0;
-  // Fixed rate.
-  INTEREST_TYPE_FIXED = 1;
-  // Floating rate, by `floating`.
-  INTEREST_TYPE_FLOATER = 2;
-  // Inverse floater: a negative multiplier in `floating`.
-  INTEREST_TYPE_INVERSE_FLOATER = 3;
-  // Interest only.
-  INTEREST_TYPE_IO = 4;
-  // Principal only.
-  INTEREST_TYPE_PO = 5;
-  // Accrual (Z): interest accretes to face until it pays.
-  INTEREST_TYPE_Z = 6;
-}
-
-// Contract v29 (InstrumentRecord.certificate_of_deposit; 676): a brokered
-// certificate of deposit's terms.
-// A mirror of meridian.v1.CertificateOfDeposit.
-message CertificateOfDeposit {
-  // Its ENT- record, its FDIC certificate number an identifier there. Never
-  // empty.
-  string issuer_company_id = 1;
-
-  // States the issue date: a plain date. Never empty.
-  string issue_date = 2;
-
-  // States the maturity: a plain date. Never empty.
-  string maturity_date = 3;
-
-  // States the rate: the annual rate. 0 on a zero-coupon CD.
-  Decimal coupon_rate = 4;
-
-  // Payments a year. 0 on a CD paying at maturity.
-  uint32 coupon_frequency = 5;
-
-  // As the disclosure states it, often actual/365 fixed. Unspecified until
-  // stated.
-  DayCount day_count = 6;
-
-  // States how a payment date moves: following unless stated. Unspecified until
-  // stated.
-  BusinessDayConvention business_day_convention = 7;
-
-  // Names the payment calendar: a CAL- calendar. Empty until stated.
-  string payment_calendar_id = 8;
-
-  // Face, in the record's currency. Unset until stated.
-  Decimal minimum_denomination = 9;
-
-  // True where the disclosure states FDIC insurance, to the FDIC's limit per
-  // depositor and bank. False: not stated as insured.
-  bool deposit_insured = 10;
-
-  // States the bank's call schedule: each row a window. None on a non-callable
-  // CD.
-  repeated RedemptionWindow calls = 11;
-
-  // True where an estate may redeem at par on the holder's death. False: none,
-  // or not stated.
-  bool survivor_option = 12;
 }
 
 // Why a record was replaced (W3.8, contract v24).
@@ -13789,6 +13967,12 @@ enum StatisticKind {
   // All shares reported to that facility on the date, the same file's total
   // (ruling 593).
   STATISTIC_KIND_TOTAL_VOLUME = 5;
+  // Shares held short at the settlement date the source
+  // states, as reported to it (FINRA's short interest, by settlement date).
+  STATISTIC_KIND_SHORT_INTEREST = 6;
+  // Shares failed to deliver on the settlement date, as the
+  // source states them (the SEC's fails-to-deliver data).
+  STATISTIC_KIND_FAILS_TO_DELIVER = 7;
 }
 
 // Contract v28: a value per contract per trading date as its source publishes
@@ -14931,6 +15115,64 @@ message PositionEncumbrances {
   repeated Encumbrance encumbrances = 3;
 }
 
+// Every external account a connection reaches, as the connector sees it now.
+//
+// Published before anything is recorded against any of them, so linking one
+// (W6.4) is a choice among the accounts on offer rather than a guess made
+// after a statement was refused for want of a link: one SnapTrade connection
+// can reach several brokerage accounts, and an administrator links the ones
+// they mean. The whole list each time, so an account missing from it is one
+// the connection no longer reaches.
+// A mirror of meridian.v1.ExternalAccountsEvent.
+message ExternalAccountsEvent {
+  repeated ExternalAccount accounts = 1;
+}
+
+// One account a connection reaches, as the custodian presents it.
+// A mirror of meridian.v1.ExternalAccount.
+message ExternalAccount {
+  // Stable: the connector makes it so where the venue does not, and it is the
+  // `external_account_id` the account's rows name. SnapTrade's changes on
+  // reconnect unless its `institution_account_id` is used; Kalshi's is a
+  // subaccount and a matching engine joined. A handle the venue wants on each
+  // call (E*TRADE's accountIdKey, Schwab's hash) stays inside the plugin.
+  string external_account_id = 1;
+
+  // The custodian's own name for it, as a person there would recognise it.
+  string name = 2;
+
+  // The account's kind, converted by the plugin from the venue's own type
+  // (contract v11). For display and for grouping accounts across plugins;
+  // nothing gates on it, and what an account may do is the platform's
+  // restriction set when that is ruled.
+  AccountKind account_kind = 4;
+
+  // The venue's type as reported, set only when the kind is not known
+  // because the type did not convert (spec/vendor-differences-have-a-place-
+  // in-the-contract, requirement 4). For a person to map; never read.
+  AsReported account_kind_as_reported = 5;
+
+  // Retired in the domain message, and never reused.
+  reserved 3;
+  reserved "venue_account_type";
+}
+
+// An account's kind (contract v11): one coarse kind, the platform's own
+// words, never a venue's.
+// A mirror of meridian.v1.AccountKind.
+enum AccountKind {
+  // Not known: the venue's type says neither cash nor margin nor
+  // retirement, and travels beside it as reported.
+  ACCOUNT_KIND_UNSPECIFIED = 0;
+  // Trades settle in full from the account's own cash; no borrowing.
+  ACCOUNT_KIND_CASH = 1;
+  // The account may borrow against its holdings under a margin agreement.
+  ACCOUNT_KIND_MARGIN = 2;
+  // A tax-advantaged retirement account, whether or not it allows limited
+  // margin.
+  ACCOUNT_KIND_RETIREMENT = 3;
+}
+
 // A write marked as a backfill (requirement 27): a field a contract revision
 // added, re-converted from the plugin's raw records and sent for a row
 // already recorded. The store journals it as an amendment beside the row as
@@ -14942,6 +15184,57 @@ message Backfill {
 
   // The field, by its path in the message.
   string field = 2;
+}
+
+// A resolution missed. A fact, not a request.
+//
+// The publisher reports what it held and continues. It does not ask for a mint,
+// does not wait for one, and has no authority to perform one. Keeping the
+// authority to create identity on the far side of an event boundary is what
+// stops a misbehaving feed from filling the master with junk.
+// A mirror of meridian.v1.MissingInstrumentDetectedEvent.
+message MissingInstrumentDetectedEvent {
+  // The namespace the miss occurred in, e.g. "snaptrade".
+  string source = 1;
+
+  // Unspecified when the publisher does not know it.
+  AssetClass asset_class = 9;
+
+  // Everything the publisher held at the miss. Enough for a reader to attempt a
+  // pull against a global scheme, or to mint a stub carrying them.
+  repeated Identifier identifiers = 3;
+
+  // Reference time of the missed resolve. The reaction must target the mapping
+  // effective then, not the mapping effective now.
+  int64 as_of_ns = 4;
+
+  string publisher_instance_id = 5;
+
+  MissReason reason = 6;
+
+  int64 observed_at_ns = 7;
+
+  // The source's kind as reported, set only when it did not convert to an
+  // asset class and `asset_class` is unspecified (contract v11;
+  // spec/vendor-differences-have-a-place-in-the-contract, requirement 4).
+  // For a person setting the class; never read.
+  AsReported asset_class_as_reported = 10;
+
+  // Retired in the domain message, and never reused.
+  reserved 2, 8;
+  reserved "placeholder_instrument_id";
+}
+
+// Why a resolution did not produce exactly one instrument; on a conflict
+// (contract v19), whether a resolve met it.
+// A mirror of meridian.v1.MissReason.
+enum MissReason {
+  MISS_REASON_UNSPECIFIED = 0;
+  // No instrument matched.
+  MISS_REASON_NOT_FOUND = 1;
+  // More than one matched. Reported as a miss rather than resolved by picking,
+  // because picking would be wrong about half the time and would be silent.
+  MISS_REASON_AMBIGUOUS = 2;
 }
 
 // A mirror of meridian.v1.OpeningPosition.
@@ -15036,6 +15329,17 @@ message SleeveCross {
   string reason = 10;
 }
 
+// W11.20. Published by a connectivity plugin, per venue account code its
+// `ems` mapped; kept by the conductor, latest per code, each change its own
+// record; heard by the `ems` and the `oms`.
+// A mirror of meridian.v1.VenueCatalogueEvent.
+message VenueCatalogueEvent {
+  VenueCatalogue catalogue = 1;
+
+  // Stamped by the sidecar, whatever the plugin sent.
+  string publisher_instance_id = 2;
+}
+
 // One range member's bounds as its venue states them (contract v27; ruling
 // 464): the binary event contract template's floor, cap and bound_unit.
 // A mirror of meridian.v1.EventGroupMemberBound.
@@ -15048,51 +15352,6 @@ message EventGroupMemberBound {
   EventContractBound cap = 3;
 
   string bound_unit = 4;
-}
-
-// One account a connection reaches, as the custodian presents it.
-// A mirror of meridian.v1.ExternalAccount.
-message ExternalAccount {
-  // Stable: the connector makes it so where the venue does not, and it is the
-  // `external_account_id` the account's rows name. SnapTrade's changes on
-  // reconnect unless its `institution_account_id` is used; Kalshi's is a
-  // subaccount and a matching engine joined. A handle the venue wants on each
-  // call (E*TRADE's accountIdKey, Schwab's hash) stays inside the plugin.
-  string external_account_id = 1;
-
-  // The custodian's own name for it, as a person there would recognise it.
-  string name = 2;
-
-  // The account's kind, converted by the plugin from the venue's own type
-  // (contract v11). For display and for grouping accounts across plugins;
-  // nothing gates on it, and what an account may do is the platform's
-  // restriction set when that is ruled.
-  AccountKind account_kind = 4;
-
-  // The venue's type as reported, set only when the kind is not known
-  // because the type did not convert (spec/vendor-differences-have-a-place-
-  // in-the-contract, requirement 4). For a person to map; never read.
-  AsReported account_kind_as_reported = 5;
-
-  // Retired in the domain message, and never reused.
-  reserved 3;
-  reserved "venue_account_type";
-}
-
-// An account's kind (contract v11): one coarse kind, the platform's own
-// words, never a venue's.
-// A mirror of meridian.v1.AccountKind.
-enum AccountKind {
-  // Not known: the venue's type says neither cash nor margin nor
-  // retirement, and travels beside it as reported.
-  ACCOUNT_KIND_UNSPECIFIED = 0;
-  // Trades settle in full from the account's own cash; no borrowing.
-  ACCOUNT_KIND_CASH = 1;
-  // The account may borrow against its holdings under a margin agreement.
-  ACCOUNT_KIND_MARGIN = 2;
-  // A tax-advantaged retirement account, whether or not it allows limited
-  // margin.
-  ACCOUNT_KIND_RETIREMENT = 3;
 }
 
 // One histogram snapshot over an interval: a session's metric, or a dataset's
@@ -15220,18 +15479,6 @@ message LatencyCeilings {
   uint32 reconnects_per_hour = 7;
 
   uint32 backlog_max = 8;
-}
-
-// Why a resolution did not produce exactly one instrument; on a conflict
-// (contract v19), whether a resolve met it.
-// A mirror of meridian.v1.MissReason.
-enum MissReason {
-  MISS_REASON_UNSPECIFIED = 0;
-  // No instrument matched.
-  MISS_REASON_NOT_FOUND = 1;
-  // More than one matched. Reported as a miss rather than resolved by picking,
-  // because picking would be wrong about half the time and would be silent.
-  MISS_REASON_AMBIGUOUS = 2;
 }
 
 // Contract v28 (RequestSeriesRecordsRequest.series): names the series wanted
@@ -15854,17 +16101,6 @@ message LocateChangedEvent {
   JournalRef journal = 3;
 
   ChangeCause cause = 4;
-}
-
-// W11.20. Published by a connectivity plugin, per venue account code its
-// `ems` mapped; kept by the conductor, latest per code, each change its own
-// record; heard by the `ems` and the `oms`.
-// A mirror of meridian.v1.VenueCatalogueEvent.
-message VenueCatalogueEvent {
-  VenueCatalogue catalogue = 1;
-
-  // Stamped by the sidecar, whatever the plugin sent.
-  string publisher_instance_id = 2;
 }
 
 // An outcome the lake recorded, on its dataset's subject (contract v23).

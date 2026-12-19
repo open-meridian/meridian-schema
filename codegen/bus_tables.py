@@ -11,10 +11,17 @@ them as one Rust file, and nothing in it is written by hand:
   STAMPED    each field a sidecar stamps, by message, and what it is
              stamped from;
   DIRECTED   each event sent to one instance, by message and role, and the
-             field naming that instance.
+             field naming that instance;
+  ENVELOPE   each field of the envelope, by the trust a store gives it on a
+             request from a plugin's subject: its class, the statement a
+             signed field is believed against, and the component a
+             core-only field is believed from (contract 32);
+  COMPONENTS every component's name, the names a sender's class is read
+             from (contract 32).
 
 Read from the contract bundle (contract/): requests.json, topics.json,
-stamped.json, directed.json and components.json; and from boundaries/ beside
+stamped.json, directed.json, components.json and envelope.json; and from
+boundaries/ beside
 it: operations.json, for the topic of each request boundaries/ publishes,
 and roles.json. A request boundaries/ publishes carries no topic in
 requests.json, which boundaries/ holds; a request only components send
@@ -28,7 +35,8 @@ one-item:sender-instance, several-items, every-owner, none,
 partition:control, account:~control), an owner form
 other than g<n>, r<n> and any, a request no one sends or sent by a name
 neither `instance` nor a component, and an event directed to a name that
-is not a role.
+is not a role, an envelope field of no trust class or listed twice, and a
+core-only field believed from a name that is not a component.
 
 Usage:  python3 codegen/bus_tables.py --out <file> [--check]
             [--contract <dir>] [--boundaries <dir>]
@@ -59,6 +67,9 @@ INSTANCE = "instance"
 ROUTING_KEY = re.compile(r"\A(one-item:[a-z][a-z0-9_]*|one-item:sender-instance|several-items|every-owner|none"
                          r"|partition:control|account:~control)\Z")
 OWNER_FORMS = ("g<n>", "r<n>", "any")
+# The envelope's trust classes (the identity and routing spec, 3.5's B, R, A,
+# C, D and "D, checked").
+TRUST_CLASSES = ("broker-bound", "record-checked", "signed", "core-only", "data", "data-checked")
 
 
 class Refused(Exception):
@@ -76,6 +87,7 @@ class Bundle:
     components: list[dict]
     operations: list[dict]
     roles: list[dict]
+    envelope: list[dict]
 
 
 def read(contract: pathlib.Path, boundaries: pathlib.Path) -> Bundle:
@@ -87,7 +99,8 @@ def read(contract: pathlib.Path, boundaries: pathlib.Path) -> Bundle:
 
     return Bundle(rows("requests.json"), rows("topics.json"), rows("stamped.json"),
                   rows("directed.json"), rows("components.json"),
-                  boundary("operations.json", "operations"), boundary("roles.json", "roles"))
+                  boundary("operations.json", "operations"), boundary("roles.json", "roles"),
+                  rows("envelope.json"))
 
 
 # ── The tables ───────────────────────────────────────────────────────────────
@@ -98,6 +111,8 @@ class Tables:
     requests: list[tuple[str, str, str | None, str, str, list[str]]]
     stamped: list[tuple[str, str, str]]
     directed: list[tuple[str, str, str]]
+    envelope: list[tuple[str, str, list[str], str | None]]
+    components: list[str]
 
 
 def tables(bundle: Bundle) -> Tables:
@@ -137,10 +152,28 @@ def tables(bundle: Bundle) -> Tables:
         if row["role"] not in roles:
             raise Refused(f"directed.json: {row['message']} is directed to {row['role']}, not a role")
 
+    components = sorted({row["component"] for row in bundle.components})
+    envelope, seen = [], set()
+    for row in bundle.envelope:
+        field = row["field"]
+        if field in seen:
+            raise Refused(f"envelope.json: {field} is listed twice")
+        seen.add(field)
+        if row.get("trust_class") not in TRUST_CLASSES:
+            raise Refused(f"envelope.json: {field}'s trust_class {row.get('trust_class')!r} is none of "
+                          f"{', '.join(TRUST_CLASSES)}")
+        believed = row.get("believed_from")
+        if believed is not None and believed not in components:
+            raise Refused(f"envelope.json: {field} is believed from {believed}, not a component")
+        envelope.append((field, row["trust_class"], sorted(row.get("statement") or []), believed))
+    envelope.sort()
+
     return Tables(
         requests=requests,
         stamped=sorted((row["message"], row["field"], row["from"]) for row in bundle.stamped),
         directed=sorted((row["message"], row["role"], row["instance_field"]) for row in bundle.directed),
+        envelope=envelope,
+        components=components,
     )
 
 
@@ -233,6 +266,36 @@ def render(t: Tables) -> str:
                 f"        instance_field: {quoted(field)},",
                 "    },"]
     out.append("];")
+    out += ["",
+            "/// A field of the envelope, by the trust a store gives it on a request",
+            "/// from a plugin's subject.",
+            "#[derive(Debug, Clone, Copy, PartialEq, Eq)]",
+            "pub struct EnvelopeField {",
+            "    pub field: &'static str,",
+            "    /// `broker-bound`, `record-checked`, `signed`, `core-only`, `data` or",
+            "    /// `data-checked`.",
+            "    pub trust_class: &'static str,",
+            "    /// For a signed field, the statements it is believed against: `act`,",
+            "    /// `scope`; empty otherwise.",
+            "    pub statement: &'static [&'static str],",
+            "    /// For a core-only field, the component it is believed from, if any.",
+            "    pub believed_from: Option<&'static str>,",
+            "}",
+            "",
+            "/// Every field of the envelope, by field.",
+            f"pub static ENVELOPE: [EnvelopeField; {len(t.envelope)}] = ["]
+    for field, trust, statement, believed in t.envelope:
+        out += ["    EnvelopeField {",
+                f"        field: {quoted(field)},",
+                f"        trust_class: {quoted(trust)},",
+                f"        statement: {names(statement)},",
+                f"        believed_from: {optional(believed)},",
+                "    },"]
+    out.append("];")
+    out += ["",
+            "/// Every component's name: a sender named here is a component, any",
+            "/// other a plugin instance.",
+            f"pub static COMPONENTS: [&str; {len(t.components)}] = [{', '.join(quoted(c) for c in t.components)}];"]
     return "\n".join(out) + "\n"
 
 
