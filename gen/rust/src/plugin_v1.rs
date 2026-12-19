@@ -18,6 +18,7 @@ pub struct AcceptExecutionParams {
     #[prost(string, tag = "4")]
     pub note: ::prost::alloc::string::String,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "5")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -68,6 +69,7 @@ pub struct AcknowledgeAlertParams {
     #[prost(string, tag = "2")]
     pub reason: ::prost::alloc::string::String,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "3")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -98,6 +100,7 @@ pub struct AcknowledgeFlagParams {
     pub condition: i32,
     #[prost(string, tag = "3")]
     pub reason: ::prost::alloc::string::String,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "4")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -166,6 +169,7 @@ pub struct BookOrderParams {
     #[prost(bool, tag = "4")]
     pub hand_off: bool,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "5")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -208,6 +212,7 @@ pub struct CloseBreaksAsClearedParams {
     #[prost(string, tag = "4")]
     pub reason: ::prost::alloc::string::String,
     /// The plugin's key for this command (Q12).
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "5")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -307,6 +312,7 @@ pub struct CorrectBookingParams {
     #[prost(string, tag = "5")]
     pub reason: ::prost::alloc::string::String,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "6")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -360,6 +366,7 @@ pub struct CreatePlacementParams {
     pub rfq_id: ::prost::alloc::string::String,
     #[prost(string, tag = "12")]
     pub axe_id: ::prost::alloc::string::String,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "14")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// Contract v27 (W11.8): its type; a manual placement names no
@@ -411,6 +418,7 @@ pub struct DecideApprovalParams {
     /// Required on an override.
     #[prost(string, tag = "3")]
     pub reason: ::prost::alloc::string::String,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "4")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -477,6 +485,7 @@ pub struct DontKnowExecutionParams {
     #[prost(string, tag = "3")]
     pub text: ::prost::alloc::string::String,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "4")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -510,6 +519,7 @@ pub struct HandOffBookingParams {
     #[prost(bool, tag = "2")]
     pub close: bool,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "3")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -549,6 +559,7 @@ pub struct HandleBreakParams {
     #[prost(string, tag = "5")]
     pub reason: ::prost::alloc::string::String,
     /// The plugin's key for this command (Q12).
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "6")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -2304,6 +2315,7 @@ pub struct PickPlacementQuoteParams {
     pub quote_id: ::prost::alloc::string::String,
     #[prost(string, tag = "3")]
     pub reason: ::prost::alloc::string::String,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "4")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -2336,6 +2348,7 @@ pub struct ProposeLifecycleEventsParams {
     #[prost(message, repeated, tag = "1")]
     pub events: ::prost::alloc::vec::Vec<LifecycleEvent>,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "2")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -2427,6 +2440,7 @@ pub struct ProposeOrderParams {
     /// (Q19 (i)); under a parent not released, REFUSAL_REASON_ORDER_STATE.
     #[prost(message, optional, tag = "29")]
     pub link: ::core::option::Option<OrderLink>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "30")]
     pub idempotency_key: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "31")]
@@ -2584,6 +2598,7 @@ pub struct RaiseAlertParams {
     #[prost(message, optional, tag = "4")]
     pub subject: ::core::option::Option<AlertSubject>,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "5")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -2865,6 +2880,7 @@ pub struct RecordAccountFiguresParams {
     #[prost(message, repeated, tag = "4")]
     pub agreements: ::prost::alloc::vec::Vec<AgreementFigures>,
     /// The plugin's key for this command, derived from its source (Q12).
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "5")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -3001,6 +3017,7 @@ pub struct RecordBreakParams {
     pub candidate_causes: ::prost::alloc::vec::Vec<BreakCause>,
     /// The plugin's key for this command, derived from its source (Q12):
     /// answered with the first's reply when it is sent again.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "11")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// For BREAK_CATEGORY_UNRECOGNIZED_SECURITY, the street row's
@@ -3071,6 +3088,7 @@ pub struct RecordCheckParams {
     pub rule: ::prost::alloc::string::String,
     #[prost(string, tag = "6")]
     pub note: ::prost::alloc::string::String,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "7")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -3191,6 +3209,7 @@ pub struct RecordEncumbrancesParams {
     #[prost(message, repeated, tag = "4")]
     pub positions: ::prost::alloc::vec::Vec<PositionEncumbrances>,
     /// The plugin's key for this command, derived from its source (Q12).
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "5")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -3624,6 +3643,7 @@ pub struct RecordLifecycleEventParams {
     pub event: ::core::option::Option<LifecycleEvent>,
     /// The plugin's key for the report. Empty: the envelope's message identifier
     /// stands for it.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "2")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -3691,6 +3711,7 @@ pub struct RecordLocateParams {
     pub locate_record_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "7")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "8")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -3722,6 +3743,7 @@ pub struct RecordLocateUseParams {
     pub locate_record_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "2")]
     pub r#use: ::core::option::Option<LocateUse>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "3")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -3768,6 +3790,7 @@ pub struct RecordOpeningBalanceParams {
     /// account; the same command again with the same key is answered with the
     /// first's reply and applies nothing, and a different command with it is
     /// refused (REFUSAL_REASON_IDEMPOTENCY_CONFLICT). Empty: none.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "7")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -3829,6 +3852,7 @@ pub struct RecordOrderParams {
     pub venue_order_id: ::prost::alloc::string::String,
     #[prost(enumeration = "OrderOrigin", tag = "11")]
     pub origin: i32,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "13")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -4222,6 +4246,7 @@ pub struct RecordSleeveCrossParams {
     #[prost(message, optional, tag = "1")]
     pub sleeve_cross: ::core::option::Option<SleeveCross>,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "2")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -4339,6 +4364,7 @@ pub struct ReleaseLifecycleEventParams {
     #[prost(string, tag = "2")]
     pub note: ::prost::alloc::string::String,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "3")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -4366,6 +4392,7 @@ pub struct ReleaseLifecycleEventResult {
 pub struct ReleaseOrderParams {
     #[prost(string, tag = "1")]
     pub order_id: ::prost::alloc::string::String,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "2")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -4405,6 +4432,7 @@ pub struct ReportChargeParams {
     pub settlement_date: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "5")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "6")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -4504,6 +4532,7 @@ pub struct ReportExecutionParams {
     pub account_id: ::prost::alloc::string::String,
     #[prost(string, tag = "4")]
     pub venue_account_code: ::prost::alloc::string::String,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "5")]
     pub venue_execution_id: ::prost::alloc::string::String,
     #[prost(enumeration = "ExecutionKind", tag = "6")]
@@ -4546,6 +4575,7 @@ pub struct ReportExecutionParams {
     pub settlement_counterparty: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "26")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "27")]
     pub idempotency_key: ::prost::alloc::string::String,
     #[prost(string, tag = "28")]
@@ -4577,9 +4607,10 @@ pub struct ReportExecutionParams {
     /// linked. Unspecified: single.
     #[prost(enumeration = "MultiLegReportingType", tag = "37")]
     pub multi_leg_reporting_type: i32,
-    /// Contract v28: on a leg reported, the package fill's venue_execution_id as
-    /// reported; on a leg recorded, the package's execution_id. Empty except on a
-    /// leg's fill.
+    /// Contract v28: before contract 31, the package fill's venue_execution_id as
+    /// reported. From contract 31 a plugin's value is not accepted: the venue's
+    /// identifier goes in package_venue_execution_id, and the book sets
+    /// Execution.package_execution_id.
     #[prost(string, tag = "38")]
     pub package_execution_id: ::prost::alloc::string::String,
     /// Contract v29: per unit, or percent of par (TRACE's decimal price), yield or
@@ -4739,6 +4770,7 @@ pub struct ReportGiveUpParams {
     #[prost(message, optional, tag = "6")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "7")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -4885,6 +4917,7 @@ pub struct ReportPlacementParams {
     #[prost(string, tag = "15")]
     pub venue_client_order_id: ::prost::alloc::string::String,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "16")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -4946,6 +4979,7 @@ pub struct ReportPlacementQuoteParams {
     pub outcome: i32,
     #[prost(message, optional, tag = "11")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "12")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -5048,6 +5082,7 @@ pub struct ReportValueDateRollParams {
     pub charge_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(message, optional, tag = "9")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "10")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -5099,6 +5134,7 @@ pub struct RequestOrderChangeParams {
     /// Required on a justified act: an alignment, an override.
     #[prost(string, tag = "3")]
     pub reason: ::prost::alloc::string::String,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "4")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -5141,6 +5177,7 @@ pub struct RequestPlacementChangeParams {
     /// (the order-path plan's protos, point 10, ruled 2026-10-12).
     #[prost(message, optional, tag = "4")]
     pub cause: ::core::option::Option<EntryMeta>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "5")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -5207,6 +5244,7 @@ pub struct ResolveBreakParams {
     #[prost(string, tag = "3")]
     pub reason: ::prost::alloc::string::String,
     /// The plugin's key for this command (Q12).
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "9")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -5458,6 +5496,7 @@ pub struct SetAllocationInstructionParams {
     #[prost(string, tag = "3")]
     pub reason: ::prost::alloc::string::String,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "4")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// W4.9: the person this is sent for, as the assertion the plugin was
@@ -5497,6 +5536,7 @@ pub struct SetWorkingConditionParams {
     pub set: bool,
     #[prost(string, tag = "4")]
     pub reason: ::prost::alloc::string::String,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "5")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// Contract v27 (W11.7): a hold's typed cause, and for a stale reference
@@ -5852,6 +5892,7 @@ pub struct Execution {
     pub trade_date: ::prost::alloc::string::String,
     /// The venue's, or one the plugin derived deterministically (requirement
     /// 33); an external reference.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "12")]
     pub venue_execution_id: ::prost::alloc::string::String,
     #[prost(enumeration = "ExecutionKind", tag = "13")]
@@ -5943,9 +5984,13 @@ pub struct Execution {
     /// linked. Unspecified: single.
     #[prost(enumeration = "MultiLegReportingType", tag = "43")]
     pub multi_leg_reporting_type: i32,
-    /// Contract v28: on a leg reported, the package fill's venue_execution_id as
-    /// reported; on a leg recorded, the package's execution_id. Empty except on a
-    /// leg's fill.
+    /// Contract v28: on a leg's execution, the execution_id of the package's
+    /// execution first recorded under the leg's sender and
+    /// package_venue_execution_id, looked up in the leg's own account when the leg
+    /// is recorded. Empty where the book held no such execution then, and never
+    /// filled in later: package_venue_execution_id always names the package's
+    /// fill. Recorded before contract 31: the package fill's venue_execution_id as
+    /// reported. Empty except on a leg's execution.
     #[prost(string, tag = "44")]
     pub package_execution_id: ::prost::alloc::string::String,
     /// Contract v29: per unit, or percent of par (TRACE's decimal price), yield or
@@ -6441,6 +6486,7 @@ pub struct EntryMeta {
     pub break_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// The key the plugin sent the command with, where it sent one (Q12 of the
     /// sample operations plugin, ruled 2026-10-01).
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "11")]
     pub idempotency_key: ::prost::alloc::string::String,
     /// Who prepared the act, where another prepared it; unset otherwise.
@@ -9859,6 +9905,7 @@ pub struct ReportExecutionRequest {
     pub account_id: ::prost::alloc::string::String,
     #[prost(string, tag = "4")]
     pub venue_account_code: ::prost::alloc::string::String,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "5")]
     pub venue_execution_id: ::prost::alloc::string::String,
     #[prost(enumeration = "ExecutionKind", tag = "6")]
@@ -9901,6 +9948,7 @@ pub struct ReportExecutionRequest {
     pub settlement_counterparty: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "26")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "27")]
     pub idempotency_key: ::prost::alloc::string::String,
     #[prost(string, tag = "28")]
@@ -9932,9 +9980,10 @@ pub struct ReportExecutionRequest {
     /// linked. Unspecified: single.
     #[prost(enumeration = "MultiLegReportingType", tag = "37")]
     pub multi_leg_reporting_type: i32,
-    /// Contract v28: on a leg reported, the package fill's venue_execution_id as
-    /// reported; on a leg recorded, the package's execution_id. Empty except on a
-    /// leg's fill.
+    /// Contract v28: before contract 31, the package fill's venue_execution_id as
+    /// reported. From contract 31 a plugin's value is not accepted: the venue's
+    /// identifier goes in package_venue_execution_id, and the book sets
+    /// Execution.package_execution_id.
     #[prost(string, tag = "38")]
     pub package_execution_id: ::prost::alloc::string::String,
     /// Contract v29: per unit, or percent of par (TRACE's decimal price), yield or
@@ -10070,6 +10119,7 @@ pub struct ReportPlacementRequest {
     #[prost(string, tag = "15")]
     pub venue_client_order_id: ::prost::alloc::string::String,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "16")]
     pub idempotency_key: ::prost::alloc::string::String,
 }
@@ -10087,6 +10137,7 @@ pub struct ReportChargeRequest {
     pub settlement_date: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "5")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "6")]
     pub idempotency_key: ::prost::alloc::string::String,
 }
@@ -10111,6 +10162,7 @@ pub struct RecordLocateRequest {
     pub locate_record_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "7")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "8")]
     pub idempotency_key: ::prost::alloc::string::String,
 }
@@ -10145,6 +10197,7 @@ pub struct ReportValueDateRollRequest {
     pub charge_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(message, optional, tag = "9")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "10")]
     pub idempotency_key: ::prost::alloc::string::String,
 }
@@ -10168,6 +10221,7 @@ pub struct ReportGiveUpRequest {
     #[prost(message, optional, tag = "6")]
     pub raw_record: ::core::option::Option<RawRecordRef>,
     /// The key for this command.
+    /// INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
     #[prost(string, tag = "7")]
     pub idempotency_key: ::prost::alloc::string::String,
 }

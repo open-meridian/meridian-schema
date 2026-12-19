@@ -308,6 +308,7 @@ message AcceptExecutionParams {
   string note = 4;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 5;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -341,6 +342,7 @@ message AcknowledgeAlertParams {
   string reason = 2;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 3;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -369,6 +371,7 @@ message AcknowledgeFlagParams {
 
   string reason = 3;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 4;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -437,6 +440,7 @@ message BookOrderParams {
   bool hand_off = 4;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 5;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -477,6 +481,7 @@ message CloseBreaksAsClearedParams {
   string reason = 4;
 
   // The plugin's key for this command (Q12).
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 5;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -562,6 +567,7 @@ message CorrectBookingParams {
   string reason = 5;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 6;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -613,6 +619,7 @@ message CreatePlacementParams {
 
   string axe_id = 12;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 14;
 
   // Contract v27 (W11.8): its type; a manual placement names no
@@ -666,6 +673,7 @@ message DecideApprovalParams {
   // Required on an override.
   string reason = 3;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 4;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -730,6 +738,7 @@ message DontKnowExecutionParams {
   string text = 3;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 4;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -761,6 +770,7 @@ message HandOffBookingParams {
   bool close = 2;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 3;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -798,6 +808,7 @@ message HandleBreakParams {
   string reason = 5;
 
   // The plugin's key for this command (Q12).
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 6;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -2478,6 +2489,7 @@ message PickPlacementQuoteParams {
 
   string reason = 3;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 4;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -2508,6 +2520,7 @@ message ProposeLifecycleEventsParams {
   repeated LifecycleEvent events = 1;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 2;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -2597,6 +2610,7 @@ message ProposeOrderParams {
   // (Q19 (i)); under a parent not released, REFUSAL_REASON_ORDER_STATE.
   OrderLink link = 29;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 30;
 
   optional Money stop_price = 31;
@@ -2754,6 +2768,7 @@ message RaiseAlertParams {
   AlertSubject subject = 4;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 5;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -3025,6 +3040,7 @@ message RecordAccountFiguresParams {
   repeated AgreementFigures agreements = 4;
 
   // The plugin's key for this command, derived from its source (Q12).
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 5;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -3164,6 +3180,7 @@ message RecordBreakParams {
 
   // The plugin's key for this command, derived from its source (Q12):
   // answered with the first's reply when it is sent again.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 11;
 
   // For BREAK_CATEGORY_UNRECOGNIZED_SECURITY, the street row's
@@ -3220,6 +3237,7 @@ message RecordCheckParams {
 
   string note = 6;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 7;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -3334,6 +3352,7 @@ message RecordEncumbrancesParams {
   repeated PositionEncumbrances positions = 4;
 
   // The plugin's key for this command, derived from its source (Q12).
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 5;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -3769,6 +3788,7 @@ message RecordLifecycleEventParams {
 
   // The plugin's key for the report. Empty: the envelope's message identifier
   // stands for it.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 2;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -3832,6 +3852,7 @@ message RecordLocateParams {
 
   RawRecordRef raw_record = 7;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 8;
 
   // Set by the sidecar, never by a plugin (stamped.tsv).
@@ -3865,6 +3886,7 @@ message RecordLocateUseParams {
 
   LocateUse use = 2;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 3;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -3909,6 +3931,7 @@ message RecordOpeningBalanceParams {
   // account; the same command again with the same key is answered with the
   // first's reply and applies nothing, and a different command with it is
   // refused (REFUSAL_REASON_IDEMPOTENCY_CONFLICT). Empty: none.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 7;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -3968,6 +3991,7 @@ message RecordOrderParams {
 
   OrderOrigin origin = 11;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 13;
 
   // Retired in the domain message, and never reused.
@@ -4345,6 +4369,7 @@ message RecordSleeveCrossParams {
   SleeveCross sleeve_cross = 1;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 2;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -4456,6 +4481,7 @@ message ReleaseLifecycleEventParams {
   string note = 2;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 3;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -4481,6 +4507,7 @@ message ReleaseLifecycleEventResult {
 message ReleaseOrderParams {
   string order_id = 1;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 2;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -4518,6 +4545,7 @@ message ReportChargeParams {
 
   RawRecordRef raw_record = 5;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 6;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -4617,6 +4645,7 @@ message ReportExecutionParams {
 
   string venue_account_code = 4;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string venue_execution_id = 5;
 
   ExecutionKind kind = 6;
@@ -4659,6 +4688,7 @@ message ReportExecutionParams {
 
   RawRecordRef raw_record = 26;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 27;
 
   string effective_date = 28;
@@ -4690,9 +4720,10 @@ message ReportExecutionParams {
   // linked. Unspecified: single.
   MultiLegReportingType multi_leg_reporting_type = 37;
 
-  // Contract v28: on a leg reported, the package fill's venue_execution_id as
-  // reported; on a leg recorded, the package's execution_id. Empty except on a
-  // leg's fill.
+  // Contract v28: before contract 31, the package fill's venue_execution_id as
+  // reported. From contract 31 a plugin's value is not accepted: the venue's
+  // identifier goes in package_venue_execution_id, and the book sets
+  // Execution.package_execution_id.
   string package_execution_id = 38;
 
   // Contract v29: per unit, or percent of par (TRACE's decimal price), yield or
@@ -4853,6 +4884,7 @@ message ReportGiveUpParams {
   RawRecordRef raw_record = 6;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 7;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -5005,6 +5037,7 @@ message ReportPlacementParams {
   string venue_client_order_id = 15;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 16;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -5064,6 +5097,7 @@ message ReportPlacementQuoteParams {
 
   RawRecordRef raw_record = 11;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 12;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -5167,6 +5201,7 @@ message ReportValueDateRollParams {
 
   RawRecordRef raw_record = 9;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 10;
 
   // Set by the sidecar, never by a plugin (stamped.tsv).
@@ -5223,6 +5258,7 @@ message RequestOrderChangeParams {
   // Required on a justified act: an alignment, an override.
   string reason = 3;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 4;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -5263,6 +5299,7 @@ message RequestPlacementChangeParams {
   // (the order-path plan's protos, point 10, ruled 2026-10-12).
   EntryMeta cause = 4;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 5;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -5335,6 +5372,7 @@ message ResolveBreakParams {
   }
 
   // The plugin's key for this command (Q12).
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 9;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -5555,6 +5593,7 @@ message SetAllocationInstructionParams {
   string reason = 3;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 4;
 
   // W4.9: the person this is sent for, as the assertion the plugin was
@@ -5592,6 +5631,7 @@ message SetWorkingConditionParams {
 
   string reason = 4;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 5;
 
   // Contract v27 (W11.7): a hold's typed cause, and for a stale reference
@@ -5887,6 +5927,7 @@ message Execution {
 
   // The venue's, or one the plugin derived deterministically (requirement
   // 33); an external reference.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string venue_execution_id = 12;
 
   ExecutionKind kind = 13;
@@ -5978,9 +6019,13 @@ message Execution {
   // linked. Unspecified: single.
   MultiLegReportingType multi_leg_reporting_type = 43;
 
-  // Contract v28: on a leg reported, the package fill's venue_execution_id as
-  // reported; on a leg recorded, the package's execution_id. Empty except on a
-  // leg's fill.
+  // Contract v28: on a leg's execution, the execution_id of the package's
+  // execution first recorded under the leg's sender and
+  // package_venue_execution_id, looked up in the leg's own account when the leg
+  // is recorded. Empty where the book held no such execution then, and never
+  // filled in later: package_venue_execution_id always names the package's
+  // fill. Recorded before contract 31: the package fill's venue_execution_id as
+  // reported. Empty except on a leg's execution.
   string package_execution_id = 44;
 
   // Contract v29: per unit, or percent of par (TRACE's decimal price), yield or
@@ -6594,6 +6639,7 @@ message EntryMeta {
 
   // The key the plugin sent the command with, where it sent one (Q12 of the
   // sample operations plugin, ruled 2026-10-01).
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 11;
 
   // Who prepared the act, where another prepared it; unset otherwise.
@@ -11402,6 +11448,7 @@ message ReportExecutionRequest {
 
   string venue_account_code = 4;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string venue_execution_id = 5;
 
   ExecutionKind kind = 6;
@@ -11444,6 +11491,7 @@ message ReportExecutionRequest {
 
   RawRecordRef raw_record = 26;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 27;
 
   string effective_date = 28;
@@ -11475,9 +11523,10 @@ message ReportExecutionRequest {
   // linked. Unspecified: single.
   MultiLegReportingType multi_leg_reporting_type = 37;
 
-  // Contract v28: on a leg reported, the package fill's venue_execution_id as
-  // reported; on a leg recorded, the package's execution_id. Empty except on a
-  // leg's fill.
+  // Contract v28: before contract 31, the package fill's venue_execution_id as
+  // reported. From contract 31 a plugin's value is not accepted: the venue's
+  // identifier goes in package_venue_execution_id, and the book sets
+  // Execution.package_execution_id.
   string package_execution_id = 38;
 
   // Contract v29: per unit, or percent of par (TRACE's decimal price), yield or
@@ -11616,6 +11665,7 @@ message ReportPlacementRequest {
   string venue_client_order_id = 15;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 16;
 }
 
@@ -11673,6 +11723,7 @@ message ReportChargeRequest {
 
   RawRecordRef raw_record = 5;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 6;
 }
 
@@ -11696,6 +11747,7 @@ message RecordLocateRequest {
 
   RawRecordRef raw_record = 7;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 8;
 }
 
@@ -11729,6 +11781,7 @@ message ReportValueDateRollRequest {
 
   RawRecordRef raw_record = 9;
 
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 10;
 }
 
@@ -11751,6 +11804,7 @@ message ReportGiveUpRequest {
   RawRecordRef raw_record = 6;
 
   // The key for this command.
+  // INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.
   string idempotency_key = 7;
 }
 

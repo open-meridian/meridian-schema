@@ -222,7 +222,7 @@
       "name": "meridian.v1.AcceptExecutionRequest"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.AcceptExecutionRequest.idempotency_key"
     },
     {
@@ -446,12 +446,16 @@
       "name": "meridian.v1.AcknowledgeAlertRequest"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.AcknowledgeAlertRequest.idempotency_key"
     },
     {
       "comment": " W11.14. Late fact only; does not tie out is never acknowledged.\n",
       "name": "meridian.v1.AcknowledgeOrderConditionRequest"
+    },
+    {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.AcknowledgeOrderConditionRequest.idempotency_key"
     },
     {
       "comment": " A deployment admin keeps an instance whose version was pulled (W8.12).\n",
@@ -1394,7 +1398,7 @@
       "name": "meridian.v1.BookOrderRequest.hand_off"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.BookOrderRequest.idempotency_key"
     },
     {
@@ -2334,7 +2338,7 @@
       "name": "meridian.v1.CloseBreaksAsClearedRequest.cleared_at"
     },
     {
-      "comment": " The plugin's key for this command (Q12).\n",
+      "comment": " The plugin's key for this command (Q12).\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.CloseBreaksAsClearedRequest.idempotency_key"
     },
     {
@@ -2698,7 +2702,7 @@
       "name": "meridian.v1.CorrectBookingRequest.effective_date"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.CorrectBookingRequest.idempotency_key"
     },
     {
@@ -2740,6 +2744,10 @@
     {
       "comment": " Stamped by the sidecar: the sending instance.\n",
       "name": "meridian.v1.CreatePlacementRequest.ems_instance_id"
+    },
+    {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.CreatePlacementRequest.idempotency_key"
     },
     {
       "comment": " Contract v27 (W11.8): its type; a manual placement names no\n connectivity instance and carries its trade details, any other type\n names one and carries none (INVALID_ARGUMENT naming the field).\n",
@@ -3518,6 +3526,10 @@
       "name": "meridian.v1.DecideApprovalRequest"
     },
     {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.DecideApprovalRequest.idempotency_key"
+    },
+    {
       "comment": " Required on an override.\n",
       "name": "meridian.v1.DecideApprovalRequest.reason"
     },
@@ -3866,7 +3878,7 @@
       "name": "meridian.v1.DontKnowExecutionRequest"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.DontKnowExecutionRequest.idempotency_key"
     },
     {
@@ -4182,7 +4194,7 @@
       "name": "meridian.v1.EntryMeta.entry_id"
     },
     {
-      "comment": " The key the plugin sent the command with, where it sent one (Q12 of the\n sample operations plugin, ruled 2026-10-01).\n",
+      "comment": " The key the plugin sent the command with, where it sent one (Q12 of the\n sample operations plugin, ruled 2026-10-01).\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.EntryMeta.idempotency_key"
     },
     {
@@ -4414,7 +4426,7 @@
       "name": "meridian.v1.Execution.no_remuneration"
     },
     {
-      "comment": " Contract v28: on a leg reported, the package fill's venue_execution_id as\n reported; on a leg recorded, the package's execution_id. Empty except on a\n leg's fill.\n",
+      "comment": " Contract v28: on a leg's execution, the execution_id of the package's\n execution first recorded under the leg's sender and\n package_venue_execution_id, looked up in the leg's own account when the leg\n is recorded. Empty where the book held no such execution then, and never\n filled in later: package_venue_execution_id always names the package's\n fill. Recorded before contract 31: the package fill's venue_execution_id as\n reported. Empty except on a leg's execution.\n",
       "name": "meridian.v1.Execution.package_execution_id"
     },
     {
@@ -4502,7 +4514,7 @@
       "name": "meridian.v1.Execution.venue_client_order_id"
     },
     {
-      "comment": " The venue's, or one the plugin derived deterministically (requirement\n 33); an external reference.\n",
+      "comment": " The venue's, or one the plugin derived deterministically (requirement\n 33); an external reference.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.Execution.venue_execution_id"
     },
     {
@@ -5214,7 +5226,7 @@
       "name": "meridian.v1.HandOffBookingRequest.close"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.HandOffBookingRequest.idempotency_key"
     },
     {
@@ -5230,7 +5242,7 @@
       "name": "meridian.v1.HandleBreakRequest.handling"
     },
     {
-      "comment": " The plugin's key for this command (Q12).\n",
+      "comment": " The plugin's key for this command (Q12).\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.HandleBreakRequest.idempotency_key"
     },
     {
@@ -9202,7 +9214,7 @@
       "name": "meridian.v1.MoveAccountRequest.account_id"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.MoveAccountRequest.idempotency_key"
     },
     {
@@ -10974,6 +10986,10 @@
       "name": "meridian.v1.PickPlacementQuoteRequest"
     },
     {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.PickPlacementQuoteRequest.idempotency_key"
+    },
+    {
       "comment": " A placement (W11.8): part of a released order at one connectivity plugin\n linked to the placing `ems`, which it reaches alone.\n",
       "name": "meridian.v1.Placement"
     },
@@ -11842,7 +11858,7 @@
       "name": "meridian.v1.ProposeLifecycleEventsRequest.events"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.ProposeLifecycleEventsRequest.idempotency_key"
     },
     {
@@ -11864,6 +11880,10 @@
     {
       "comment": " Where who decided differs from who enters it.\n",
       "name": "meridian.v1.ProposeOrderRequest.decided_by"
+    },
+    {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.ProposeOrderRequest.idempotency_key"
     },
     {
       "comment": " Contract v29: over benchmark_instrument_id, the least on a buy (FIX Spread,\n 218). Unset unless price_basis is spread.\n",
@@ -12766,7 +12786,7 @@
       "name": "meridian.v1.RaiseAlertRequest"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.RaiseAlertRequest.idempotency_key"
     },
     {
@@ -13246,7 +13266,7 @@
       "name": "meridian.v1.ReceiptQuoteSourceKind"
     },
     {
-      "comment": " The plugin's key for this command, derived from its source (Q12).\n",
+      "comment": " The plugin's key for this command, derived from its source (Q12).\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.RecordAccountFiguresRequest.idempotency_key"
     },
     {
@@ -13294,7 +13314,7 @@
       "name": "meridian.v1.RecordBreakRequest.business_date"
     },
     {
-      "comment": " The plugin's key for this command, derived from its source (Q12):\n answered with the first's reply when it is sent again.\n",
+      "comment": " The plugin's key for this command, derived from its source (Q12):\n answered with the first's reply when it is sent again.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.RecordBreakRequest.idempotency_key"
     },
     {
@@ -13316,6 +13336,10 @@
     {
       "comment": " W11.4. By `compliance`; on an order version, or on a placement before it\n is sent, answered with the placement.\n",
       "name": "meridian.v1.RecordCheckRequest"
+    },
+    {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.RecordCheckRequest.idempotency_key"
     },
     {
       "comment": " Contract v28 (W10.4): RecordCorporateActions's request.\n",
@@ -13346,7 +13370,7 @@
       "name": "meridian.v1.RecordEncumbrancesRequest"
     },
     {
-      "comment": " The plugin's key for this command, derived from its source (Q12).\n",
+      "comment": " The plugin's key for this command, derived from its source (Q12).\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.RecordEncumbrancesRequest.idempotency_key"
     },
     {
@@ -13546,7 +13570,7 @@
       "name": "meridian.v1.RecordLifecycleEventRequest.event"
     },
     {
-      "comment": " The plugin's key for the report. Empty: the envelope's message identifier\n stands for it.\n",
+      "comment": " The plugin's key for the report. Empty: the envelope's message identifier\n stands for it.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.RecordLifecycleEventRequest.idempotency_key"
     },
     {
@@ -13574,12 +13598,20 @@
       "name": "meridian.v1.RecordLocateRequest.account_id"
     },
     {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.RecordLocateRequest.idempotency_key"
+    },
+    {
       "comment": " Names the record an answer arriving later is on; empty for a new one.\n",
       "name": "meridian.v1.RecordLocateRequest.locate_record_id"
     },
     {
       "comment": " W11.19. By `compliance` or the `oms`; on an expired locate,\n REFUSAL_REASON_ORDER_STATE.\n",
       "name": "meridian.v1.RecordLocateUseRequest"
+    },
+    {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.RecordLocateUseRequest.idempotency_key"
     },
     {
       "comment": " Recorded. The record is the conductor's, read on the plugin's Summary.\n",
@@ -13638,7 +13670,7 @@
       "name": "meridian.v1.RecordOpeningBalanceRequest.as_of_date"
     },
     {
-      "comment": " The plugin's key for this command, derived from its source (Q12 of the\n sample operations plugin, ruled 2026-10-01, as FIX's ClOrdID): unique per\n account; the same command again with the same key is answered with the\n first's reply and applies nothing, and a different command with it is\n refused (REFUSAL_REASON_IDEMPOTENCY_CONFLICT). Empty: none.\n",
+      "comment": " The plugin's key for this command, derived from its source (Q12 of the\n sample operations plugin, ruled 2026-10-01, as FIX's ClOrdID): unique per\n account; the same command again with the same key is answered with the\n first's reply and applies nothing, and a different command with it is\n refused (REFUSAL_REASON_IDEMPOTENCY_CONFLICT). Empty: none.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.RecordOpeningBalanceRequest.idempotency_key"
     },
     {
@@ -13656,6 +13688,10 @@
     {
       "comment": " W11.2. A fact: never through the gate. By the `oms`, for a user, naming\n the account: a telephoned or outside order. A connectivity plugin records\n no order (ruled 2026-10-13).\n",
       "name": "meridian.v1.RecordOrderRequest"
+    },
+    {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.RecordOrderRequest.idempotency_key"
     },
     {
       "comment": " A batch of outcomes, recorded whole or refused naming the item and field:\n 1 to 500 (contract v23).\n",
@@ -13766,7 +13802,7 @@
       "name": "meridian.v1.RecordRestoreResumedRequest"
     },
     {
-      "comment": " The key for this command: the restore_id.\n",
+      "comment": " The key for this command: the restore_id.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.RecordRestoreResumedRequest.idempotency_key"
     },
     {
@@ -13794,7 +13830,7 @@
       "name": "meridian.v1.RecordSleeveCrossRequest"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.RecordSleeveCrossRequest.idempotency_key"
     },
     {
@@ -14034,7 +14070,7 @@
       "name": "meridian.v1.ReleaseLifecycleEventRequest.event_id"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.ReleaseLifecycleEventRequest.idempotency_key"
     },
     {
@@ -14044,6 +14080,10 @@
     {
       "comment": " W11.6. Through the gate, in its order: allocation, block, approval,\n compliance.\n",
       "name": "meridian.v1.ReleaseOrderRequest"
+    },
+    {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.ReleaseOrderRequest.idempotency_key"
     },
     {
       "comment": " False when the person held no membership. Removal is idempotent; asking\n twice is not an error.\n",
@@ -14150,6 +14190,10 @@
       "name": "meridian.v1.ReportChargeRequest"
     },
     {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.ReportChargeRequest.idempotency_key"
+    },
+    {
       "comment": " What the platform now believes, so a component can tell a report that\n landed from one that was refused without asking again.\n",
       "name": "meridian.v1.ReportDeploymentComponentsReply.recorded_at_ns"
     },
@@ -14214,6 +14258,10 @@
       "name": "meridian.v1.ReportExecutionRequest.factor_used"
     },
     {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.ReportExecutionRequest.idempotency_key"
+    },
+    {
       "comment": " Contract v23 (W11.11): a fill on no order and no placement names its\n instrument, its side and the venue's order ID (FIX 37), each required\n when no placement is named; and the venue's client order ID (FIX 11)\n where the venue sent one, which FIX requires back on BN and Q.\n",
       "name": "meridian.v1.ReportExecutionRequest.instrument_id"
     },
@@ -14234,7 +14282,7 @@
       "name": "meridian.v1.ReportExecutionRequest.order_id"
     },
     {
-      "comment": " Contract v28: on a leg reported, the package fill's venue_execution_id as\n reported; on a leg recorded, the package's execution_id. Empty except on a\n leg's fill.\n",
+      "comment": " Contract v28: before contract 31, the package fill's venue_execution_id as\n reported. From contract 31 a plugin's value is not accepted: the venue's\n identifier goes in package_venue_execution_id, and the book sets\n Execution.package_execution_id.\n",
       "name": "meridian.v1.ReportExecutionRequest.package_execution_id"
     },
     {
@@ -14286,6 +14334,10 @@
       "name": "meridian.v1.ReportExecutionRequest.treasury_trade_modifier"
     },
     {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.ReportExecutionRequest.venue_execution_id"
+    },
+    {
       "comment": " Contract v29: true where priced by a weighted-average method. False: not\n so, or not stated.\n",
       "name": "meridian.v1.ReportExecutionRequest.weighted_average_price"
     },
@@ -14306,7 +14358,7 @@
       "name": "meridian.v1.ReportGiveUpRequest.execution_id"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.ReportGiveUpRequest.idempotency_key"
     },
     {
@@ -14316,6 +14368,10 @@
     {
       "comment": " W11.40 (contract v27): a dealer's quote received on the firm's RFQ\n placement, recorded by its connectivity plugin; or a later outcome of one\n recorded, named by its quote ID. Answered with PlacementReply.\n",
       "name": "meridian.v1.ReportPlacementQuoteRequest"
+    },
+    {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.ReportPlacementQuoteRequest.idempotency_key"
     },
     {
       "comment": " Empty to record a new quote, which the book mints an ID for; a quote's\n ID to record its later outcome.\n",
@@ -14330,7 +14386,7 @@
       "name": "meridian.v1.ReportPlacementRequest.change_request_id"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.ReportPlacementRequest.idempotency_key"
     },
     {
@@ -14356,6 +14412,10 @@
     {
       "comment": " ISO 8601: the value date left, and the date read's answer moved to,\n with its basis.\n",
       "name": "meridian.v1.ReportValueDateRollRequest.from_value_date"
+    },
+    {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.ReportValueDateRollRequest.idempotency_key"
     },
     {
       "comment": " The pair's two cash instruments, as the date read's spot inputs name it.\n",
@@ -14494,6 +14554,10 @@
       "name": "meridian.v1.RequestOrderChangeRequest"
     },
     {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.RequestOrderChangeRequest.idempotency_key"
+    },
+    {
       "comment": " Required on a justified act: an alignment, an override.\n",
       "name": "meridian.v1.RequestOrderChangeRequest.reason"
     },
@@ -14504,6 +14568,10 @@
     {
       "comment": " The trading instruction's entry, on a cancel reported under a stop:\n only its entry_id is read, and the sidecar refuses any other field set\n (the order-path plan's protos, point 10, ruled 2026-10-12).\n",
       "name": "meridian.v1.RequestPlacementChangeRequest.cause"
+    },
+    {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.RequestPlacementChangeRequest.idempotency_key"
     },
     {
       "comment": " Contract v28 (W3.31): RequestSeriesRecords's answer.\n",
@@ -14610,7 +14678,7 @@
       "name": "meridian.v1.ResolveBreakRequest.explanation"
     },
     {
-      "comment": " The plugin's key for this command (Q12).\n",
+      "comment": " The plugin's key for this command (Q12).\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.ResolveBreakRequest.idempotency_key"
     },
     {
@@ -15674,7 +15742,7 @@
       "name": "meridian.v1.SetAccountAttributeRequest.error_account"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.SetAccountAttributeRequest.idempotency_key"
     },
     {
@@ -15690,7 +15758,7 @@
       "name": "meridian.v1.SetAgentOrdersDemoOnlyRequest.agent_orders_demo_only"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.SetAgentOrdersDemoOnlyRequest.idempotency_key"
     },
     {
@@ -15702,7 +15770,7 @@
       "name": "meridian.v1.SetAllocationInstructionRequest.allocation_instruction"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.SetAllocationInstructionRequest.idempotency_key"
     },
     {
@@ -15830,7 +15898,7 @@
       "name": "meridian.v1.SetLocalRecordOrdersRequest.allows_local_record_orders"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.SetLocalRecordOrdersRequest.idempotency_key"
     },
     {
@@ -15942,7 +16010,7 @@
       "name": "meridian.v1.SetTradingInstructionRequest"
     },
     {
-      "comment": " The key for this command.\n",
+      "comment": " The key for this command.\n INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
       "name": "meridian.v1.SetTradingInstructionRequest.idempotency_key"
     },
     {
@@ -15964,6 +16032,10 @@
     {
       "comment": " Contract v27 (W11.7): a hold's typed cause, and for a stale reference\n price what the check found; on any condition but held, refused\n INVALID_ARGUMENT naming `hold_cause`.\n",
       "name": "meridian.v1.SetWorkingConditionRequest.hold_cause"
+    },
+    {
+      "comment": " INTERIM(v35): no length bound yet; a cited bound arrives by proposal, by this marker's version at the latest.\n",
+      "name": "meridian.v1.SetWorkingConditionRequest.idempotency_key"
     },
     {
       "comment": " True sets it, false clears it.\n",
