@@ -967,6 +967,54 @@ pub struct InterfaceDeclaration {
     /// and View.
     #[prost(message, repeated, tag = "4")]
     pub pages: ::prost::alloc::vec::Vec<PageDeclaration>,
+    /// The plugin's widgets, in the order the widget catalogue
+    /// shows them: each a page of the plugin, shown on its own in a window, a
+    /// board's panel or a tab. At most 64. A plugin declaring none is admitted
+    /// as before.
+    #[prost(message, repeated, tag = "5")]
+    pub widgets: ::prost::alloc::vec::Vec<WidgetDeclaration>,
+    /// The context types the plugin's pages send, and hear, on a
+    /// link channel. The only type is `fdc3.instrument`.
+    #[prost(string, repeated, tag = "6")]
+    pub sends_contexts: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "7")]
+    pub hears_contexts: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// One widget of a plugin's interface: a page of the plugin
+/// shown on its own. A registration naming a widget the contract refuses is
+/// refused, naming the widget and the reason, as a page is.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WidgetDeclaration {
+    /// 1 to 61 characters: lower-case letters, digits, `_` and `-`, beginning
+    /// with a letter or a digit; unique among the plugin's widgets. A favourite
+    /// and a desktop layout find the widget by it, so a plugin keeps it across
+    /// its versions.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// 1 to 60 characters.
+    #[prost(string, tag = "2")]
+    pub title: ::prost::alloc::string::String,
+    /// On the plugin's own host, beginning with "/", under the rule a page's
+    /// path meets: not under /.meridian, no query, and not another widget's.
+    #[prost(string, tag = "3")]
+    pub path: ::prost::alloc::string::String,
+    /// The size the widget prefers, in CSS pixels: a width of 320 to 3840 and a
+    /// height of 200 to 2160.
+    #[prost(uint32, tag = "4")]
+    pub preferred_width: u32,
+    #[prost(uint32, tag = "5")]
+    pub preferred_height: u32,
+    /// The levels and the roles the widget serves, as a page's.
+    #[prost(enumeration = "AccessLevel", repeated, tag = "6")]
+    pub levels: ::prost::alloc::vec::Vec<i32>,
+    #[prost(string, repeated, tag = "7")]
+    pub roles: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// The context types the widget sends, and hears, on a link channel. A
+    /// widget naming neither takes no channel.
+    #[prost(string, repeated, tag = "8")]
+    pub sends_contexts: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "9")]
+    pub hears_contexts: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// One page of a plugin's interface.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -4186,6 +4234,12 @@ pub enum RefusalReason {
     /// FAILED_PRECONDITION, not retried. The person has no delegation to the
     /// plugin's agent; they connect it at the dashboard first.
     DelegationRequired = 58,
+    /// UNAVAILABLE, retry_after_seconds 1. A writer that no
+    /// longer holds the item: its token was fenced by a newer holder's before
+    /// the write committed, and nothing was recorded. It carries
+    /// REFUSAL_REASON_NOT_THE_OWNER's facts, and its text keeps the "fenced:"
+    /// prefix. The asker's bus asks once more, as on NOT_THE_OWNER.
+    WriterFenced = 59,
 }
 impl RefusalReason {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -4257,6 +4311,7 @@ impl RefusalReason {
             Self::EntryUnbalanced => "REFUSAL_REASON_ENTRY_UNBALANCED",
             Self::RestoreNotChecked => "REFUSAL_REASON_RESTORE_NOT_CHECKED",
             Self::DelegationRequired => "REFUSAL_REASON_DELEGATION_REQUIRED",
+            Self::WriterFenced => "REFUSAL_REASON_WRITER_FENCED",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -4331,6 +4386,7 @@ impl RefusalReason {
             "REFUSAL_REASON_ENTRY_UNBALANCED" => Some(Self::EntryUnbalanced),
             "REFUSAL_REASON_RESTORE_NOT_CHECKED" => Some(Self::RestoreNotChecked),
             "REFUSAL_REASON_DELEGATION_REQUIRED" => Some(Self::DelegationRequired),
+            "REFUSAL_REASON_WRITER_FENCED" => Some(Self::WriterFenced),
             _ => None,
         }
     }

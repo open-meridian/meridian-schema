@@ -38,6 +38,12 @@ def probe() -> Bundle:
         directed=[{"message": "meridian.v1.PriceBatchReady", "role": "pricing",
                    "instance_field": "client_instance_id"}],
         components=[{"component": "store"}, {"component": "dashboard"}],
+        envelope=[{"field": "publisher_instance_id", "trust_class": "broker-bound", "statement": None,
+                   "believed_from": None},
+                  {"field": "on_behalf_of_instance_id", "trust_class": "core-only", "statement": None,
+                   "believed_from": "store"},
+                  {"field": "acting_for_subject", "trust_class": "signed", "statement": ["act"],
+                   "believed_from": None}],
         operations=[{"name": "RecordTrade", "kind": "command", "topic": "platform.store.command.record-trade"},
                     {"name": "ReadTrades", "kind": "query",
                      "topic": "platform.store.{instance}.query.read-trades"},
@@ -77,10 +83,20 @@ def self_test(contract: pathlib.Path, boundaries: pathlib.Path) -> int:
             failures.append("STAMPED is not every stamped field, by message and field")
         if t.directed != [("meridian.v1.PriceBatchReady", "pricing", "client_instance_id")]:
             failures.append("DIRECTED is not every directed event, by message and role")
+        if t.envelope != [("acting_for_subject", "signed", ["act"], None),
+                          ("on_behalf_of_instance_id", "core-only", [], "store"),
+                          ("publisher_instance_id", "broker-bound", [], None)]:
+            failures.append("ENVELOPE is not every envelope field, by field, with its class")
+        if t.components != ["dashboard", "store"]:
+            failures.append("COMPONENTS is not every component's name, sorted")
         text = generate(probe())
         for line in ('        queue_group: Some("store"),', "        queue_group: None,",
                      '        sender: &["dashboard", "instance"],', '        from: "empty",',
-                     "pub static REQUESTS: [Request; 3] = ["):
+                     "pub static REQUESTS: [Request; 3] = [",
+                     "pub static ENVELOPE: [EnvelopeField; 3] = [",
+                     '        trust_class: "core-only",', '        believed_from: Some("store"),',
+                     '        statement: &["act"],',
+                     'pub static COMPONENTS: [&str; 2] = ["dashboard", "store"];'):
             if line not in text:
                 failures.append(f"the generated file lacks `{line}`")
     except Refused as refused:
@@ -119,6 +135,13 @@ def self_test(contract: pathlib.Path, boundaries: pathlib.Path) -> int:
             (lambda b: b.requests[1].update(sender=["instance", "oms"]), "ReadTrades is sent by oms"),
         "an event directed to a name not a role":
             (lambda b: b.directed[0].update(role="store"), "directed to store, not a role"),
+        "an envelope field of no trust class":
+            (lambda b: b.envelope[0].update(trust_class="trusted"), "publisher_instance_id's trust_class 'trusted'"),
+        "a core-only field believed from a name not a component":
+            (lambda b: b.envelope[1].update(believed_from="oms"),
+             "on_behalf_of_instance_id is believed from oms, not a component"),
+        "an envelope field listed twice":
+            (lambda b: b.envelope.append(dict(b.envelope[0])), "publisher_instance_id is listed twice"),
     }
     # A request routed by the item its sender's instance names, which no
     # field of the request carries, is accepted and keeps its word.
@@ -145,7 +168,7 @@ def self_test(contract: pathlib.Path, boundaries: pathlib.Path) -> int:
         shuffled = copy.deepcopy(bundle)
         rng = random.Random(0)
         for rows in (shuffled.requests, shuffled.topics, shuffled.stamped, shuffled.directed,
-                     shuffled.components, shuffled.operations, shuffled.roles):
+                     shuffled.components, shuffled.operations, shuffled.roles, shuffled.envelope):
             rng.shuffle(rows)
         for row in shuffled.requests:
             rng.shuffle(row["sender"])

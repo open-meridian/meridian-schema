@@ -1787,7 +1787,8 @@
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.decline_want"
@@ -2233,6 +2234,86 @@
       "refusals": [],
       "methods": {
         "python": "Operations.filings_recorded"
+      }
+    },
+    {
+      "name": "FindInstruments",
+      "step": "W3.34",
+      "title": "Find the deployment's records by what was typed",
+      "kind": "query",
+      "topic": "platform.reference.query.find-instruments",
+      "roles": {
+        "reads": [
+          "compliance",
+          "connectivity",
+          "data",
+          "ems",
+          "oms",
+          "operations",
+          "portfolio",
+          "reference",
+          "reporting"
+        ]
+      },
+      "stability": "preview",
+      "message": "meridian.v1.FindInstrumentsRequest",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {
+            "length": [
+              1,
+              64
+            ]
+          }
+        },
+        {
+          "name": "limit",
+          "type": "int32",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {
+            "range": {
+              "least": "0",
+              "most": "25"
+            },
+            "past": "refused"
+          }
+        }
+      ],
+      "result": "meridian.v1.FindInstrumentsReply",
+      "result_fields": [
+        {
+          "name": "instruments",
+          "type": "repeated message InstrumentRecord",
+          "repeated": true,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "truncated",
+          "type": "bool",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        }
+      ],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
+      "methods": {
+        "python": "Operations.find_instruments"
       }
     },
     {
@@ -2702,7 +2783,8 @@
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {}
     },
@@ -3838,6 +3920,81 @@
       ],
       "methods": {
         "python": "Operations.list_custodial_positions"
+      }
+    },
+    {
+      "name": "ListDatasetSubjects",
+      "step": "W10.9",
+      "title": "Read the datasets",
+      "kind": "query",
+      "topic": "platform.lake.query.list-dataset-subjects",
+      "roles": {
+        "reads": [
+          "data",
+          "signal"
+        ]
+      },
+      "stability": "preview",
+      "message": "meridian.v1.ListDatasetSubjectsRequest",
+      "parameters": [
+        {
+          "name": "dataset",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "cursor",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "limit",
+          "type": "uint32",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {
+            "range": {
+              "least": "0",
+              "most": "500"
+            }
+          }
+        }
+      ],
+      "result": "meridian.v1.ListDatasetSubjectsReply",
+      "result_fields": [
+        {
+          "name": "subjects",
+          "type": "repeated message DatasetSubject",
+          "repeated": true,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        },
+        {
+          "name": "next_cursor",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        }
+      ],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH"
+      ],
+      "methods": {
+        "python": "Operations.list_dataset_subjects"
       }
     },
     {
@@ -7586,7 +7743,8 @@
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.map_venue_account"
@@ -7808,7 +7966,8 @@
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.offer_template_fields"
@@ -9244,7 +9403,8 @@
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.re_resolve_activity"
@@ -10035,7 +10195,8 @@
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_activity"
@@ -10129,7 +10290,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_bars"
@@ -10529,7 +10691,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_corporate_actions"
@@ -10616,7 +10779,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_derived_series"
@@ -10747,6 +10911,42 @@
       }
     },
     {
+      "name": "RecordExternalAccounts",
+      "step": "W2.8",
+      "title": "Report the accounts a connection reaches",
+      "kind": "command",
+      "topic": "platform.config.command.record-external-accounts",
+      "roles": {
+        "publishes": [
+          "custody"
+        ]
+      },
+      "stability": "preview",
+      "message": "meridian.v1.RecordExternalAccountsRequest",
+      "parameters": [
+        {
+          "name": "accounts",
+          "type": "message ExternalAccountsEvent",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        }
+      ],
+      "result": "meridian.v1.RecordExternalAccountsReply",
+      "result_fields": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
+      ],
+      "methods": {}
+    },
+    {
       "name": "RecordFactors",
       "step": "W10.4",
       "title": "Record prices, bars, trades and quotes in batches",
@@ -10834,7 +11034,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_factors"
@@ -10928,7 +11129,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_filings"
@@ -11176,7 +11378,8 @@
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_holding"
@@ -11270,7 +11473,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_holdings"
@@ -11364,7 +11568,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_holdings_reports"
@@ -11511,7 +11716,8 @@
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_holdings_statement"
@@ -11645,7 +11851,8 @@
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_liveness"
@@ -11865,6 +12072,44 @@
       "methods": {
         "python": "Operations.record_locate_use"
       }
+    },
+    {
+      "name": "RecordMissingInstrument",
+      "step": "W3.2",
+      "title": "Report an ambiguous resolution",
+      "kind": "command",
+      "topic": "platform.reference.command.record-missing-instrument",
+      "roles": {
+        "publishes": [
+          "connectivity",
+          "custody",
+          "data"
+        ]
+      },
+      "stability": "preview",
+      "message": "meridian.v1.RecordMissingInstrumentRequest",
+      "parameters": [
+        {
+          "name": "miss",
+          "type": "message MissingInstrumentDetectedEvent",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        }
+      ],
+      "result": "meridian.v1.RecordMissingInstrumentReply",
+      "result_fields": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
+      ],
+      "methods": {}
     },
     {
       "name": "RecordOpeningBalance",
@@ -12117,6 +12362,14 @@
           "required": false,
           "required_unless": "",
           "bounds": {}
+        },
+        {
+          "name": "quote_currency_instrument_id",
+          "type": "string",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
         }
       ],
       "result": "meridian.v1.OrderReply",
@@ -12254,7 +12507,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_outcomes"
@@ -12348,7 +12602,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_prices"
@@ -12416,7 +12671,8 @@
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_quality_assessments"
@@ -12510,7 +12766,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_quotes"
@@ -12604,7 +12861,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_rates"
@@ -12698,7 +12956,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_rating_actions"
@@ -12792,7 +13051,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_reported_facts"
@@ -12878,7 +13138,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_scenarios"
@@ -12972,7 +13233,8 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_series"
@@ -13137,11 +13399,48 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_statistics"
       }
+    },
+    {
+      "name": "RecordSyncStatus",
+      "step": "W2.1",
+      "title": "Observe the brokerage sync state",
+      "kind": "command",
+      "topic": "platform.street.command.record-sync-status",
+      "roles": {
+        "publishes": [
+          "custody"
+        ]
+      },
+      "stability": "preview",
+      "message": "meridian.v1.RecordSyncStatusRequest",
+      "parameters": [
+        {
+          "name": "status",
+          "type": "message SyncStatusEvent",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        }
+      ],
+      "result": "meridian.v1.RecordSyncStatusReply",
+      "result_fields": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
+      ],
+      "methods": {}
     },
     {
       "name": "RecordTrades",
@@ -13231,11 +13530,48 @@
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_RATE_LIMITED",
         "REFUSAL_REASON_SENDER_MISMATCH",
-        "REFUSAL_REASON_SHARD_FENCED"
+        "REFUSAL_REASON_SHARD_FENCED",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.record_trades"
       }
+    },
+    {
+      "name": "RecordVenueCatalogue",
+      "step": "W11.20",
+      "title": "Publish the venue's catalogue",
+      "kind": "command",
+      "topic": "platform.config.command.record-venue-catalogue",
+      "roles": {
+        "publishes": [
+          "connectivity"
+        ]
+      },
+      "stability": "preview",
+      "message": "meridian.v1.RecordVenueCatalogueRequest",
+      "parameters": [
+        {
+          "name": "catalogue",
+          "type": "message VenueCatalogueEvent",
+          "repeated": false,
+          "required": false,
+          "required_unless": "",
+          "bounds": {}
+        }
+      ],
+      "result": "meridian.v1.RecordVenueCatalogueReply",
+      "result_fields": [],
+      "refusals": [
+        "REFUSAL_REASON_DATABASE_UNAVAILABLE",
+        "REFUSAL_REASON_DEADLINE_PASSED",
+        "REFUSAL_REASON_NOT_THE_OWNER",
+        "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
+        "REFUSAL_REASON_OVERLOADED",
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
+      ],
+      "methods": {}
     },
     {
       "name": "ReleaseLifecycleEvent",
@@ -13744,7 +14080,8 @@
         "REFUSAL_REASON_NOT_THE_OWNER",
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.report_event_group"
@@ -15734,7 +16071,8 @@
         "REFUSAL_REASON_OUTCOME_NOT_KNOWN",
         "REFUSAL_REASON_OVERLOADED",
         "REFUSAL_REASON_REASON_REQUIRED",
-        "REFUSAL_REASON_SENDER_MISMATCH"
+        "REFUSAL_REASON_SENDER_MISMATCH",
+        "REFUSAL_REASON_WRITER_FENCED"
       ],
       "methods": {
         "python": "Operations.request_series_records"

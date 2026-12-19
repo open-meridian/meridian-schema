@@ -76,7 +76,9 @@
           "ReportMissingVenue",
           "ReportLatency",
           "ReportPlacementQuote",
-          "RecordLifecycleEvent"
+          "RecordLifecycleEvent",
+          "RecordVenueCatalogue",
+          "RecordMissingInstrument"
         ],
         "reads": [
           "ResolveIdentifier",
@@ -90,7 +92,8 @@
           "ListReplacements",
           "ListTemplates",
           "ReadTemplate",
-          "ListEventGroups"
+          "ListEventGroups",
+          "FindInstruments"
         ],
         "hears": [
           "ReplaceMergedInstrument",
@@ -191,7 +194,8 @@
           "ListRates",
           "ListExecutionCosts",
           "ListDerivedSeries",
-          "ListScenarios"
+          "ListScenarios",
+          "FindInstruments"
         ],
         "hears": [
           "ReplaceMergedInstrument",
@@ -323,7 +327,10 @@
           "ReResolveActivity",
           "ReportMissingInstrument",
           "LinkExternalAccount",
-          "RecordLifecycleEvent"
+          "RecordLifecycleEvent",
+          "RecordSyncStatus",
+          "RecordExternalAccounts",
+          "RecordMissingInstrument"
         ],
         "reads": [
           "ResolveIdentifier",
@@ -403,7 +410,8 @@
           "RecordHoldings",
           "RecordCorporateActions",
           "RecordRatingActions",
-          "RecordFactors"
+          "RecordFactors",
+          "RecordMissingInstrument"
         ],
         "reads": [
           "ResolveIdentifier",
@@ -418,7 +426,9 @@
           "ListDatasets",
           "ListEventGroups",
           "QueryLake",
-          "ResolveCompany"
+          "ResolveCompany",
+          "FindInstruments",
+          "ListDatasetSubjects"
         ],
         "hears": [
           "ReplaceMergedInstrument",
@@ -517,7 +527,8 @@
           "ListExecutionCosts",
           "ListSeries",
           "ReadStaleReferenceActionsPermitted",
-          "ListExpirations"
+          "ListExpirations",
+          "FindInstruments"
         ],
         "hears": [
           "ReplaceMergedInstrument",
@@ -674,7 +685,8 @@
           "ReadAgentOrdersDemoOnly",
           "ListExecutionCosts",
           "ListSeries",
-          "ListExpirations"
+          "ListExpirations",
+          "FindInstruments"
         ],
         "hears": [
           "ReplaceMergedInstrument",
@@ -777,7 +789,8 @@
           "QueryLake",
           "ListExecutionCosts",
           "ListLifecycleEvents",
-          "ListFactors"
+          "ListFactors",
+          "FindInstruments"
         ],
         "hears": [
           "StatementRecorded",
@@ -894,7 +907,8 @@
           "ListCorporateActions",
           "ListRatingActions",
           "ListFactors",
-          "ListExpirations"
+          "ListExpirations",
+          "FindInstruments"
         ],
         "hears": [
           "ReplaceMergedInstrument",
@@ -1003,7 +1017,8 @@
           "ListHoldings",
           "ListCorporateActions",
           "ListRatingActions",
-          "ListFactors"
+          "ListFactors",
+          "FindInstruments"
         ],
         "hears": [
           "ReplaceMergedInstrument",
@@ -1187,7 +1202,8 @@
           "ListCorporateActions",
           "ListRatingActions",
           "ListFactors",
-          "ListExpirations"
+          "ListExpirations",
+          "ListDatasetSubjects"
         ],
         "hears": [
           "ReplaceMergedInstrument",
@@ -1276,7 +1292,8 @@
           "ListReplacements",
           "ListTemplates",
           "ReadTemplate",
-          "ListEventGroups"
+          "ListEventGroups",
+          "FindInstruments"
         ],
         "hears": [
           "ReplaceMergedInstrument",
@@ -1766,6 +1783,27 @@
       "stability": "preview"
     },
     {
+      "name": "FindInstruments",
+      "step": "W3.34",
+      "title": "Find the deployment's records by what was typed",
+      "kind": "query",
+      "topic": "platform.reference.query.find-instruments",
+      "roles": {
+        "reads": [
+          "compliance",
+          "connectivity",
+          "data",
+          "ems",
+          "oms",
+          "operations",
+          "portfolio",
+          "reference",
+          "reporting"
+        ]
+      },
+      "stability": "preview"
+    },
+    {
       "name": "HandOffBooking",
       "step": "W11.28",
       "title": "Hand off or close a booking",
@@ -1990,6 +2028,20 @@
         ]
       },
       "stability": "stable"
+    },
+    {
+      "name": "ListDatasetSubjects",
+      "step": "W10.9",
+      "title": "Read the datasets",
+      "kind": "query",
+      "topic": "platform.lake.query.list-dataset-subjects",
+      "roles": {
+        "reads": [
+          "data",
+          "signal"
+        ]
+      },
+      "stability": "preview"
     },
     {
       "name": "ListDatasets",
@@ -3049,6 +3101,19 @@
       "stability": "stable"
     },
     {
+      "name": "RecordExternalAccounts",
+      "step": "W2.8",
+      "title": "Report the accounts a connection reaches",
+      "kind": "command",
+      "topic": "platform.config.command.record-external-accounts",
+      "roles": {
+        "publishes": [
+          "custody"
+        ]
+      },
+      "stability": "preview"
+    },
+    {
       "name": "RecordFactors",
       "step": "W10.4",
       "title": "Record prices, bars, trades and quotes in batches",
@@ -3179,6 +3244,21 @@
         ]
       },
       "stability": "stable"
+    },
+    {
+      "name": "RecordMissingInstrument",
+      "step": "W3.2",
+      "title": "Report an ambiguous resolution",
+      "kind": "command",
+      "topic": "platform.reference.command.record-missing-instrument",
+      "roles": {
+        "publishes": [
+          "connectivity",
+          "custody",
+          "data"
+        ]
+      },
+      "stability": "preview"
     },
     {
       "name": "RecordOpeningBalance",
@@ -3350,6 +3430,19 @@
       "stability": "preview"
     },
     {
+      "name": "RecordSyncStatus",
+      "step": "W2.1",
+      "title": "Observe the brokerage sync state",
+      "kind": "command",
+      "topic": "platform.street.command.record-sync-status",
+      "roles": {
+        "publishes": [
+          "custody"
+        ]
+      },
+      "stability": "preview"
+    },
+    {
       "name": "RecordTrades",
       "step": "W10.4",
       "title": "Record prices, bars, trades and quotes in batches",
@@ -3358,6 +3451,19 @@
       "roles": {
         "publishes": [
           "data"
+        ]
+      },
+      "stability": "preview"
+    },
+    {
+      "name": "RecordVenueCatalogue",
+      "step": "W11.20",
+      "title": "Publish the venue's catalogue",
+      "kind": "command",
+      "topic": "platform.config.command.record-venue-catalogue",
+      "roles": {
+        "publishes": [
+          "connectivity"
         ]
       },
       "stability": "preview"

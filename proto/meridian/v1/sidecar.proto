@@ -924,6 +924,49 @@ message InterfaceDeclaration {
   // None at `write` or `read`: the area frames the plugin's `/` under Open
   // and View.
   repeated PageDeclaration pages = 4;
+
+  // The plugin's widgets, in the order the widget catalogue
+  // shows them: each a page of the plugin, shown on its own in a window, a
+  // board's panel or a tab. At most 64. A plugin declaring none is admitted
+  // as before.
+  repeated WidgetDeclaration widgets = 5;
+
+  // The context types the plugin's pages send, and hear, on a
+  // link channel. The only type is `fdc3.instrument`.
+  repeated string sends_contexts = 6;
+  repeated string hears_contexts = 7;
+}
+
+// One widget of a plugin's interface: a page of the plugin
+// shown on its own. A registration naming a widget the contract refuses is
+// refused, naming the widget and the reason, as a page is.
+message WidgetDeclaration {
+  // 1 to 61 characters: lower-case letters, digits, `_` and `-`, beginning
+  // with a letter or a digit; unique among the plugin's widgets. A favourite
+  // and a desktop layout find the widget by it, so a plugin keeps it across
+  // its versions.
+  string name = 1;
+
+  // 1 to 60 characters.
+  string title = 2;
+
+  // On the plugin's own host, beginning with "/", under the rule a page's
+  // path meets: not under /.meridian, no query, and not another widget's.
+  string path = 3;
+
+  // The size the widget prefers, in CSS pixels: a width of 320 to 3840 and a
+  // height of 200 to 2160.
+  uint32 preferred_width = 4;
+  uint32 preferred_height = 5;
+
+  // The levels and the roles the widget serves, as a page's.
+  repeated AccessLevel levels = 6;
+  repeated string roles = 7;
+
+  // The context types the widget sends, and hears, on a link channel. A
+  // widget naming neither takes no channel.
+  repeated string sends_contexts = 8;
+  repeated string hears_contexts = 9;
 }
 
 // One page of a plugin's interface.
@@ -2713,6 +2756,13 @@ enum RefusalReason {
   // FAILED_PRECONDITION, not retried. The person has no delegation to the
   // plugin's agent; they connect it at the dashboard first.
   REFUSAL_REASON_DELEGATION_REQUIRED = 58;
+
+  // UNAVAILABLE, retry_after_seconds 1. A writer that no
+  // longer holds the item: its token was fenced by a newer holder's before
+  // the write committed, and nothing was recorded. It carries
+  // REFUSAL_REASON_NOT_THE_OWNER's facts, and its text keeps the "fenced:"
+  // prefix. The asker's bus asks once more, as on NOT_THE_OWNER.
+  REFUSAL_REASON_WRITER_FENCED = 59;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
