@@ -2255,7 +2255,10 @@ message Refusal {
   // How long to wait before sending a request refused for load again, in
   // seconds (contract v30; W4.4; the resilience spec's section 10a): at
   // least 1 beside REFUSAL_REASON_OVERLOADED and REFUSAL_REASON_RATE_LIMITED,
-  // and beside the UNAVAILABLE reasons below that name one;
+  // and beside the UNAVAILABLE reasons below that name one; 1 on an
+  // UNAVAILABLE refusal with no reason whose request's item is owned
+  // elsewhere, whose hold ended before it could be served, or that nobody
+  // served before its deadline;
   // 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'
   // retry_after_seconds is; never a wait the sidecar does for the plugin.
   uint32 retry_after_seconds = 3;
@@ -2289,7 +2292,11 @@ message RefusalFacts {
 // it has fenced. Both halves of a token 0 is no token; an empty
 // owner_segment is an owner not known.
 message OwnershipFacts {
-  // The item the request was routed by, in the owner map's form.
+  // The item the answer is about, in the owner map's form: the one the
+  // request was routed by, which for an account is the partition that holds
+  // it. For an account that has left its partition, the partition its close
+  // entry names, with that partition's owner and token where the member
+  // knows them.
   string item = 1;
   // The token the member asked holds for the item.
   uint32 held_generation = 2;

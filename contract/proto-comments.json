@@ -10314,7 +10314,7 @@
       "name": "meridian.v1.OwnershipFacts.held_generation"
     },
     {
-      "comment": " The item the request was routed by, in the owner map's form.\n",
+      "comment": " The item the answer is about, in the owner map's form: the one the\n request was routed by, which for an account is the partition that holds\n it. For an account that has left its partition, the partition its close\n entry names, with that partition's owner and token where the member\n knows them.\n",
       "name": "meridian.v1.OwnershipFacts.item"
     },
     {
@@ -13150,8 +13150,16 @@
       "name": "meridian.v1.ReadOrderHistoryRequest"
     },
     {
+      "comment": " The generation `map_position` was read under, set on every answer, one\n with no entry too. An asker holding another replaces its map with the\n answer, never merges the two. 0 where the generation isn't said.\n",
+      "name": "meridian.v1.ReadOwnerMapReply.generation"
+    },
+    {
       "comment": " The ownership record's change sequence the reply was read at.\n",
       "name": "meridian.v1.ReadOwnerMapReply.map_position"
+    },
+    {
+      "comment": " On an answer that stops inside a position, `map_position` is the newest\n position told whole, and `next_cursor` names the last entry told of the\n next. Where not even the first position fits, `map_position` is the\n request's own `after_map_position`. An empty `next_cursor` means the\n answer stops at the end of a position.\n",
+      "name": "meridian.v1.ReadOwnerMapReply.next_cursor"
     },
     {
       "comment": " Each store's shape number the reply was read under.\n",
@@ -13166,8 +13174,16 @@
       "name": "meridian.v1.ReadOwnerMapRequest.account_id"
     },
     {
+      "comment": " The generation `after_map_position` was read under: the reply's\n `generation` that gave it. Compared for equality, never order: one that\n differs from the record's, or 0, is answered whole, from the first entry.\n",
+      "name": "meridian.v1.ReadOwnerMapRequest.after_generation"
+    },
+    {
       "comment": " The map position the asker holds; the reply holds each entry changed\n after it. 0 asks from the first.\n",
       "name": "meridian.v1.ReadOwnerMapRequest.after_map_position"
+    },
+    {
+      "comment": " `next_cursor` of the answer before; empty for none. Opaque: names the\n last entry told of the next position told to this asker, never a count.\n Good only with the position and generation of the answer that gave it:\n under another generation the read is answered whole; with another\n position it is refused.\n",
+      "name": "meridian.v1.ReadOwnerMapRequest.cursor"
     },
     {
       "comment": " One item looked up alone: its store and item. Empty reads the entries\n changed after `after_map_position`.\n",
@@ -14050,7 +14066,7 @@
       "name": "meridian.v1.Refusal.fields"
     },
     {
-      "comment": " How long to wait before sending a request refused for load again, in\n seconds (contract v30; W4.4; the resilience spec's section 10a): at\n least 1 beside REFUSAL_REASON_OVERLOADED and REFUSAL_REASON_RATE_LIMITED,\n and beside the UNAVAILABLE reasons below that name one;\n 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'\n retry_after_seconds is; never a wait the sidecar does for the plugin.\n",
+      "comment": " How long to wait before sending a request refused for load again, in\n seconds (contract v30; W4.4; the resilience spec's section 10a): at\n least 1 beside REFUSAL_REASON_OVERLOADED and REFUSAL_REASON_RATE_LIMITED,\n and beside the UNAVAILABLE reasons below that name one; 1 on an\n UNAVAILABLE refusal with no reason whose request's item is owned\n elsewhere, whose hold ended before it could be served, or that nobody\n served before its deadline;\n 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'\n retry_after_seconds is; never a wait the sidecar does for the plugin.\n",
       "name": "meridian.v1.Refusal.retry_after_seconds"
     },
     {
@@ -16354,6 +16370,10 @@
       "name": "meridian.v1.ShardTookOver.epoch"
     },
     {
+      "comment": " The generation the epoch was raised under: the token is the generation,\n then the epoch, two fields and never packed. 0 where the generation isn't\n said; a reader then keeps to the epoch alone.\n",
+      "name": "meridian.v1.ShardTookOver.generation"
+    },
+    {
       "comment": " Who took it: the Lease's holderIdentity, its pod and process.\n",
       "name": "meridian.v1.ShardTookOver.holder"
     },
@@ -17300,6 +17320,10 @@
     {
       "comment": " The shard's new epoch, raised in every writer group. Never zero.\n",
       "name": "meridian.v1.TakeShardReply.epoch"
+    },
+    {
+      "comment": " The generation the epoch was raised under. 0 where the generation isn't\n said; a reader then keeps to the epoch alone.\n",
+      "name": "meridian.v1.TakeShardReply.generation"
     },
     {
       "comment": " A sidecar that took a shard's Lease asks the lake to raise the shard's\n epoch before it serves (W8.3; step 3d, checkpoint 5, item 32; the act and\n its topic platform.lake.command.take-shard approved 2026-11-16). The\n lake's control writer raises it, records ShardTookOver, and answers once\n every lake and book writer group has raised its fence row to it. Refused\n PERMISSION_DENIED for an instance not the envelope's publisher; UNAVAILABLE\n where a writer group did not confirm within the takeover's budget, and the\n sidecar does not serve.\n",

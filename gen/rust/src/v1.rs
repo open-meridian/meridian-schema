@@ -2202,7 +2202,10 @@ pub struct Refusal {
     /// How long to wait before sending a request refused for load again, in
     /// seconds (contract v30; W4.4; the resilience spec's section 10a): at
     /// least 1 beside REFUSAL_REASON_OVERLOADED and REFUSAL_REASON_RATE_LIMITED,
-    /// and beside the UNAVAILABLE reasons below that name one;
+    /// and beside the UNAVAILABLE reasons below that name one; 1 on an
+    /// UNAVAILABLE refusal with no reason whose request's item is owned
+    /// elsewhere, whose hold ended before it could be served, or that nobody
+    /// served before its deadline;
     /// 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'
     /// retry_after_seconds is; never a wait the sidecar does for the plugin.
     #[prost(uint32, tag = "3")]
@@ -2259,7 +2262,11 @@ pub mod refusal_facts {
 /// owner_segment is an owner not known.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OwnershipFacts {
-    /// The item the request was routed by, in the owner map's form.
+    /// The item the answer is about, in the owner map's form: the one the
+    /// request was routed by, which for an account is the partition that holds
+    /// it. For an account that has left its partition, the partition its close
+    /// entry names, with that partition's owner and token where the member
+    /// knows them.
     #[prost(string, tag = "1")]
     pub item: ::prost::alloc::string::String,
     /// The token the member asked holds for the item.
