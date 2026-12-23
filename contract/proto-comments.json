@@ -13162,7 +13162,7 @@
       "name": "meridian.v1.ReadOwnerMapReply.next_cursor"
     },
     {
-      "comment": " Each store's shape number the reply was read under.\n",
+      "comment": " Each store's shape number the reply was read under. On an answer to an\n asker already at the record's newest position and generation, `shapes` is\n empty and means unchanged: a shape change moves the position. Every other\n answer carries them, one that stops inside a position included.\n",
       "name": "meridian.v1.ReadOwnerMapReply.shapes"
     },
     {
