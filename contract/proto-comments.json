@@ -146,6 +146,10 @@
       "name": "meridian.v1.ALERT_KIND_ERROR_ACCOUNT_BOOKING"
     },
     {
+      "comment": " A later fact or withdrawal the book recorded whole, where what earlier\n acts put on the account's lots could not all be stated again: an\n adjustment no longer on its lot, or on it again, or a withdrawal recorded\n without the acts since applied again. Raised by the book, its reason\n naming what a person has to look at. Acknowledged by `compliance` for a\n person; the book never clears it, so where no compliance plugin runs it\n stays raised. Bundle 32.1.\n",
+      "name": "meridian.v1.ALERT_KIND_RESTATEMENT_INCOMPLETE"
+    },
+    {
       "comment": " Acknowledged by `compliance` for a person, with a reason; never\n clearing it.\n",
       "name": "meridian.v1.ALERT_STATE_ACKNOWLEDGED"
     },

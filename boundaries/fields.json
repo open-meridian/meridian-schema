@@ -19536,11 +19536,16 @@
         {
           "value": "ALERT_KIND_COMPLIANCE",
           "meaning": "compliance's own, through RaiseAlert (step 5's Q11)"
+        },
+        {
+          "value": "ALERT_KIND_RESTATEMENT_INCOMPLETE",
+          "meaning": "a later fact or withdrawal recorded whole, where what earlier acts put on the account's lots could not all be stated again; raised by the book, acknowledged by compliance for a person, never cleared by the book. A reader built before bundle 32.1 reads it as the number 4",
+          "since": "v32"
         }
       ],
       "empty": "never unspecified",
       "intent": "says what raised the alert (W11.34)",
-      "meaning": "an error-account allocation, a held booking, or compliance's own; v26 adds rule results to the same record",
+      "meaning": "an error-account allocation, a held booking, compliance's own, or a restatement left incomplete; v26 adds rule results to the same record",
       "not_meaning": "a severity",
       "filled": "decided",
       "filled_by": "bor",
@@ -20622,11 +20627,16 @@
         {
           "value": "ALERT_KIND_COMPLIANCE",
           "meaning": "compliance's own, through RaiseAlert (step 5's Q11)"
+        },
+        {
+          "value": "ALERT_KIND_RESTATEMENT_INCOMPLETE",
+          "meaning": "a later fact or withdrawal recorded whole, where what earlier acts put on the account's lots could not all be stated again; raised by the book, acknowledged by compliance for a person, never cleared by the book. A reader built before bundle 32.1 reads it as the number 4",
+          "since": "v32"
         }
       ],
       "empty": "compliance's own: a compliance plugin raises ALERT_KIND_COMPLIANCE, the other kinds being the book's",
       "intent": "says what raises the alert (W11.34)",
-      "meaning": "ALERT_KIND_COMPLIANCE from a compliance plugin; the book raises the other two itself",
+      "meaning": "ALERT_KIND_COMPLIANCE from a compliance plugin; the book raises every other kind itself, and refuses one sent here",
       "not_meaning": "a severity",
       "filled": "as-reported",
       "filled_by": "compliance",
@@ -20799,6 +20809,11 @@
         {
           "value": "ALERT_KIND_COMPLIANCE",
           "meaning": "compliance's own, through RaiseAlert (step 5's Q11)"
+        },
+        {
+          "value": "ALERT_KIND_RESTATEMENT_INCOMPLETE",
+          "meaning": "a later fact or withdrawal recorded whole, where what earlier acts put on the account's lots could not all be stated again; raised by the book, acknowledged by compliance for a person, never cleared by the book. A reader built before bundle 32.1 reads it as the number 4",
+          "since": "v32"
         }
       ],
       "empty": "unspecified for every kind",
