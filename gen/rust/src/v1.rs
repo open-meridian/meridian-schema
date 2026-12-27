@@ -2266,11 +2266,11 @@ pub mod refusal_facts {
 /// owner_segment is an owner not known.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OwnershipFacts {
-    /// The item the answer is about, in the owner map's form: the one the
-    /// request was routed by, which for an account is the partition that holds
-    /// it. For an account that has left its partition, the partition its close
-    /// entry names, with that partition's owner and token where the member
-    /// knows them.
+    /// The item the answer is about, in the owner map's form. For a range, the
+    /// range the request was routed by. For an account, the partition the member
+    /// found it in: where the account has left the partition the request was
+    /// routed by, the partition its close entry names, with that partition's
+    /// owner and token where the member knows them.
     #[prost(string, tag = "1")]
     pub item: ::prost::alloc::string::String,
     /// The token the member asked holds for the item.

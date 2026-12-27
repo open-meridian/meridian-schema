@@ -10318,7 +10318,7 @@
       "name": "meridian.v1.OwnershipFacts.held_generation"
     },
     {
-      "comment": " The item the answer is about, in the owner map's form: the one the\n request was routed by, which for an account is the partition that holds\n it. For an account that has left its partition, the partition its close\n entry names, with that partition's owner and token where the member\n knows them.\n",
+      "comment": " The item the answer is about, in the owner map's form. For a range, the\n range the request was routed by. For an account, the partition the member\n found it in: where the account has left the partition the request was\n routed by, the partition its close entry names, with that partition's\n owner and token where the member knows them.\n",
       "name": "meridian.v1.OwnershipFacts.item"
     },
     {
@@ -13510,7 +13510,7 @@
       "name": "meridian.v1.RecordFilingsRequest.want_id"
     },
     {
-      "comment": " True when the row carried an instrument and updated a position. False for\n an unresolved row, which updates nothing, because there is no position to\n update until the deployment knows what it holds.\n",
+      "comment": " True when the row carried an instrument, also where the position already\n held what the row says and nothing moved. False for an unresolved row,\n which updates nothing, because there is no position to update until the\n deployment knows what it holds.\n",
       "name": "meridian.v1.RecordHoldingReply.resolved"
     },
     {
@@ -16586,7 +16586,7 @@
       "name": "meridian.v1.SourceChoice"
     },
     {
-      "comment": " The deployment's priority for the data type and kind, with failover.\n",
+      "comment": " The deployment's priority for the data type and kind, with failover. For\n outcomes, an unset choice answers every entitled dataset, never a\n priority with failover.\n",
       "name": "meridian.v1.SourceChoice.default"
     },
     {

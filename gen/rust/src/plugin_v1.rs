@@ -3523,9 +3523,10 @@ pub struct RecordHoldingParams {
 pub struct RecordHoldingResult {
     #[prost(string, tag = "1")]
     pub holding_id: ::prost::alloc::string::String,
-    /// True when the row carried an instrument and updated a position. False for
-    /// an unresolved row, which updates nothing, because there is no position to
-    /// update until the deployment knows what it holds.
+    /// True when the row carried an instrument, also where the position already
+    /// held what the row says and nothing moved. False for an unresolved row,
+    /// which updates nothing, because there is no position to update until the
+    /// deployment knows what it holds.
     #[prost(bool, tag = "2")]
     pub resolved: bool,
 }
@@ -9505,7 +9506,9 @@ pub struct ActivityReResolution {
 /// A mirror of meridian.v1.SourceChoice.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SourceChoice {
-    /// The deployment's priority for the data type and kind, with failover.
+    /// The deployment's priority for the data type and kind, with failover. For
+    /// outcomes, an unset choice answers every entitled dataset, never a
+    /// priority with failover.
     #[prost(bool, tag = "1")]
     pub default: bool,
     /// These datasets, in this order: 0 to 16.
