@@ -2252,15 +2252,19 @@ message Refusal {
   // names the fields it refused.
   repeated string fields = 2;
 
-  // How long to wait before sending a request refused for load again, in
-  // seconds (contract v30; W4.4; the resilience spec's section 10a): at
-  // least 1 beside REFUSAL_REASON_OVERLOADED and REFUSAL_REASON_RATE_LIMITED,
-  // and beside the UNAVAILABLE reasons below that name one; 1 on an
-  // UNAVAILABLE refusal with no reason whose request's item is owned
-  // elsewhere, whose hold ended before it could be served, or that nobody
-  // served before its deadline;
-  // 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'
-  // retry_after_seconds is; never a wait the sidecar does for the plugin.
+  // How long to wait, in seconds, before making the same call again. Set only
+  // on a refusal after which the whole call is safe to make again: nothing of
+  // it was recorded, or everything recorded of it is found again by the
+  // call's own idempotency key, or as rows unchanged, and never recorded
+  // twice. At least 1 beside REFUSAL_REASON_OVERLOADED and
+  // REFUSAL_REASON_RATE_LIMITED, and beside the UNAVAILABLE reasons below
+  // that name one; 1 on an UNAVAILABLE refusal with no reason whose request's
+  // item is owned elsewhere, whose hold ended before it could be served, or
+  // that nobody served before its deadline. 0 on every other refusal, and on
+  // a write recorded in part that has no such key, whose words name what is
+  // left to send. 0 is no figure, not an instruction. gRPC's RetryInfo, as
+  // the MCP bounds' retry_after_seconds is; never a wait the sidecar does for
+  // the plugin.
   uint32 retry_after_seconds = 3;
 
   // What the refusal found, for a plugin to act on without reading the
@@ -2766,9 +2770,9 @@ enum RefusalReason {
 
   // UNAVAILABLE, retry_after_seconds 1. A writer that no
   // longer holds the item: its token was fenced by a newer holder's before
-  // the write committed, and nothing was recorded. It carries
-  // REFUSAL_REASON_NOT_THE_OWNER's facts, and its text keeps the "fenced:"
-  // prefix. The asker's bus asks once more, as on NOT_THE_OWNER.
+  // the write committed, and nothing of the refused part was recorded. It
+  // carries REFUSAL_REASON_NOT_THE_OWNER's facts, and its text keeps the
+  // "fenced:" prefix. The asker's bus asks once more, as on NOT_THE_OWNER.
   REFUSAL_REASON_WRITER_FENCED = 59;
 }
 

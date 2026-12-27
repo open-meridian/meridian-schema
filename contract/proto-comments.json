@@ -4202,7 +4202,7 @@
       "name": "meridian.v1.EntryMeta.break_ids"
     },
     {
-      "comment": " The control partition's sequence in force (decisions/024's note).\n",
+      "comment": " The control partition's sequence in force: for an act an instruction can\n refuse, the one its gate read; for any other, the latest the member had\n read, lower than the one in force only while the control partition's\n database did not answer.\n",
       "name": "meridian.v1.EntryMeta.control_sequence"
     },
     {
@@ -12774,7 +12774,7 @@
       "name": "meridian.v1.REFUSAL_REASON_WITHIN_HOLD"
     },
     {
-      "comment": " UNAVAILABLE, retry_after_seconds 1. A writer that no\n longer holds the item: its token was fenced by a newer holder's before\n the write committed, and nothing was recorded. It carries\n REFUSAL_REASON_NOT_THE_OWNER's facts, and its text keeps the \"fenced:\"\n prefix. The asker's bus asks once more, as on NOT_THE_OWNER.\n",
+      "comment": " UNAVAILABLE, retry_after_seconds 1. A writer that no\n longer holds the item: its token was fenced by a newer holder's before\n the write committed, and nothing of the refused part was recorded. It\n carries REFUSAL_REASON_NOT_THE_OWNER's facts, and its text keeps the\n \"fenced:\" prefix. The asker's bus asks once more, as on NOT_THE_OWNER.\n",
       "name": "meridian.v1.REFUSAL_REASON_WRITER_FENCED"
     },
     {
@@ -13178,15 +13178,15 @@
       "name": "meridian.v1.ReadOwnerMapRequest.account_id"
     },
     {
-      "comment": " The generation `after_map_position` was read under: the reply's\n `generation` that gave it. Compared for equality, never order: one that\n differs from the record's, or 0, is answered whole, from the first entry.\n",
+      "comment": " The generation `after_map_position` was read under: the reply's\n `generation` that gave it. The position is compared only where this\n equals the record's. 0, or one below the record's, is answered whole,\n from the first entry. One above the record's, beside a position, is\n refused: a generation only rises, so the record read is the one behind.\n",
       "name": "meridian.v1.ReadOwnerMapRequest.after_generation"
     },
     {
-      "comment": " The map position the asker holds; the reply holds each entry changed\n after it. 0 asks from the first.\n",
+      "comment": " The map position the asker holds; the reply holds each entry changed\n after it. 0 asks from the first. Compared with the record's only under an\n equal generation.\n",
       "name": "meridian.v1.ReadOwnerMapRequest.after_map_position"
     },
     {
-      "comment": " `next_cursor` of the answer before; empty for none. Opaque: names the\n last entry told of the next position told to this asker, never a count.\n Good only with the position and generation of the answer that gave it:\n under another generation the read is answered whole; with another\n position it is refused.\n",
+      "comment": " `next_cursor` of the answer before; empty for none. Opaque: names the\n last entry told of the next position told to this asker, never a count.\n Good only with the position and generation of the answer that gave it:\n under a generation below the record's the read is answered whole; with\n another position it is refused.\n",
       "name": "meridian.v1.ReadOwnerMapRequest.cursor"
     },
     {
@@ -14070,7 +14070,7 @@
       "name": "meridian.v1.Refusal.fields"
     },
     {
-      "comment": " How long to wait before sending a request refused for load again, in\n seconds (contract v30; W4.4; the resilience spec's section 10a): at\n least 1 beside REFUSAL_REASON_OVERLOADED and REFUSAL_REASON_RATE_LIMITED,\n and beside the UNAVAILABLE reasons below that name one; 1 on an\n UNAVAILABLE refusal with no reason whose request's item is owned\n elsewhere, whose hold ended before it could be served, or that nobody\n served before its deadline;\n 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'\n retry_after_seconds is; never a wait the sidecar does for the plugin.\n",
+      "comment": " How long to wait, in seconds, before making the same call again. Set only\n on a refusal after which the whole call is safe to make again: nothing of\n it was recorded, or everything recorded of it is found again by the\n call's own idempotency key, or as rows unchanged, and never recorded\n twice. At least 1 beside REFUSAL_REASON_OVERLOADED and\n REFUSAL_REASON_RATE_LIMITED, and beside the UNAVAILABLE reasons below\n that name one; 1 on an UNAVAILABLE refusal with no reason whose request's\n item is owned elsewhere, whose hold ended before it could be served, or\n that nobody served before its deadline. 0 on every other refusal, and on\n a write recorded in part that has no such key, whose words name what is\n left to send. 0 is no figure, not an instruction. gRPC's RetryInfo, as\n the MCP bounds' retry_after_seconds is; never a wait the sidecar does for\n the plugin.\n",
       "name": "meridian.v1.Refusal.retry_after_seconds"
     },
     {

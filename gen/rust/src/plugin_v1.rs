@@ -6615,7 +6615,10 @@ pub struct EntryMeta {
     /// ISO 8601: the business date it stands for.
     #[prost(string, tag = "6")]
     pub effective_date: ::prost::alloc::string::String,
-    /// The control partition's sequence in force (decisions/024's note).
+    /// The control partition's sequence in force: for an act an instruction can
+    /// refuse, the one its gate read; for any other, the latest the member had
+    /// read, lower than the one in force only while the control partition's
+    /// database did not answer.
     #[prost(uint64, tag = "7")]
     pub control_sequence: u64,
     /// Each instrument it names, with the reference record's version in force
