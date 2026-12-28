@@ -2199,12 +2199,19 @@ pub struct Refusal {
     /// names the fields it refused.
     #[prost(string, repeated, tag = "2")]
     pub fields: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// How long to wait before sending a request refused for load again, in
-    /// seconds (contract v30; W4.4; the resilience spec's section 10a): at
-    /// least 1 beside REFUSAL_REASON_OVERLOADED and REFUSAL_REASON_RATE_LIMITED,
-    /// and beside the UNAVAILABLE reasons below that name one;
-    /// 0 on every other refusal. gRPC's RetryInfo, as the MCP bounds'
-    /// retry_after_seconds is; never a wait the sidecar does for the plugin.
+    /// How long to wait, in seconds, before making the same call again. Set only
+    /// on a refusal after which the whole call is safe to make again: nothing of
+    /// it was recorded, or everything recorded of it is found again by the
+    /// call's own idempotency key, or as rows unchanged, and never recorded
+    /// twice. At least 1 beside REFUSAL_REASON_OVERLOADED and
+    /// REFUSAL_REASON_RATE_LIMITED, and beside the UNAVAILABLE reasons below
+    /// that name one; 1 on an UNAVAILABLE refusal with no reason whose request's
+    /// item is owned elsewhere, whose hold ended before it could be served, or
+    /// that nobody served before its deadline. 0 on every other refusal, and on
+    /// a write recorded in part that has no such key, whose words name what is
+    /// left to send. 0 is no figure, not an instruction. gRPC's RetryInfo, as
+    /// the MCP bounds' retry_after_seconds is; never a wait the sidecar does for
+    /// the plugin.
     #[prost(uint32, tag = "3")]
     pub retry_after_seconds: u32,
     /// What the refusal found, for a plugin to act on without reading the
@@ -2259,7 +2266,11 @@ pub mod refusal_facts {
 /// owner_segment is an owner not known.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OwnershipFacts {
-    /// The item the request was routed by, in the owner map's form.
+    /// The item the answer is about, in the owner map's form. For a range, the
+    /// range the request was routed by. For an account, the partition the member
+    /// found it in: where the account has left the partition the request was
+    /// routed by, the partition its close entry names, with that partition's
+    /// owner and token where the member knows them.
     #[prost(string, tag = "1")]
     pub item: ::prost::alloc::string::String,
     /// The token the member asked holds for the item.
@@ -4236,9 +4247,9 @@ pub enum RefusalReason {
     DelegationRequired = 58,
     /// UNAVAILABLE, retry_after_seconds 1. A writer that no
     /// longer holds the item: its token was fenced by a newer holder's before
-    /// the write committed, and nothing was recorded. It carries
-    /// REFUSAL_REASON_NOT_THE_OWNER's facts, and its text keeps the "fenced:"
-    /// prefix. The asker's bus asks once more, as on NOT_THE_OWNER.
+    /// the write committed, and nothing of the refused part was recorded. It
+    /// carries REFUSAL_REASON_NOT_THE_OWNER's facts, and its text keeps the
+    /// "fenced:" prefix. The asker's bus asks once more, as on NOT_THE_OWNER.
     WriterFenced = 59,
 }
 impl RefusalReason {

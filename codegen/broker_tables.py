@@ -7,10 +7,13 @@ deployment's own components. Both read the tables this emits into one Rust
 file, and nothing in it is written by hand:
 
   TOPICS              every topic but an internal one: its kind, publishers
-                      and subscribers, its instance segment written `*`;
+                      and subscribers, its instance segment written `*`,
+                      `{dataset}` and `{scope}` kept: core's renderer writes
+                      those per credential;
   ROLES, COMPONENTS   the names a plugin may hold, and the components';
-  RUNTIME_CREDENTIAL  the credential the runtime's components share, and
-  RUNTIME_COMPONENTS  those components;
+  RUNTIME_CREDENTIAL  the reserved credential, which no instance may be
+                      named, and
+  RUNTIME_COMPONENTS  the components sharing it, while any does;
   OWN_CREDENTIAL      the components holding a credential of their own;
   INTERNAL            the rows no plugin holds, each with the components
                       that take it, every `{...}` segment written `*`;
@@ -29,9 +32,10 @@ the inputs' contents and never on their order.
 
 It refuses rather than guessing: a topic with no kind and no operation, a
 topic two operations give different kinds, a kind that is not a command, a
-query or an event, a component whose credential is
-neither its own name nor a credential class, a reserved credential that is
-not exactly one class, an internal row naming something not a component,
+query or an event, a topic with a placeholder no renderer writes, a
+component whose credential is neither its own name nor a credential class,
+other than exactly one reserved credential, or one that is the class of many,
+an internal row naming something not a component,
 JetStream subjects on a credential with no `jetstream` grant, and an
 ANSWERED_WITHIN that is missing or not whole seconds.
 
@@ -66,6 +70,11 @@ PUBLISH, SUBSCRIBE = "publish", "subscribe"
 ANSWERED_WITHIN = "ANSWERED_WITHIN"
 KINDS = {"command", "query", "event"}
 SEGMENT = re.compile(r"\{[^{}]*\}")
+# The placeholders a row a plugin or a sidecar may be granted can carry:
+# `{instance}` is written `*` here; the others are kept, for the credential's
+# renderer in core, which writes a sidecar's own and `*` for a component.
+INSTANCE = "{instance}"
+RENDERED = (INSTANCE, "{dataset}", "{scope}")
 
 
 class Refused(Exception):
@@ -146,17 +155,27 @@ def tables(bundle: Bundle) -> Tables:
         if kind not in KINDS:
             raise Refused(f"topics.json: {row['topic']}'s kind `{kind}` is not one of "
                           f"{', '.join(sorted(KINDS))}")
-        topics.append((row["topic"].replace("{instance}", "*"), kind,
+        for placeholder in SEGMENT.findall(row["topic"]):
+            if placeholder not in RENDERED:
+                raise Refused(f"topics.json: {row['topic']}'s `{placeholder}` is not one a "
+                              f"credential's renderer writes ({', '.join(RENDERED)})")
+        topics.append((row["topic"].replace(INSTANCE, "*"), kind,
                        sorted(row.get("publisher") or []), sorted(row.get("subscriber") or [])))
     topics.sort()
 
     classes = {row["credential"] for row in bundle.classes}
     grants = {(row["credential"], row["direction"], row["grant"]) for row in bundle.classes}
     reserved = [row["name"] for row in bundle.reserved if row.get("kind") == "credential"]
-    if len(reserved) != 1 or reserved[0] not in classes - {OWN_CLASS, EVERY_CLASS}:
+    if len(reserved) != 1:
         raise Refused(f"reserved.json: the reserved credentials {reserved or 'none'} are not "
-                      f"exactly one credential class")
+                      f"exactly one")
     runtime = reserved[0]
+    if runtime in (OWN_CLASS, EVERY_CLASS):
+        raise Refused(f"reserved.json: the reserved credential `{runtime}` is the class of many "
+                      f"credentials, not one")
+    # It need not be a class: since the credential split (bundle 32.1) no
+    # component holds it, and the name stays reserved. A component still on it
+    # with its class gone is refused by credential_class below.
 
     class_of = {row["component"]: credential_class(row, classes) for row in bundle.components}
 
@@ -239,7 +258,8 @@ def render(t: Tables) -> str:
            "//! each of the deployment's own credentials holds beyond its rows.",
            "",
            "/// A row a plugin's roles or a sidecar may be granted: every topic but an",
-           "/// internal one, its instance segment written `*`.",
+           "/// internal one, its instance segment written `*`. `{dataset}` and",
+           "/// `{scope}` are kept: each credential's renderer writes its own.",
            "#[derive(Debug, Clone, Copy, PartialEq, Eq)]",
            "pub struct Topic {",
            "    pub topic: &'static str,",
@@ -263,10 +283,11 @@ def render(t: Tables) -> str:
     out += name_array("ROLES", ["The names a plugin may hold as roles."], t.roles)
     out += name_array("COMPONENTS", ["The deployment's own components."], t.components)
     out += ["",
-            "/// The credential the runtime's components share.",
+            "/// The reserved credential: no instance may take its name.",
             f"pub const RUNTIME_CREDENTIAL: &str = {quoted(t.runtime_credential)};"]
-    out += name_array("RUNTIME_COMPONENTS", ["The components holding the runtime's credential."],
-                      t.runtime_components)
+    if t.runtime_components:
+        out += name_array("RUNTIME_COMPONENTS", ["The components holding the runtime's credential."],
+                          t.runtime_components)
     out += name_array("OWN_CREDENTIAL", ["The components holding a credential of their own."],
                       t.own_credential)
     out += ["",

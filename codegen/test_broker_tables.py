@@ -14,7 +14,7 @@ import tempfile
 
 from broker_tables import (ANSWERED_WITHIN, EVERY_CLASS, INTERNAL_ROWS, JETSTREAM_GRANT,
                            OWN_CLASS, PUBLISH, SUBSCRIBE, Bundle, Refused, generate, read,
-                           stale, tables)
+                           render, stale, tables)
 
 
 def probe() -> Bundle:
@@ -41,6 +41,8 @@ def probe() -> Bundle:
             {"topic": "platform.store.internal.told", "subject_form": "internal",
              "kind": "event", "publisher": ["store"], "subscriber": ["sidecar"],
              "also_granted": []},
+            {"topic": "platform.config.{scope}.event.moved", "subject_form": "event",
+             "kind": "event", "publisher": ["store"], "subscriber": ["sidecar", "worker"]},
         ],
         components=[
             {"component": "store", "credential": "runtime", "jetstream": ["$JS.API.STREAM.INFO.S"]},
@@ -91,8 +93,10 @@ def self_test(contract: pathlib.Path, boundaries: pathlib.Path) -> int:
             failures.append("a plugin instance's credential (no internal-rows grant) takes "
                             "an internal row as subscriber")
         if [row[0] for row in t.topics] != sorted(["platform.store.command.put",
-                                                   "platform.custody.*.event.synced"]):
-            failures.append("TOPICS is not every non-internal row, `{instance}` written `*`")
+                                                   "platform.custody.*.event.synced",
+                                                   "platform.config.{scope}.event.moved"]):
+            failures.append("TOPICS is not every non-internal row, `{instance}` written `*` and "
+                            "`{scope}` kept for the credential's renderer")
         if dict((row[0], row[1]) for row in t.topics).get("platform.store.command.put") != "command":
             failures.append("a topic an operation is on does not take the operation's kind")
         if (t.runtime_credential, t.runtime_components, t.own_credential) != \
@@ -103,6 +107,31 @@ def self_test(contract: pathlib.Path, boundaries: pathlib.Path) -> int:
             failures.append("JETSTREAM or ANSWERED_WITHIN is not read from the bundle")
     except Refused as refused:
         failures.append(f"the probe bundle is refused: {refused}")
+
+    # The runtime's credential split: every component on one of its own, the
+    # reserved name kept with no class behind it. The name is still emitted,
+    # for no instance may take it; the list of its components is not, so a
+    # use of it left in core fails to build and grants nobody anything.
+    def split(bundle: Bundle) -> None:
+        bundle.components[0].update(credential="store")
+        bundle.classes[:] = [row for row in bundle.classes if row["credential"] != "runtime"]
+        bundle.classes.append({"credential": OWN_CLASS, "direction": PUBLISH,
+                               "grant": JETSTREAM_GRANT, "over": None})
+
+    try:
+        after = tables(changed(split))
+        if (after.runtime_credential, after.runtime_components, after.own_credential) != \
+                ("runtime", [], ["store", "worker"]):
+            failures.append("after the split the reserved name is lost, or a component is not on its own credential")
+        if after.internal != t.internal or after.jetstream != t.jetstream:
+            failures.append("the split changes which component takes an internal row or a JetStream subject")
+        text = render(after)
+        if 'RUNTIME_CREDENTIAL: &str = "runtime"' not in text or "RUNTIME_COMPONENTS" in text:
+            failures.append("after the split RUNTIME_CREDENTIAL is not emitted, or RUNTIME_COMPONENTS still is")
+        if "RUNTIME_COMPONENTS" not in render(t):
+            failures.append("RUNTIME_COMPONENTS is not emitted while a component holds the runtime's credential")
+    except Refused as refused:
+        failures.append(f"the split is refused: {refused}")
 
     # Each case, and the words its refusal must say, so one refusal is never
     # passed off as another's.
@@ -118,10 +147,19 @@ def self_test(contract: pathlib.Path, boundaries: pathlib.Path) -> int:
             (lambda b: b.components[1].update(credential="stranger"),
              "neither its own name nor a credential class"),
         "no reserved credential":
-            (lambda b: b.reserved.clear(), "not exactly one credential class"),
+            (lambda b: b.reserved.clear(), "are not exactly one"),
         "two reserved credentials":
             (lambda b: b.reserved.append({"kind": "credential", "name": "plugin-instance"}),
-             "not exactly one credential class"),
+             "are not exactly one"),
+        "a reserved credential every component of its own takes the class of":
+            (lambda b: b.reserved[0].update(name=OWN_CLASS), "is the class of many credentials"),
+        "a component on the reserved credential once its class is gone":
+            (lambda b: b.classes.__setitem__(slice(None), [row for row in b.classes
+                                                           if row["credential"] != "runtime"]),
+             "neither its own name nor a credential class"),
+        "a topic with a placeholder nothing renders":
+            (lambda b: b.topics[1].update(topic="platform.custody.{desk}.event.synced"),
+             "`{desk}` is not one a credential's renderer writes"),
         "an internal row's publisher not a component":
             (lambda b: b.topics[2].update(publisher=["custody"]), "publisher names custody, not a component"),
         "an internal row's subscriber not a component":
@@ -182,7 +220,7 @@ def self_test(contract: pathlib.Path, boundaries: pathlib.Path) -> int:
             print(f"  {failure}", file=sys.stderr)
         print(f"broker-tables self-test FAILED: {len(failures)}", file=sys.stderr)
         return 1
-    print(f"broker-tables self-test OK: {len(refusals)} refusals, internal rows taken only by "
+    print(f"broker-tables self-test OK: {len(refusals)} refusals, the runtime's credential split, internal rows taken only by "
           "credentials granted them and never in TOPICS, the bundle generated in any order, "
           "--check held to one byte")
     return 0

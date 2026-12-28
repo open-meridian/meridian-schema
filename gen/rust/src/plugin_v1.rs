@@ -3523,9 +3523,10 @@ pub struct RecordHoldingParams {
 pub struct RecordHoldingResult {
     #[prost(string, tag = "1")]
     pub holding_id: ::prost::alloc::string::String,
-    /// True when the row carried an instrument and updated a position. False for
-    /// an unresolved row, which updates nothing, because there is no position to
-    /// update until the deployment knows what it holds.
+    /// True when the row carried an instrument, also where the position already
+    /// held what the row says and nothing moved. False for an unresolved row,
+    /// which updates nothing, because there is no position to update until the
+    /// deployment knows what it holds.
     #[prost(bool, tag = "2")]
     pub resolved: bool,
 }
@@ -6615,7 +6616,10 @@ pub struct EntryMeta {
     /// ISO 8601: the business date it stands for.
     #[prost(string, tag = "6")]
     pub effective_date: ::prost::alloc::string::String,
-    /// The control partition's sequence in force (decisions/024's note).
+    /// The control partition's sequence in force: for an act an instruction can
+    /// refuse, the one its gate read; for any other, the latest the member had
+    /// read, lower than the one in force only while the control partition's
+    /// database did not answer.
     #[prost(uint64, tag = "7")]
     pub control_sequence: u64,
     /// Each instrument it names, with the reference record's version in force
@@ -9502,7 +9506,9 @@ pub struct ActivityReResolution {
 /// A mirror of meridian.v1.SourceChoice.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SourceChoice {
-    /// The deployment's priority for the data type and kind, with failover.
+    /// The deployment's priority for the data type and kind, with failover. For
+    /// outcomes, an unset choice answers every entitled dataset, never a
+    /// priority with failover.
     #[prost(bool, tag = "1")]
     pub default: bool,
     /// These datasets, in this order: 0 to 16.
@@ -15906,6 +15912,14 @@ pub enum AlertKind {
     BookingHeld = 2,
     /// `compliance`'s own, through RaiseAlert.
     Compliance = 3,
+    /// A later fact or withdrawal the book recorded whole, where what earlier
+    /// acts put on the account's lots could not all be stated again: an
+    /// adjustment no longer on its lot, or on it again, or a withdrawal recorded
+    /// without the acts since applied again. Raised by the book, its reason
+    /// naming what a person has to look at. Acknowledged by `compliance` for a
+    /// person; the book never clears it, so where no compliance plugin runs it
+    /// stays raised. Bundle 32.1.
+    RestatementIncomplete = 4,
 }
 impl AlertKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -15918,6 +15932,7 @@ impl AlertKind {
             Self::ErrorAccountBooking => "ALERT_KIND_ERROR_ACCOUNT_BOOKING",
             Self::BookingHeld => "ALERT_KIND_BOOKING_HELD",
             Self::Compliance => "ALERT_KIND_COMPLIANCE",
+            Self::RestatementIncomplete => "ALERT_KIND_RESTATEMENT_INCOMPLETE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -15927,6 +15942,7 @@ impl AlertKind {
             "ALERT_KIND_ERROR_ACCOUNT_BOOKING" => Some(Self::ErrorAccountBooking),
             "ALERT_KIND_BOOKING_HELD" => Some(Self::BookingHeld),
             "ALERT_KIND_COMPLIANCE" => Some(Self::Compliance),
+            "ALERT_KIND_RESTATEMENT_INCOMPLETE" => Some(Self::RestatementIncomplete),
             _ => None,
         }
     }

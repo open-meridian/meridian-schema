@@ -3675,9 +3675,10 @@ message RecordHoldingParams {
 message RecordHoldingResult {
   string holding_id = 1;
 
-  // True when the row carried an instrument and updated a position. False for
-  // an unresolved row, which updates nothing, because there is no position to
-  // update until the deployment knows what it holds.
+  // True when the row carried an instrument, also where the position already
+  // held what the row says and nothing moved. False for an unresolved row,
+  // which updates nothing, because there is no position to update until the
+  // deployment knows what it holds.
   bool resolved = 2;
 }
 
@@ -6776,7 +6777,10 @@ message EntryMeta {
   // ISO 8601: the business date it stands for.
   string effective_date = 6;
 
-  // The control partition's sequence in force (decisions/024's note).
+  // The control partition's sequence in force: for an act an instruction can
+  // refuse, the one its gate read; for any other, the latest the member had
+  // read, lower than the one in force only while the control partition's
+  // database did not answer.
   uint64 control_sequence = 7;
 
   // Each instrument it names, with the reference record's version in force
@@ -8116,6 +8120,14 @@ enum AlertKind {
   ALERT_KIND_BOOKING_HELD = 2;
   // `compliance`'s own, through RaiseAlert.
   ALERT_KIND_COMPLIANCE = 3;
+  // A later fact or withdrawal the book recorded whole, where what earlier
+  // acts put on the account's lots could not all be stated again: an
+  // adjustment no longer on its lot, or on it again, or a withdrawal recorded
+  // without the acts since applied again. Raised by the book, its reason
+  // naming what a person has to look at. Acknowledged by `compliance` for a
+  // person; the book never clears it, so where no compliance plugin runs it
+  // stays raised. Bundle 32.1.
+  ALERT_KIND_RESTATEMENT_INCOMPLETE = 4;
 }
 
 // An alert's state (W11.34); nothing is deleted.
@@ -10969,7 +10981,9 @@ message ActivityReResolution {
 // side. None set is the default.
 // A mirror of meridian.v1.SourceChoice.
 message SourceChoice {
-  // The deployment's priority for the data type and kind, with failover.
+  // The deployment's priority for the data type and kind, with failover. For
+  // outcomes, an unset choice answers every entitled dataset, never a
+  // priority with failover.
   bool default = 1;
 
   // These datasets, in this order: 0 to 16.

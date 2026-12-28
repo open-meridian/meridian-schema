@@ -422,6 +422,7 @@ class AlertKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     ALERT_KIND_ERROR_ACCOUNT_BOOKING: _ClassVar[AlertKind]
     ALERT_KIND_BOOKING_HELD: _ClassVar[AlertKind]
     ALERT_KIND_COMPLIANCE: _ClassVar[AlertKind]
+    ALERT_KIND_RESTATEMENT_INCOMPLETE: _ClassVar[AlertKind]
 
 class AlertState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -1751,6 +1752,7 @@ ALERT_KIND_UNSPECIFIED: AlertKind
 ALERT_KIND_ERROR_ACCOUNT_BOOKING: AlertKind
 ALERT_KIND_BOOKING_HELD: AlertKind
 ALERT_KIND_COMPLIANCE: AlertKind
+ALERT_KIND_RESTATEMENT_INCOMPLETE: AlertKind
 ALERT_STATE_UNSPECIFIED: AlertState
 ALERT_STATE_RAISED: AlertState
 ALERT_STATE_ACKNOWLEDGED: AlertState
